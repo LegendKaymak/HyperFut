@@ -1,8 +1,20 @@
 'use strict';
 /* ======================= ARMA, KART ======================= */
-function crest(ti,s=44){const T=TEAMS[ti],a=T.c1,b=T.c2,id='cr'+(++HSID),k=ti%4,P='M32 3 57 10v24c0 14-11 22-25 27C18 56 7 48 7 34V10z',fg=lum(a)>.55?'#10151d':'#ffffff';
- const pat=[`<path d="M7 0h10v64H7zM27 0h10v64H27zM47 0h10v64H47z" fill="${b}"/>`,`<path d="M32 0h32v64H32z" fill="${b}"/>`,`<path d="M0 44 64 6v16L0 60z" fill="${b}"/>`,`<path d="M0 0h64v15H0z" fill="${b}"/>`][k];
- return`<svg class="crest" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="${P}"/></clipPath><g clip-path="url(#${id})"><path fill="${a}" d="M0 0h64v64H0z"/>${pat}<path d="M0 25h64v18H0z" fill="${a}"/></g><path d="${P}" fill="none" stroke="#f4f1e8" stroke-width="2.4"/><text x="32" y="39.4" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${T.code.length>3?15:18}" fill="${fg}">${T.code}</text></svg>`}
+// kulüplerin gerçek forma düzenleri: çubuklu, parçalı, çapraz bant, halkalı, orta bant, göğüs bandı, kollar
+const KITS={str:'BJK FB TS NEW CRY BHA BAR ATM ATH BET RSO INT MIL JUV ATA FCP COM NIC',half:'GS FEY MON GÖZ LIL',sash:'RIV RCL OL',hoop:'SCP',cen:'AJA PSG İBFK',chest:'BOC SAM VFB SGE KON ASM HIL'};
+const kitOf=c=>{for(const k in KITS)if(KITS[k].split(' ').includes(c))return k;return'plain'};
+function kitShapes(ti,w,h){const T=TEAMS[ti],k=kitOf(T.code),b=T.c2,R=(x,y,W2,H2)=>`<rect x="${x}" y="${y}" width="${W2}" height="${H2}"/>`;let o='';
+ if(k==='str'){const n=9,s=w/n;for(let i=1;i<n;i+=2)o+=R(i*s,0,s,h)}
+ else if(k==='half')o=R(w/2,0,w/2,h);
+ else if(k==='sash')o=`<path d="M0 ${h*.02}L0 ${h*.42}L${w} ${h*.98}L${w} ${h*.58}z"/>`;
+ else if(k==='hoop'){for(let i=1;i<7;i+=2)o+=R(0,i*h/7,w,h/7)}
+ else if(k==='cen')o=R(w*.33,0,w*.34,h);
+ else if(k==='chest')o=R(0,h*.36,w,h*.28);
+ else o=R(0,0,w*.07,h)+R(w*.93,0,w*.07,h);
+ return`<rect width="${w}" height="${h}" fill="${T.c1}"/><g fill="${b}">${o}</g>`}
+const inkOn=c=>lum(c)>.52?'#061a12':'#f4f6ec';
+function crest(ti,s=44){const T=TEAMS[ti],id='cr'+(++HSID),P='M8 5h48v29c0 13-10 20-24 27C18 54 8 47 8 34z',fg=inkOn(T.c1);
+ return`<svg class="crest" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="${P}"/></clipPath><g clip-path="url(#${id})">${kitShapes(ti,64,64)}<path d="M0 21h64v19H0z" fill="${T.c1}"/></g><path d="${P}" fill="none" stroke="#f4f6ec" stroke-width="3"/><text x="32" y="${T.code.length>3?35.6:37}" text-anchor="middle" font-family="SofiaXC,Arial Narrow,sans-serif" font-weight="900" font-size="${T.code.length>3?16:20}" fill="${fg}">${T.code}</text></svg>`}
 const starRow=n=>`<span class="stars" aria-label="${n} yıldız">${[1,2,3,4,5].map(i=>`<i class="${n>=i?'f':n>=i-.5?'h':''}"></i>`).join('')}</span>`;
 const ovT=o=>o>=86?'t3':o>=80?'t2':o>=72?'t1':'t0';
 const badges=(ci,s=22)=>S.cm==='hyper'?CHARS[ci].hs.slice(0,4).map(([k,l])=>hsBadge(k,l,s)).join(''):'';
@@ -47,29 +59,16 @@ function drawPick(){
  (UI.querySelector('.ttile.cur,.ptile.cur'))?.focus({preventScroll:true});UI.querySelector('.cur')?.scrollIntoView({block:'nearest'});
 }
 /* iki taraf için oyuncu seçtir → picks [ci,ci] (küçük saha modları) */
-function showSelect({sides,solo=false,onDone,onBack,title}){
- const picks=[null,null],prev=p=>S.sel[p]?charById(S.sel[p]):null;
- const save=()=>{S.sel=picks.map(i=>i==null?null:CHARS[i].id);saveS();onDone(picks.slice())};
- const go=p=>{const sd=sides[p];
-  showPick({p,who:sd.name,mode:'player',start:prev(p)??(p?charById('osimhen'):charById('kokcu')),exclude:p?picks[0]:null,title:sd.ai?'Rakibini seç (ya da rastgele)':title||null,
-   onBack:()=>p?go(0):onBack&&onBack(),onPick:ci=>{picks[p]=ci;if(p===0&&solo){picks[1]=pick(TOPS.filter(i=>i!==ci));save()}else if(p===0)go(1);else save()}})};
- go(0);
-}
 /* ======================= BÜYÜK SAHA AKIŞI ======================= */
 function bigStart(){
  const two=FLOW.players==='2',B=S.big,td=B.role==='td',n=td?6:B.n,names=['Oyuncu 1',two?'Oyuncu 2':`Yapay zeka (${DIFF[S.diff].n})`],teams=[],sq=[];
  const tid=v=>v==null?null:TEAMS.findIndex(t=>t.code===v),mk=ti=>{const tac=newTac(n),lu=autoPick(TEAMS[ti].p,tac.f);return{ti,tac,lu,bench:benchOf(TEAMS[ti].p,lu)}};
- const pickT=p=>showPick({p,who:names[p],mode:'team',start:tid(B.t[p])??(p?tid('GS'):tid('BJK')),title:p&&!two?'Rakip takımı seç':null,onBack:()=>p?pickT(0):showOptionsStep(),onPick:t=>{teams[p]=t;sq[p]=mk(t);if(!p)pickT(1);else{B.t=teams.map(i=>TEAMS[i].code);saveS();squad(0)}}});
- const squad=p=>showSquad({p,who:names[p],sq:sq[p],td,fix:B.sw==='fix'&&!(td&&!B.join),onBack:()=>p?squad(0):pickT(1),onDone:()=>{if(!p&&two)squad(1);else{if(!two){const x=pick(FORMS[n-1]);sq[1].tac.f=x;sq[1].lu=autoPick(TEAMS[teams[1]].p,x);sq[1].bench=benchOf(TEAMS[teams[1]].p,sq[1].lu)}
+ const pickT=()=>showFace({mode:'team',heading:td?'Teknik direktör':n+'v'+n,sides:names.map((x,i)=>({name:x,ai:i===1&&!two})),start:[tid(B.t[0])??tid('BJK'),tid(B.t[1])??tid('GS')],onBack:()=>showOptionsStep(),onDone:t=>{t.forEach((x,i)=>{teams[i]=x;sq[i]=mk(x)});B.t=t.map(i=>TEAMS[i].code);saveS();if(!two)names[1]=`Yapay zeka (${DIFF[S.diff].n})`;squad(0)}});
+ const squad=p=>showSquad({p,who:names[p],sq:sq[p],td,fix:B.sw==='fix'&&!(td&&!B.join),onBack:()=>p?squad(0):pickT(),onDone:()=>{if(!p&&two)squad(1);else{if(!two){const x=pick(FORMS[n-1]);sq[1].tac.f=x;sq[1].lu=autoPick(TEAMS[teams[1]].p,x);sq[1].bench=benchOf(TEAMS[teams[1]].p,sq[1].lu)}
   const cfg=lineCfg({n,sq,teams,two,names:teams.map(t=>TEAMS[t].name),sw:B.sw});if(td){cfg.td=[true,two];cfg.join=B.join}showVsTeams(cfg,()=>beginMatch(cfg))}}});
- pickT(0);
+ pickT();
 }
 function lineCfg({n,sq,teams,two,names,sw}){const c=baseCfg('match');return Object.assign(c,{ctrl:two?['p1','p2']:['p1x','ai'],format:'squad',lineups:true,n,fs:FSN[n],lineups0:sq.map(s=>s.lu.slice()),bench0:sq.map(s=>s.bench||[]),tac0:sq.map(s=>({...s.tac})),cap:sq.map(s=>s.cap),teams,names,sw,chars:sq.map(s=>s.lu[s.lu.length-1])})}
-function showVsTeams(cfg,done){
- setTeamLooks(null,null,cfg.teams);$('game').classList.add('inVs');
- const side=p=>{const lu=cfg.lineups0[p],t=cfg.teams[p];return`<div class="vsSide s${p}" style="--c:${TEAM[p].color}"><div class="vsBody">${t!=null?crest(t,120):discCanvas(cfg.chars[p],60)}</div><div class="vsName tm">${esc(cfg.names[p])}</div><div class="vsWho">Kadro ${squadOvr(lu)} · ${cfg.tac0[p].f}</div><div class="vsLu">${lu.map(i=>`<span>${CHARS[i].ovr} ${esc(CHARS[i].name)}</span>`).join('')}</div></div>`};
- mount('vs',`<div class="vs">${side(0)}<div class="vsMid">VS</div>${side(1)}</div>`);sfx.vs();VS_T=setTimeout(done,2600);
-}
 /* ----- kadro ve taktik tahtası ----- */
 function showSquad(o){
  const s=o.sq,live=o.live;let sel=null,foc=null;

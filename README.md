@@ -35,7 +35,7 @@
     <td width="50%"><img src="assets/goal.jpg" alt="Gol anı"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Büyük sahada teknik direktör modu</sub></td>
+    <td align="center"><sub>Karşılaşma ekranı</sub></td>
     <td align="center"><sub>Gol patlaması ve kurtarış</sub></td>
   </tr>
 </table>
@@ -112,7 +112,9 @@ python3 -m http.server 8000
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
 ├── squad.js               # diziliş, taktik, takım yapay zekası, kamera
-├── screens.js             # takım/oyuncu seçimi, taktik tahtası, draft
+├── screens.js             # takım listesi, taktik tahtası, draft
+├── face.js / face.css     # yan yana takım seçimi, formalar, tema
+├── fonts/                 # Sofia Sans (SIL OFL)
 ├── sfx.js                 # Web Audio ile üretilen sesler
 ├── game.js                # fizik, yetenekler, yapay zeka, penaltılar
 ├── draw.js                # Canvas 2D çizim ve efektler

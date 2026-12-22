@@ -1,7 +1,7 @@
 'use strict';
 /* ======================= MENÜLER ======================= */
 const UI=$('ui');let VS_T=null,FLOW={pick:'match',players:'1',count:4},BACK=null,GUESS=-1,CANCEL_CAP=null;
-function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
+function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
 function hideUI(){clearTimeout(VS_T);$('game').classList.remove('noHud');UI.className='layer';UI.innerHTML='';$('game').classList.toggle('uiOn',false);document.activeElement?.blur?.()}
 function bind(map){for(const[act,fn]of Object.entries(map))UI.querySelectorAll(`[data-act="${act}"]`).forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();fn(b)}))}
 function focusFirst(){UI.querySelector('[data-nav]')?.focus({preventScroll:true})}
@@ -49,7 +49,7 @@ function showPlayersStep(){
 }
 function showOptionsStep(focusSel){
  const f=FLOW,s=S,ch=playerChoices(f.pick);BACK=()=>ch&&ch.length===1?showMain():showPlayersStep();
- const title={match:f.players==='2'?'Maç · 2 Oyuncu':'Maç · 1 Oyuncu',pens:f.players==='2'?'Penaltı · 2 Oyuncu':'Penaltı · 1 Oyuncu',tour:'Turnuva',train:'Antrenman',watch:'İzle',big:`Büyük Saha 6v6 · ${f.players} Oyuncu`,draft:`Draft · ${f.players} Oyuncu`}[f.pick];
+ const title={match:f.players==='2'?'Maç, 2 oyuncu':'Maç, 1 oyuncu',pens:f.players==='2'?'Penaltı, 2 oyuncu':'Penaltı, 1 oyuncu',tour:'Turnuva',train:'Antrenman',watch:'İzle',big:`Büyük Saha, ${f.players} oyuncu`,draft:`Draft, ${f.players} oyuncu`}[f.pick];
  const seg=(label,key,opts,cur,idx)=>`<div class="opt"><span class="ol">${label}</span><div class="seg">${opts.map(([v,n,t])=>`<button data-nav data-o="${key}" ${idx!=null?`data-i="${idx}"`:''} data-v="${v}" class="${String(cur)===String(v)?'on':''}" ${t?`title="${t}"`:''}>${n}</button>`).join('')}</div></div>`;
  const rows=[],p=f.pick,bg=p==='big',dr=p==='draft';
  if(bg){rows.push(seg('Rolün','big.role',[['td','Teknik direktör'],['oyna','Sadece oyna']],s.big.role));if(s.big.role==='td')rows.push(seg('Sahada','big.join',[[false,'Kenarda yönet'],[true,'Ben de oynayayım']],s.big.join));else rows.push(seg('Kişi','big.n',[[4,'4v4'],[5,'5v5'],[6,'6v6']],s.big.n))}
@@ -103,14 +103,6 @@ function beginMatch(cfg){wake(true);hideUI();SCREEN='match';$('game').classList.
 function ensureDemo(){if(!G||!G.demo)startDemo()}
 function startDemo(){const a=pick(TOPS);let b;do{b=pick(TOPS)}while(CHARS[b].team===CHARS[a].team);const cfg={mode:'demo',format:'squad',ctrl:['ai','ai'],chars:[a,b],diffT:[2,2],dur:3,et:false,pens:false,kq:[2,2],arena:S.arena,names:null};startMatch(cfg);$('game').classList.remove('inMatch')}
 
-function showVs(cfg,done){
- setTeamLooks(cfg.chars[0],cfg.mode==='train'?null:cfg.chars[1]);$('game').classList.add('inVs');
- const names=cfg.names||[cfg.ctrl[0]==='ai'?'Yapay zeka':'Oyuncu 1',cfg.mode==='train'?'Kaleci':cfg.ctrl[1]==='ai'?`Yapay zeka (${DIFF[cfg.diffT[1]].n})`:'Oyuncu 2'];
- const side=(p)=>{const ci=cfg.chars[p],c=CHARS[ci];if(cfg.mode==='train'&&p===1)return`<div class="vsSide s1" style="--c:#2a4e63"><div class="vsName">KALECİ</div><div class="vsWho">${KQN[cfg.kq[1]]}</div></div>`;
-  return`<div class="vsSide s${p}" style="--c:${c.color}"><div class="vsBody">${discCanvas(ci,85)}</div><div class="vsName">${c.name}</div><div class="vsWho">${esc(names[p])}</div></div>`};
- mount('vs',`<div class="vs">${side(0)}<div class="vsMid">VS</div>${side(1)}</div>`);sfx.vs();
- VS_T=setTimeout(done,1700);
-}
 function showGuess(cfg){
  BACK=()=>showOptionsStep();setTeamLooks(cfg.chars[0],cfg.chars[1]);
  const btn=p=>{const c=CHARS[cfg.chars[p]];return`<button data-nav class="guessBtn" data-g="${p}" style="--c:${c.ui}">${discCanvas(cfg.chars[p],32)}<b>${c.name}</b><span style="font-size:12px;color:var(--sand-dim)">${c.ovr} · ${POSN[c.pos]}</span></button>`};
@@ -287,6 +279,7 @@ function onKey(e){
   if(G.phase==='replay'&&!e.repeat&&(e.code===S.keys.p1.kick||e.code===S.keys.p2.kick||e.code==='Space'))afterGoal(G.replay.team);
   return}
  if(SCREEN==='vs')return;
+ if(SCREEN==='face'){e.preventDefault();if(!e.repeat||e.code.startsWith('Arrow'))faceKey(e.code);return}
  if(document.activeElement?.type==='range'&&(e.code==='ArrowLeft'||e.code==='ArrowRight'))return;
  if(SPAT.has(SCREEN)){const D4={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]}[e.code];if(D4){e.preventDefault();const el=spatial(D4[0],D4[1]);if(el&&SCREEN==='select'&&PK)PK.setCur(el);return}if(e.code===S.keys.p1.ab||e.code===S.keys.p2.ab){e.preventDefault();if(!e.repeat&&BACK)BACK();return}if(SCREEN==='select'&&e.code==='KeyR'){UI.querySelector('[data-act="rnd"]')?.click();return}}
  const items=[...UI.querySelectorAll('[data-nav]')];if(!items.length)return;const i=items.indexOf(document.activeElement);
@@ -302,7 +295,7 @@ function padPress(i,a){
  const st=PAD[i];if(a==='start'){onKey(fakeKey('Escape'));return}
  const set=S.keys[i?'p2':'p1'];
  if(capture){onKey(fakeKey(set[a]));return}
- if(SCREEN==='match'||SCREEN==='vs'){const code=set[a];st[a+'C']=code;onKey(fakeKey(code));return}
+ if(SCREEN==='match'||SCREEN==='vs'||SCREEN==='face'){const code=set[a];st[a+'C']=code;onKey(fakeKey(code));return}
  // menüler
  if(a==='kick'){const el=document.activeElement;if(el&&UI.contains(el)&&el.click){sfx.unlock();el.click()}else onKey(fakeKey('Enter'));return}
  if(a==='ab'){onKey(fakeKey('Escape'));return}
