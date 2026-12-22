@@ -151,7 +151,7 @@ body.inMenu #game{overflow:visible}html,body{overflow:hidden}body.inMenu #cv{vis
 .q-bronz{--f1:#d79a6c;--b0:#e08a4c}.q-gumus{--f1:#dfe8ef;--b0:#a9c4da}.q-altin{--f1:#ffd34d;--b0:#ffb62e}.q-hyper{--f1:#2fe07f;--b0:#2fe07f}
 .pks{position:absolute;inset:0;display:flex;perspective:900px}.pglow{position:absolute;inset:-120px -300px;background:radial-gradient(34% 56% at 50% 48%,color-mix(in srgb,var(--b0) 46%,transparent),transparent);transition:opacity .5s,transform .8s}.chg .pglow{transform:scale(1.350);opacity:1}
 .pbig{animation:pfloat 3s ease-in-out infinite}.chg .pbig{animation:none}@keyframes pfloat{50%{translate:0 -7px}}.pfx{position:absolute;left:-300px;top:-120px;width:1400px;height:690px;pointer-events:none;z-index:4}
-.phf{position:relative;display:block}.phf.a{position:absolute;inset:0;z-index:2;clip-path:inset(-10% -10% 90.500% -10%)}.phf.b{clip-path:inset(9.500% -10% -10% -10%)}.phf .psh{display:none}.phf .pkt{filter:none}
+.phf{position:relative;display:block}.phf.a{position:absolute;inset:0;z-index:2;clip-path:inset(-10% -10% 90.500% -10%)}.phf.b{clip-path:inset(9.500% -10% -10% -10%)}.phf .psh{display:none}.phf .pkt{filter:none!important}
 .beam{position:absolute;left:50%;width:330px;height:420px;margin:-420px 0 0 -165px;transform-origin:50% 100%;pointer-events:none;background:conic-gradient(from 0deg at 50% 100%,var(--b) 0deg,color-mix(in srgb,var(--b) 40%,transparent) 9deg,transparent 21deg 339deg,color-mix(in srgb,var(--b) 40%,transparent) 351deg,var(--b));-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%);filter:blur(3px)}
 .pfl{z-index:3;background:radial-gradient(circle,#fff,color-mix(in srgb,var(--b) 70%,#fff) 32%,transparent 72%)}
 /* yıldız sahnesi */

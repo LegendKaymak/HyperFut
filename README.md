@@ -38,6 +38,9 @@
     <td align="center"><sub>Taktik tahtası</sub></td>
     <td align="center"><sub>Gol patlaması ve kurtarış</sub></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/kart.jpg" alt="HyperKart paket açılışı" width="70%"><br><sub>HyperKart paket açılışı</sub></td>
+  </tr>
 </table>
 
 ## ✨ Özellikler
@@ -46,7 +49,7 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu) |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyunculara özel sahne |
 | 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
 | ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak |
