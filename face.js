@@ -65,7 +65,7 @@ function showSelect({sides,solo=false,onDone,onBack,title}){
 /* ======================= KARŞILAŞMA: orta çizgi iki formayı ayırır ======================= */
 function vsScreen(sides,done,ms){
  $('game').classList.add('inVs');
- mount('vs',`<div class="vs2">${sides.map((s,p)=>`<div class="v v${p}">${s.art}<div class="vt">${s.team!=null&&s.lu?crest(s.team,44):''}<div><h2>${esc(s.name)}</h2><p>${esc(s.sub)}</p></div></div>${s.lu?`<ol>${s.lu.map(i=>`<li><b>${CHARS[i].ovr}</b><span>${esc(CHARS[i].name)}</span></li>`).join('')}</ol>`:''}</div>`).join('')}<div class="vm"><b>VS</b><span>${ARENAS.find(a=>a.id===S.arena).name}</span></div></div>`);
+ mount('vs',`<div class="vs2">${sides.map((s,p)=>`<div class="v v${p}">${s.cards?'':s.art}<div class="vt">${s.team!=null&&s.lu?crest(s.team,44):''}<div><h2>${esc(s.name)}</h2><p>${esc(s.sub)}</p></div></div>${s.cards?`<div class="vkc">${s.lu.map((i,k)=>`<span style="animation-delay:${260+k*110}ms">${kCard(i,9.4)}</span>`).join('')}</div>`:s.lu?`<ol>${s.lu.map(i=>`<li><b>${CHARS[i].ovr}</b><span>${esc(CHARS[i].name)}</span></li>`).join('')}</ol>`:''}</div>`).join('')}<div class="vm"><b>VS</b><span>${ARENAS.find(a=>a.id===S.arena).name}</span></div></div>`);
  sfx.vs();VS_T=setTimeout(done,ms);
 }
 function showVs(cfg,done){
@@ -75,5 +75,5 @@ function showVs(cfg,done){
 }
 function showVsTeams(cfg,done){
  setTeamLooks(null,null,cfg.teams);
- vsScreen([0,1].map(p=>{const t=cfg.teams[p],lu=cfg.lineups0[p];return{name:cfg.names[p],sub:`Kadro ${squadOvr(lu)}, diziliş ${cfg.tac0[p].f}`,team:t,art:t==null?pShirt(lu.slice().sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr)[0],250):shirt(t,{size:250}),lu}}),done,2800);
+ vsScreen([0,1].map(p=>{const t=cfg.teams[p],lu=cfg.lineups0[p];return{name:cfg.names[p],sub:`Kadro ${squadOvr(lu)}, diziliş ${cfg.tac0[p].f}`,team:t,art:t==null?pShirt(lu.slice().sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr)[0],250):shirt(t,{size:250}),lu,cards:cfg.kart||cfg.draft}}),done,2800);
 }
