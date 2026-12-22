@@ -1,40 +1,52 @@
 'use strict';
 /* ======================= MENÜLER ======================= */
-const UI=$('ui');let VS_T=null,FLOW={pick:'match',players:'1',count:4},BACK=null,GUESS=-1,CANCEL_CAP=null;
-function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
+const UI=$('ui');let VS_T=null,HOME_T=null,FLOW={pick:'match',players:'1',count:4},BACK=null,GUESS=-1,CANCEL_CAP=null;
+function mount(name,html,dim=false){clearTimeout(VS_T);clearInterval(HOME_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs','kart','pack','album'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
 function hideUI(){clearTimeout(VS_T);$('game').classList.remove('noHud');UI.className='layer';UI.innerHTML='';$('game').classList.toggle('uiOn',false);document.activeElement?.blur?.()}
 function bind(map){for(const[act,fn]of Object.entries(map))UI.querySelectorAll(`[data-act="${act}"]`).forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();fn(b)}))}
 function focusFirst(){UI.querySelector('[data-nav]')?.focus({preventScroll:true})}
 function discCanvas(ci,size,team){return`<canvas data-disc="${ci}" data-team="${team??''}" width="${size*2}" height="${size*2}"></canvas>`}
 function paintDiscs(){const q=(VIEW.s||1)*K16*(devicePixelRatio||1);UI.querySelectorAll('canvas[data-disc]').forEach(cn=>{const w=Math.min(640,Math.ceil((cn.clientWidth||cn.width/2)*q));cn.width=cn.height=w;const c=cn.getContext('2d');const ci=+cn.dataset.disc,ch=CHARS[ci];const r=cn.width*.4;drawDisc(c,cn.width/2,cn.height/2-r*.08,r,ch,{...ch,...kit(ch.color,ch.team)})})}
 function homeChrome(step){const steps=['Mod','Oyuncu','Ayarlar','Kadro'];
- return`<div class="scrim"></div><div class="brand">${LOGO}<span>HyperFut</span><small class="by">By LegendKaymak</small></div>
+ return`<div class="scrim"></div><div class="brand"><span>HyperFut</span><small class="by">By LegendKaymak</small></div>
  ${step?`<div class="steps">${steps.map((n,i)=>`<span class="${i+1===step?'on':i+1<step?'done':''}">${n}</span>`).join('')}</div>`:''}
  <div class="homeIcons"><button data-nav data-act="stats" class="iconBtn" title="İstatistikler" aria-label="İstatistikler">${icon('stats',20)}</button><button data-nav data-act="settings" class="iconBtn" title="Ayarlar" aria-label="Ayarlar">${icon('settings',20)}</button></div>`}
 /* menü kareleri: her modun kendi sahnesi */
 function modeArt(id){
+ if(id==='kart')return`<div class="art aK"><span>${kCard(charById('yamal'),9.5)}</span><span>${kCard(charById('kokcu'),9.5)}</span>${pack('hyper',12.4)}</div>`;
  const s=i=>{const v=S.sel[i]?charById(S.sel[i]):null;return v!=null&&CHARS[v].g!=='K'?v:charById(i?'osimhen':'kokcu')},a=s(0),b=s(1);
- if(id==='match')return`<div class="art aM" style="--x:${glow(CHARS[a].team)};--y:${glow(CHARS[b].team)}">${pShirt(a,236)}${pShirt(b,236)}</div>`;
- if(id==='big'){const F1=[[62,66],[84,46],[86,92],[112,60],[130,84],[140,44]],d=(x,y,c)=>`<ellipse cx="${x}" cy="${y+3.5}" rx="4.6" ry="1.8" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.4" fill="${c}" stroke="#fff" stroke-width="1"/>`;return`<div class="art aB">${miniPitch(ARENAS[0],F1.map(([x,y],i)=>d(x,y,i%2?'#ff5d73':'#3fc8ff')).join('')+'<path d="M84 46Q100 40 112 60" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3"/>')}</div>`}
+ if(id==='match')return`<div class="art aM" style="--x:${glow(CHARS[a].team)};--y:${glow(CHARS[b].team)}"><span>${pShirt(a,218)}</span><span>${pShirt(b,218)}</span></div>`;
+ if(id==='big'){const P=[[11,50,0],[30,34,0],[33,68,0],[45,48,0],[89,50,1],[70,33,1],[66,70,1],[57,52,1]],t=[KTI.get('BJK'),KTI.get('GS')];return`<div class="art aB">${miniPitch(ARENAS[0])}${P.map(([x,y,k])=>`<i style="left:${x}%;top:${y}%">${shirt(t[k],{size:28,lite:true})}</i>`).join('')}</div>`}
  if(id==='draft')return`<div class="art aD">${['yamal','mbappe','haaland'].map(x=>{const c=charById(x);return`<div class="dcard"><b>${CHARS[c].ovr}</b>${pShirt(c,78,true)}<span>${esc(CHARS[c].name)}</span></div>`}).join('')}</div>`;
+ const kp=charById('RMA-Courtois')??CHARS.find(c=>c.g==='K').i;if(id==='pens')return`<div class="art aS">${GOALART}${pShirt(kp,64)}</div>`;if(id==='watch')return`<div class="art aS">${EYEART}${pShirt(a,44,true)}${pShirt(b,44,true)}</div>`;
  return`<div class="art aS">${{tour:TROPHY,pens:GOALART,train:CONES,watch:EYEART}[id]}</div>`}
 function bindChrome(){bind({stats:()=>showStats(),settings:()=>showSettings()})}
-const MODES=[['match','Maç','Yapay zekaya ya da arkadaşına karşı'],['big','Büyük Saha 6v6','Takımını yönet ya da sahaya çık'],['draft','Draft','Kadronu çek, takas yap'],['tour','Turnuva','2–8 kişi, eleme usulü'],['pens','Penaltı atışı','Kaleyi de sen koru'],['train','Antrenman','Şut ve yetenek çalış'],['watch','İzle','Kazananı tahmin et']];
+const MODES=[['match','Maç','Yapay zekaya ya da arkadaşına karşı'],['kart','HyperKart','Paket aç, kadronu kur'],['big','Büyük Saha 6v6','Takımını yönet ya da sahaya çık'],['draft','Draft','Kadronu çek, takas yap'],['tour','Turnuva','2–8 kişi, eleme usulü'],['pens','Penaltı atışı','Kaleyi de sen koru'],['train','Antrenman','Şut ve yetenek çalış'],['watch','İzle','Kazananı tahmin et']];
 function playerChoices(pick){const two=['2','2 Oyuncu',TOUCH.on?'Klavye ya da 2 oyun kolu gerekir':'Karşılıklı, aynı klavyede'];return{big:[['1','1 Oyuncu','Yapay zekaya karşı'],S.big&&S.big.role==='td'?['2','2 Oyuncu','Karşılıklı, aynı ekranda']:two],draft:[['1','1 Oyuncu','Yapay zekaya karşı'],two],match:[['1','1 Oyuncu','Yapay zekaya karşı'],['2','2 Oyuncu',TOUCH.on?'Klavye ya da 2 oyun kolu gerekir':'Karşılıklı, aynı klavyede']],pens:[['1','1 Oyuncu','Yapay zekaya karşı'],['2','2 Oyuncu',TOUCH.on?'Klavye ya da 2 oyun kolu gerekir':'Karşılıklı, aynı klavyede']],train:[['1']],watch:[['0']]}[pick]||null}
 function showMain(){
  BACK=null;ensureDemo();
  const tourSt=TOUR&&!TOUR.isOver?`Devam eden turnuva: ${TOUR.roundName(TOUR.nextMatch()?.r??0)}`:null;
  mount('home',`<div class="home">${homeChrome(0)}
-  <nav class="tiles">${MODES.map(([id,n,sub])=>`<button data-nav data-pick="${id}" class="mt m-${id}">${modeArt(id)}<span><b>${n}</b><small>${id==='tour'&&tourSt?tourSt:sub}</small></span></button>`).join('')}</nav>
+  <nav class="tiles">${MODES.map(([id,n,sub])=>`<button data-nav data-pick="${id}" class="mt m-${id}">${modeArt(id)}<span><b>${n}</b><small>${id==='tour'&&tourSt?tourSt:id==='kart'&&KT?`${KT.div}. küme, ${owned().length} kart${KT.day!==today()?', bugün bedava paket var':''}`:sub}</small></span></button>`).join('')}</nav>
   <div class="homeFoot">${CAREER.matches?`${CAREER.matches} maç oynandı · ${CAREER.goals} gol`:'Hoş geldin'}${CAREER.best?` · En uzun galibiyet serisi ${CAREER.best}`:''}</div>${!STANDALONE&&(DEFER||IS_IOS)?`<button data-nav data-act="install" class="btn primary installBtn">${icon('install',18)}Uygulamayı yükle</button>`:''}</div>`);
  bind({install:()=>doInstall()});
  UI.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();const pick=b.dataset.pick;
+  if(pick==='kart'){FLOW={pick,players:'1',count:FLOW.count||4};showKart();return}
   if(pick==='tour'&&TOUR&&!TOUR.isOver){FLOW={pick,players:'multi'};showBracket();return}
   FLOW={pick,players:FLOW.pick===pick?FLOW.players:'1',count:FLOW.count||4};const ch=playerChoices(pick);
   if(ch&&ch.length===1){FLOW.players=ch[0][0];showOptionsStep()}else showPlayersStep()}));
- bindChrome();
+ bindChrome();homeLife();
  const back=UI.querySelector(`[data-pick="${FLOW.pick}"]`);(back||UI.querySelector('[data-nav]'))?.focus({preventScroll:true});
 }
+/* ana menü yaşar: formalar ve kartlar sırayla yeni yıldızlara döner */
+function homeLife(){
+ const sh=[...UI.querySelectorAll('.aM>span')],M=UI.querySelector('.aM'),D=[...UI.querySelectorAll('.dcard')];if(sh.length<2)return;
+ const cur=[S.sel[0],S.sel[1]].map((x,i)=>{const c=x&&charById(x);return c!=null&&CHARS[c].g!=='K'?c:charById(i?'osimhen':'kokcu')}),seen=[...cur],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let k=0;
+ const star=no=>{let c,n=0;do{c=pick(TOPS)}while(n++<60&&(seen.includes(c)||no.some(o=>CHARS[o].team===CHARS[c].team||cdist(glow(CHARS[o].team),glow(CHARS[c].team))<60)));seen.push(c);if(seen.length>16)seen.shift();return c};
+ HOME_T=setInterval(()=>{if(document.hidden||SCREEN!=='home')return;k++;
+  if(k%3===0){const i=(k/3)%3,e=D[i],c=star([]);if(!e)return;const put=()=>{e.innerHTML=`<b>${CHARS[c].ovr}</b>${pShirt(c,78,true)}<span>${esc(CHARS[c].name)}</span>`};if(calm)return put();e.animate([{scale:'1 1'},{scale:'0 1'}],{duration:170,easing:'ease-in'}).onfinish=()=>{put();e.animate([{scale:'0 1'},{scale:'1 1'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};return}
+  const i=k%3-1,e=sh[i],c=star([cur[1-i]]),d=i?1:-1,put=()=>{cur[i]=c;e.innerHTML=pShirt(c,218);M.style.setProperty(i?'--y':'--x',glow(CHARS[c].team))};if(calm)return put();
+  e.animate([{translate:'0 0',opacity:1},{translate:`${d*70}px 24px`,opacity:0}],{duration:260,easing:'cubic-bezier(.5,0,.8,.4)'}).onfinish=()=>{put();e.animate([{translate:`${d*70}px 24px`,opacity:0},{translate:'0 0',opacity:1}],{duration:440,easing:'cubic-bezier(.2,.9,.2,1)'})}},1700)}
 function doInstall(){
  if(DEFER){const d=DEFER;d.prompt();d.userChoice.then(r=>{DEFER=null;if(r&&r.outcome==='accepted')toast('HyperFut yükleniyor…');if(SCREEN==='home')showMain()}).catch(()=>{});return}
  BACK=()=>showMain();
@@ -125,7 +137,7 @@ function showPause(){
  mount('pause',`<div class="dialog" style="width:480px"><div class="headline">${G.cfg.mode==='train'?'Antrenman':'Duraklatıldı'}</div>
   <div class="controls">${row('p1','o')}${two?row('p2','b'):''}<div class="dim"><kbd>Esc</kbd> duraklat <kbd>M</kbd> ses${G.cfg.cm==='guc'?" · Hyper barı dolunca yetenek Hyper'la güçlenir":''}</div></div>
   <div class="pauseTools">${G.cfg.td?'<button data-nav data-act="board" class="btn secondary">Taktik tahtası</button>':''}${G.cfg.fs>1&&!G.cfg.td?'<button data-nav data-act="cam" class="btn secondary"></button>':''}<button data-nav data-act="mute" class="btn secondary"></button><button data-nav data-act="fs" class="btn secondary"></button></div>
-  <div class="dactions"><button data-nav data-act="quit" class="btn text">Ana menü</button><button data-nav data-act="restart" class="btn secondary">Yeniden başla</button><button data-nav data-act="resume" class="btn primary">Devam et</button></div></div>`,true);
+  <div class="dactions"><button data-nav data-act="quit" class="btn text">Ana menü</button>${G.cfg.kart?'':'<button data-nav data-act="restart" class="btn secondary">Yeniden başla</button>'}<button data-nav data-act="resume" class="btn primary">Devam et</button></div></div>`,true);
  const paint=()=>{UI.querySelector('[data-act="mute"]').innerHTML=`${icon(S.muted?'volumeOff':'volumeOn',18)}<span>${S.muted?'Ses kapalı':'Ses açık'}</span>`;UI.querySelector('[data-act="fs"]').innerHTML=`${icon(document.fullscreenElement?'fsExit':'fs',18)}<span>${document.fullscreenElement?'Tam ekrandan çık':'Tam ekran'}</span>`;const cb=UI.querySelector('[data-act="cam"]');if(cb)cb.textContent='Kamera: '+(camMode()==='takip'?'takip':'tüm saha')};paint();
  bind({board:()=>openBoard(0),cam:()=>{toggleCam();paint()},resume:()=>togglePause(),quit:()=>quitToMenu(),restart:()=>{const cfg=G.cfg;G.paused=false;beginMatch(cfg)},mute:()=>{toggleMute();paint()},fs:()=>{toggleFs();setTimeout(paint,300)}});
  UI.querySelector('[data-act="resume"]').focus({preventScroll:true});
@@ -347,4 +359,4 @@ const fontReady=document.fonts&&document.fonts.ready?Promise.race([document.font
 fontReady.then(()=>{$('loading').remove()});
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('claude')<0)addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&MENU&&SCREEN==='home')location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})});
-if(typeof window.__HFTEST!=='undefined')window.__HF={sfx,TOUCH,step,G:()=>G,startMatch,S,render:()=>render(.016),updateReal,showMain,showOptionsStep,showSelect,showPick,showSquad,openBoard,bigStart,draftStart,lineCfg,formFor,CHARS,TEAMS,TEAM,VP,PK:()=>PK,launch,showSettings,showStats,showControls,showEnd:(w)=>showEnd(w),showTourSetup,showBracket,FLOW:()=>FLOW,setFlow:f=>Object.assign(FLOW,f),Tournament,setTour:t=>{TOUR=t},showPause,endMatch};
+if(typeof window.__HFTEST!=='undefined')window.__HF={KT:()=>KT,setKT:k=>{KT=k;ktSave()},ktStart,ktDraw,ktRecord,ktSq,ktPlay,owned,showKart,showAlbum,showPack,sfx,TOUCH,step,G:()=>G,startMatch,S,render:()=>render(.016),updateReal,showMain,showOptionsStep,showSelect,showPick,showSquad,openBoard,bigStart,draftStart,lineCfg,formFor,CHARS,TEAMS,TEAM,VP,PK:()=>PK,launch,showSettings,showStats,showControls,showEnd:(w)=>showEnd(w),showTourSetup,showBracket,FLOW:()=>FLOW,setFlow:f=>Object.assign(FLOW,f),Tournament,setTour:t=>{TOUR=t},showPause,endMatch};

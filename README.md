@@ -7,13 +7,13 @@
 [![Oyna](https://img.shields.io/badge/%E2%96%B6%20%C5%9Eimdi%20oyna-HyperFut.vercel.app-ffd23f?style=for-the-badge&labelColor=0c1626)](https://hyperfut.vercel.app)
 
 ![Oyuncu](https://img.shields.io/badge/oyuncu-1170-e3262f?style=flat-square&labelColor=0c1626)
-![Mod](https://img.shields.io/badge/mod-7-33d6ff?style=flat-square&labelColor=0c1626)
+![Mod](https://img.shields.io/badge/mod-8-33d6ff?style=flat-square&labelColor=0c1626)
 ![Saha](https://img.shields.io/badge/saha-6-35974a?style=flat-square&labelColor=0c1626)
 ![PWA](https://img.shields.io/badge/PWA-y%C3%BCklenebilir-8fb0ff?style=flat-square&labelColor=0c1626)
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-ffffff?style=flat-square&labelColor=0c1626)
 
 **Haxball tarzı, hızlı ve kaotik tarayıcı futbolu.**<br>
-65 takım, 1.170 futbolcu. Takımını yönet, sahaya çık ya da draftta kadronu kur.
+65 takım, 1.170 futbolcu. Paket aç, kartlarını topla, kadronu kur; ister yönet ister sahaya çık.
 
 </div>
 
@@ -27,7 +27,7 @@
     <td width="50%"><img src="assets/select.jpg" alt="Takım seçimi"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Ana menü, arkada canlı bot maçı</sub></td>
+    <td align="center"><sub>Ana menü</sub></td>
     <td align="center"><sub>Karşılaşma ekranı</sub></td>
   </tr>
   <tr>
@@ -46,15 +46,16 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
+| 🎴 **HyperKart** | Kart paketi aç, 1.170 futbolcuyu topla, kadronu kur, 10. kümeden 1. kümeye çık. Jeton sadece maç oynayarak kazanılır |
 | 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
-| 🏆 **7 mod** | Maç, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
+| 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
 | ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak |
 | 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye) |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
 | 🏟️ **6 saha** | Gece, Gündüz, Kar, Yağmur, Plaj, Futsal; her zeminin fiziği farklı |
 | 🤖 **Yapay zeka** | 4 zorlukta bot, 5 seviye kaleci, pas atan takım arkadaşı |
 | 🎬 **Gol tekrarı** | Her golden sonra ağır çekim tekrar |
-| 🏅 **Başarımlar** | 13 başarım, kariyer istatistikleri, galibiyet serisi |
+| 🏅 **Başarımlar** | 16 başarım, kariyer istatistikleri, galibiyet serisi |
 | 🎮 **Kontrol** | Aynı klavyede 2 oyuncu, oyun kolu, dokunmatik joystick |
 | 📱 **Uygulama** | Telefona ve bilgisayara yüklenir, internetsiz çalışır |
 | 🔊 **Ses** | Tamamen kodla üretilen efektler ve seyirci sesi |
@@ -111,6 +112,7 @@ python3 -m http.server 8000
 ├── data.js                # yetenekler, sahalar, ayarlar
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
+├── cards.js              # HyperKart: paketler, kartlar, albüm, kümeler
 ├── bots.js                # bot beyni: top tahmini, şut/pas/çalım kararı
 ├── squad.js               # diziliş, taktik, takım yapay zekası, kamera
 ├── screens.js             # takım listesi, taktik tahtası, draft

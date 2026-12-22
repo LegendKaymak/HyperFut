@@ -233,7 +233,7 @@ function render(dtR){
  if(G.tint>0){ctx.globalAlpha=G.tint;ctx.fillStyle=G.tintCol;ctx.globalCompositeOperation='overlay';ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
  if(G.flash>0){ctx.globalAlpha=G.flash;ctx.fillStyle='#fff';ctx.fillRect(0,0,VW,VH);ctx.globalAlpha=1}
  drawParts(G.uparts);
- if(!G.demo&&SCREEN==='match'||(!G.demo&&(SCREEN==='pause'||SCREEN==='end'||SCREEN==='tresult'))){hudLayer();drawOverlays(dtR)}
+ if(!G.demo&&SCREEN==='match'||(!G.demo&&(SCREEN==='pause'||SCREEN==='end'||SCREEN==='kend'||SCREEN==='tresult'))){hudLayer();drawOverlays(dtR)}
 }
 
 /* ======================= DÖNGÜ ======================= */
@@ -288,6 +288,7 @@ function loop(now){
 function endMatch(){
  G.phase='over';const s=G.score,ps=G.penScore,c=G.cfg;
  if(G.demo){startDemo();return}
+ const out=c.kart&&KT?ktRecord([...s]):null;
  let w=s[0]>s[1]?0:s[1]>s[0]?1:ps?(ps[0]>ps[1]?0:1):-1;G.winner=w<0?0:w;
  sfx.whistle(true);
  // kariyer (insan oynadıysa)
@@ -297,6 +298,6 @@ function endMatch(){
   if(CAREER.matches>=10)unlock('maraton');
   if(humans.length===1){const h=humans[0],ai=1-h,d=c.diffT[ai],ad=CAREER.ai[d]=CAREER.ai[d]||{w:0,l:0};if(w===h&&d>=2)unlock('zor');if(w===h&&c.td&&!c.join)unlock('td');if(w===h&&c.draft)unlock('draft');if(w===h){CAREER.wins++;CAREER.streak++;CAREER.best=Math.max(CAREER.best,CAREER.streak);ad.w++}else{CAREER.streak=0;if(w>=0)ad.l++}}saveC()}
  setTimeout(()=>{if(!G||G.demo)return;G.fireworks=w>=0?6:0;if(w>=0)sfx.win();
-  if(c.mode==='tour')showTourResult(w);else showEnd(w)},2200);
+  if(c.mode==='tour')showTourResult(w);else if(out)showKartEnd(out);else showEnd(w)},2200);
 }
 
