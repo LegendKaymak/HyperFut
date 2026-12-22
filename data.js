@@ -108,13 +108,13 @@ const HYPERS={
  kaya:{n:'Kaya',d:'7 sn dev olur, kalen korunur'},
  tokezleme:{n:'Tökezleme',d:'Ayağı takılır: 1.5 sn yerinde sayar, sonra biraz sert vurur'},
 };
-const DIFF=[{n:'Kolay',re:14,err:.11,spd:.86,range:250,ab:.004},{n:'Orta',re:7,err:.055,spd:.95,range:330,ab:.012},{n:'Zor',re:3,err:.02,spd:1,range:400,ab:.03}];
+const DIFF=[{n:'Kolay',re:14,err:.11,spd:.86,range:250,ab:.004},{n:'Orta',re:7,err:.055,spd:.95,range:330,ab:.012},{n:'Zor',re:3,err:.02,spd:1,range:400,ab:.03},{n:'Efsane',re:1,err:.006,spd:1.05,range:430,ab:.045}];
 const KQ=[{re:28,spd:.5,err:58,rush:40,dive:0},{re:20,spd:.6,err:40,rush:55,dive:.08},{re:13,spd:.72,err:24,rush:80,dive:.25},{re:8,spd:.86,err:12,rush:100,dive:.45},{re:4,spd:1,err:4,rush:125,dive:.7}];
 const PARRY=[.2,.35,.5,.65,.82];
 const KQN=['Acemi','Zayıf','Orta','İyi','Duvar'];
 const FORMATS={duel:{n:'Düello',s:'1v1 · kalecisiz'},keeper:{n:'Kale Savaşı',s:'2v2 · oyuncu + kaleci'},squad:{n:'Tam Kadro',s:'3v3 · oyuncu + bot + kaleci'}};
 const ARENAS=[
- {id:'gece',name:'Gece Stadı',bg:['#0c1626','#04070d'],grass:['#14502f','#17592f'],line:'rgba(255,255,255,.62)',crowd:true,note:'Standart zemin',light:'rgba(255,255,230,.10)',thumb:'radial-gradient(circle at 50% 40%,#1f6a3d,#0b2b18 70%,#081620)'},
+ {id:'gece',name:'Gece Stadı',bg:['#0b2014','#000000'],grass:['#14502f','#17592f'],line:'rgba(255,255,255,.62)',crowd:true,note:'Standart zemin',light:'rgba(255,255,230,.10)',thumb:'radial-gradient(circle at 50% 40%,#1f6a3d,#0b2b18 70%,#081620)'},
  {id:'gunduz',name:'Gündüz',bg:['#3a6e94','#1c3a52'],grass:['#2f8a3f','#35974a'],line:'rgba(255,255,255,.8)',crowd:true,note:'Standart zemin',light:'rgba(255,255,220,.12)',thumb:'linear-gradient(#4f8fc0 0%,#2b5a7a 30%,#35974a 31%,#2f8a3f 100%)'},
  {id:'kar',name:'Kar Sahası',bg:['#8fb3da','#5c82ad'],grass:['#eef4fa','#e2ebf5'],line:'#5d8fc9',crowd:false,snow:true,bdamp:.988,pdamp:.959,note:'Top ağır, zemin kaygan',light:'rgba(255,255,255,.1)',thumb:'linear-gradient(#6f9ccf 0%,#e8f2fc 45%,#f6f9fd 46%,#dfe9f4 100%)'},
  {id:'yagmur',name:'Yağmurlu Stat',bg:['#1b2734','#0a1018'],grass:['#1b472c','#1f5031'],line:'rgba(255,255,255,.55)',crowd:true,rain:true,bdamp:.9935,pdamp:.96,note:'Top kayar, zemin ıslak',light:'rgba(200,220,255,.07)',thumb:'linear-gradient(#2b3d52 0%,#16222f 38%,#1f5031 39%,#163d26 100%)'},

@@ -22,7 +22,7 @@ function faceDraw(p,dir=0,what=''){
  const el=UI.querySelector('.fp.p'+p),s=FC.st[p],sd=FC.sides[p],T=TEAMS[s.team],pl=FC.mode==='player',c=pl?CHARS[s.ci]:null,on=faceMay(p),hr=pl?2:1;
  const ar=(r,d,cl='')=>`<button class="ar ${cl}" data-row="${r}" data-d="${d}" tabindex="-1" aria-label="${d<0?'Önceki':'Sonraki'}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
  const pill=(r,html)=>`<div class="pill ${on&&s.row===r?'cur':''}">${ar(r,-1)}<span>${html}</span>${ar(r,1)}</div>`;
- el.className=`fp p${p} ${on?'on':''} ${s.ready?'rdy':''}`;UI.style.setProperty(p?'--gb':'--ga',FC.solo&&p?'transparent':glow(s.team));
+ el.className=`fp p${p} ${on?'on':''} ${s.ready?'rdy':''}`;
  el.innerHTML=`<div class="fwho"><i class="kp k${p+1}">${p+1}</i>${esc(sd.name)}</div>
   <div class="pills">${pill(0,T.lig.n)}${pl?pill(1,crest(s.team,20)+esc(T.name)):''}</div>
   <div class="stage ${on&&s.row===hr?'cur':''}">${ar(hr,-1,'big')}<button class="fsh" data-list tabindex="-1" title="Listeden seç" aria-label="Listeden seç">${pl?pShirt(s.ci,214):shirt(s.team,{size:214})}</button>${ar(hr,1,'big')}<div class="fok" aria-hidden="${!s.ready}">${icon('check',18)}Hazır</div></div>
@@ -66,7 +66,6 @@ function showSelect({sides,solo=false,onDone,onBack,title}){
 function vsScreen(sides,done,ms){
  $('game').classList.add('inVs');
  mount('vs',`<div class="vs2">${sides.map((s,p)=>`<div class="v v${p}">${s.art}<div class="vt">${s.team!=null&&s.lu?crest(s.team,44):''}<div><h2>${esc(s.name)}</h2><p>${esc(s.sub)}</p></div></div>${s.lu?`<ol>${s.lu.map(i=>`<li><b>${CHARS[i].ovr}</b><span>${esc(CHARS[i].name)}</span></li>`).join('')}</ol>`:''}</div>`).join('')}<div class="vm"><b>VS</b><span>${ARENAS.find(a=>a.id===S.arena).name}</span></div></div>`);
- sides.forEach((s,p)=>UI.style.setProperty(p?'--gb':'--ga',s.team!=null?glow(s.team):DEFTEAMS[p].color));
  sfx.vs();VS_T=setTimeout(done,ms);
 }
 function showVs(cfg,done){

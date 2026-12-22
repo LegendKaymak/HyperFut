@@ -1,12 +1,12 @@
 'use strict';
 /* ======================= MENÜLER ======================= */
 const UI=$('ui');let VS_T=null,FLOW={pick:'match',players:'1',count:4},BACK=null,GUESS=-1,CANCEL_CAP=null;
-function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.style.removeProperty('--ga');UI.style.removeProperty('--gb');UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
+function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
 function hideUI(){clearTimeout(VS_T);$('game').classList.remove('noHud');UI.className='layer';UI.innerHTML='';$('game').classList.toggle('uiOn',false);document.activeElement?.blur?.()}
 function bind(map){for(const[act,fn]of Object.entries(map))UI.querySelectorAll(`[data-act="${act}"]`).forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();fn(b)}))}
 function focusFirst(){UI.querySelector('[data-nav]')?.focus({preventScroll:true})}
 function discCanvas(ci,size,team){return`<canvas data-disc="${ci}" data-team="${team??''}" width="${size*2}" height="${size*2}"></canvas>`}
-function paintDiscs(){UI.querySelectorAll('canvas[data-disc]').forEach(cn=>{const c=cn.getContext('2d');c.clearRect(0,0,cn.width,cn.height);const ci=+cn.dataset.disc,ch=CHARS[ci];const r=cn.width*.4;drawDisc(c,cn.width/2,cn.height/2-r*.08,r,ch,{...ch,...kit(ch.color,ch.team)})})}
+function paintDiscs(){const q=(VIEW.s||1)*K16*(devicePixelRatio||1);UI.querySelectorAll('canvas[data-disc]').forEach(cn=>{const w=Math.min(640,Math.ceil((cn.clientWidth||cn.width/2)*q));cn.width=cn.height=w;const c=cn.getContext('2d');const ci=+cn.dataset.disc,ch=CHARS[ci];const r=cn.width*.4;drawDisc(c,cn.width/2,cn.height/2-r*.08,r,ch,{...ch,...kit(ch.color,ch.team)})})}
 function homeChrome(step){const steps=['Mod','Oyuncu','Ayarlar','Kadro'];
  return`<div class="scrim"></div><div class="brand">${LOGO}<span>HyperFut</span><small class="by">By LegendKaymak</small></div>
  ${step?`<div class="steps">${steps.map((n,i)=>`<span class="${i+1===step?'on':i+1<step?'done':''}">${n}</span>`).join('')}</div>`:''}
@@ -346,5 +346,5 @@ paintHudBtns();$('fps').hidden=!S.showFps;layout();startDemo();showMain();
 const fontReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontReady.then(()=>{$('loading').remove()});
 requestAnimationFrame(loop);
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('claude')<0)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('claude')<0)addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&MENU&&SCREEN==='home')location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})});
 if(typeof window.__HFTEST!=='undefined')window.__HF={sfx,TOUCH,step,G:()=>G,startMatch,S,render:()=>render(.016),updateReal,showMain,showOptionsStep,showSelect,showPick,showSquad,openBoard,bigStart,draftStart,lineCfg,formFor,CHARS,TEAMS,TEAM,VP,PK:()=>PK,launch,showSettings,showStats,showControls,showEnd:(w)=>showEnd(w),showTourSetup,showBracket,FLOW:()=>FLOW,setFlow:f=>Object.assign(FLOW,f),Tournament,setTour:t=>{TOUR=t},showPause,endMatch};

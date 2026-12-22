@@ -35,7 +35,7 @@ function foesOf(p){return plist().filter(o=>o.team!==p.team)}
 
 function kit(col,ti){const T=ti!=null&&TEAMS[ti],p=T&&T.c1===col?kitOf(T.code):'';return{pat:p==='plain'?'':p,c2:T?T.c2:'',color:col,dark:shade(col,-.5),light:shade(col,.6),ui:uiCol(col)}}
 function setTeamLooks(c0,c1,tm){
- for(const[t,ci]of[[0,c0],[1,c1]]){const c=ci==null?null:CHARS[ci];Object.assign(TEAM[t],{pat:'',c2:''},c?{name:c.name,...kit(c.color,c.team)}:DEFTEAMS[t]);if(tm)Object.assign(TEAM[t],DEFTEAMS[t],tm[t]==null?{name:'Takım '+(t+1)}:{name:TEAMS[tm[t]].name,...kit(TEAMS[tm[t]].c1,tm[t])})}
+ for(const[t,ci]of[[0,c0],[1,c1]]){const c=ci==null?null:CHARS[ci];Object.assign(TEAM[t],{pat:'',c2:''},c?{name:c.name,...kit(c.color,c.team)}:DEFTEAMS[t]);if(tm)Object.assign(TEAM[t],DEFTEAMS[t],tm[t]==null?{name:'Takım '+(t+1),pat:'',c2:''}:{name:TEAMS[tm[t]].name,...kit(TEAMS[tm[t]].c1,tm[t])})}
  // formalar benzerse deplasman takımı ikinci rengini giyer
  if(cdist(TEAM[0].color,TEAM[1].color)<110){const c=TEAM[1],ti=tm?tm[1]:c1==null?null:CHARS[c1].team,c2=ti==null?null:TEAMS[ti].c2;
   if(c2&&cdist(TEAM[0].color,c2)>=110)Object.assign(c,kit(c2));else Object.assign(c,lum(TEAM[0].color)>.5?kit('#2b2f3a'):kit('#eef1f6'))}
@@ -359,57 +359,8 @@ function aiAbility(p,ctx){
  if(go)useAbility(p);
 }
 function segDist(o,a,c){const vx=c.x-a.x,vy=c.y-a.y,l2=vx*vx+vy*vy||1;const t=clamp(((o.x-a.x)*vx+(o.y-a.y)*vy)/l2,0,1);return Math.hypot(a.x+vx*t-o.x,a.y+vy*t-o.y)}
-function pickPass(p,b,mates,foes,gd,q){
- if(G.phase!=='play'||mates.length<2)return null;
- if(G.frame<p.ai.passT){const m=p.ai.passTo;return m&&mates.includes(m)?m:null}
- p.ai.passT=G.frame+18;p.ai.passTo=null;
- const caller=mates.find(m=>m!==p&&m.ctrl!=='ai'&&m.callT&&G.frame-m.callT<45&&m.frozen<=0);
- if(caller){let open=1e9;for(const o of foes)open=Math.min(open,segDist(o,b,caller));const d=Math.hypot(caller.x-b.x,caller.y-b.y);if(open>20&&d<520&&d>40){p.ai.passTo=caller;p.ai.passT=G.frame+40;p.ai.called=true;caller.callT=0;return caller}}
- p.ai.called=false;
- if(gd<q.range*.8)return null;
- let best=null,bs=0;
- for(const m of mates){if(m===p||m.frozen>0)continue;const adv=(m.x-b.x)*p.dir,d=Math.hypot(m.x-b.x,m.y-b.y);if(adv<70||d>430||d<90)continue;
-  let open=1e9;for(const o of foes)open=Math.min(open,segDist(o,b,m));if(open<30)continue;
-  let mark=1e9;for(const o of foes)mark=Math.min(mark,Math.hypot(o.x-m.x,o.y-m.y));if(mark<45)continue;
-  const sc=adv+Math.min(open,120)+(m.ctrl!=='ai'?120:0)-d*.2;if(sc>bs){bs=sc;best=m}}
- if(best&&(best.ctrl!=='ai'||rnd()<.6+.15*p.diff)){p.ai.passTo=best;return best}
- return null}
-function aiField(p){
- const q=DIFF[p.diff]||DIFF[1];p.aiSpd=q.spd;
- if(G.frame%90===0){p.ai.err=rnd()*2-1;if(rnd()<.3)p.ai.side=-p.ai.side}
- const sb=staleBall(q.re),d0=Math.hypot(sb.x-p.x,sb.y-p.y),t=Math.min(35,d0/3.2),f=(1-Math.pow(BDAMP,t))/(1-BDAMP);
- const b={x:clamp(sb.x+sb.vx*f,-20,W+20),y:clamp(sb.y+sb.vy*f,BR,H-BR)};
- const own=p.dir===1?0:W,enemy=W-own,ps=plist();
- if((G.phase==='kickoff'&&p.team===G.kickTeam&&G.koT<45)||G.phase==='countdown'){steer(p,p.x,p.y);return}
- const mates=ps.filter(m=>m.team===p.team&&m.role==='field'),foes=ps.filter(m=>m.team!==p.team);
- const dist=a=>Math.hypot(a.x-b.x,a.y-b.y);
- let chaser=p,best=1e9;for(const m of mates){let d=dist(m);if(m!==p&&m.ctrl!=='ai')d-=25;if(m.frozen>0)d+=200;if(d<best){best=d;chaser=m}}
- const myD=dist(p);let oppD=1e9,opp=null;for(const o of foes){const d=dist(o);if(d<oppD){oppD=d;opp=o}}
- let tx,ty,kick=false;const gd=Math.abs(enemy-b.x);let ctx={gd,align:0,rl:myD,oppD,myD,opp,danger:false,chaser:chaser===p};
- if(chaser===p){
-  const ek=foes.find(o=>o.role==='keeper');
-  let aimY=ek?CY+(ek.y<CY?1:-1)*GW*.36:CY+p.ai.side*GW*.2;aimY+=p.ai.err*q.err*gd;
-  const ownHalf=p.dir===1?b.x<W*.6:b.x>W*.4;
-  if(oppD+22<myD&&ownHalf){ctx.danger=true;const dx=own-b.x,dy=CY-b.y,l=Math.hypot(dx,dy)||1;tx=b.x+dx/l*(p.r+BR+14);ty=b.y+dy/l*(p.r+BR+14);if(myD<p.r+BR+9)kick=true}
-  else{
-   // pas: daha ileride ve boşta olan takım arkadaşı (insana öncelik)
-   const mate=pickPass(p,b,mates,foes,gd,q);
-   if(mate){const lx=mate.x+mate.vx*12+p.dir*18,ly=mate.y+mate.vy*12;const r=attackBall(p,b,lx,ly,true);tx=r.tx;ty=r.ty;ctx.align=r.align;ctx.rl=r.rl;
-    const rb=G.ball,rx=rb.x-p.x,ry=rb.y-p.y,rd=Math.hypot(rx,ry)||1,ax=lx-rb.x,ay=ly-rb.y,ad=Math.hypot(ax,ay)||1,al=(rx*ax+ry*ay)/(rd*ad);
-    kick=rd<=p.r+BR+6&&al>Math.cos(Math.atan((p.ai.called?60:40)/Math.max(60,ad)))}
-   else{const canShoot=gd<q.range||oppD<60||(p.dir===1?b.x<W*.3:b.x>W*.7);const r=attackBall(p,b,enemy+p.dir*10,aimY,canShoot);tx=r.tx;ty=r.ty;ctx.align=r.align;ctx.rl=r.rl;
-   const rb=G.ball,rx=rb.x-p.x,ry=rb.y-p.y,rd=Math.hypot(rx,ry)||1,ax=enemy+p.dir*10-rb.x,ay=aimY-rb.y,ad=Math.hypot(ax,ay)||1;const al=(rx*ax+ry*ay)/(rd*ad),need=Math.cos(Math.atan(46/Math.max(60,ad)));
-   kick=rd<=p.r+BR+6&&((canShoot&&al>need)||(oppD<45&&al>.75)||(al>.8&&(p.dir===1?rb.x<W*.3:rb.x>W*.7)));}}
- }else{
-  const poss=mates.some(m=>dist(m)<oppD);
-  if(poss){tx=clamp(b.x+p.dir*170,60,W-60);ty=CY+(CY-b.y)*.6}else{tx=own+(b.x-own)*.45;tx=p.dir===1?Math.max(tx,110):Math.min(tx,W-110);ty=CY+(b.y-CY)*.7;ctx.danger=true}
-  const cd=Math.hypot(chaser.x-tx,chaser.y-ty);if(cd<70)ty+=ty<CY?60:-60;
- }
- steer(p,tx,ty);if(kick)p.kickBuf=6;
- if(G.phase==='play')aiAbility(p,ctx);
-}
 function aiKeeper(p){
- const k=KQ[clamp(p.kq,0,4)],pan=hl(p,'pa');p.aiSpd=k.spd*(1+pan*.07);const sb=staleBall(k.re),gl=p.side<0?0:W,o=-p.side,pens=G.phase==='pens';
+ const k=KQ[clamp(p.kq,0,4)],pan=hl(p,'pa');p.aiSpd=k.spd*(1+pan*.07);if(keeperPlay(p))return;const sb=staleBall(k.re),gl=p.side<0?0:W,o=-p.side,pens=G.phase==='pens';
  if(G.frame%k.re===0)p.kErr=(rnd()-.5)*2*k.err*(pens?.5:1);
  const bxd=Math.abs(sb.x-gl),line=gl+o*20,sp=Math.hypot(sb.vx,sb.vy);
  let py=null;const toward=sb.vx*o<-.6;
@@ -457,7 +408,7 @@ function step(){
  G.bh.push({x:b.x,y:b.y,vx:b.vx,vy:b.vy});if(G.bh.length>40)G.bh.shift();
  if(G.cfg.lineups&&G.phase!=='pens')squadTick();
  const ps=plist();
- for(const p of ps){if(p.ctrl==='p1'||p.ctrl==='p2'||p.ctrl==='p1x'){if(G.phase==='goal'){p.mx=p.my=0;p.kickHeld=false}else readInput(p)}else{p.kickHeld=false;if(G.phase==='pens'&&p===G.pens.sh)aiPenShooter(p);else if(p.role==='keeper')aiKeeper(p);else if(G.cfg.lineups)aiBig(p);else aiField(p)}}
+ for(const p of ps){if(p.ctrl==='p1'||p.ctrl==='p2'||p.ctrl==='p1x'){if(G.phase==='goal'){p.mx=p.my=0;p.kickHeld=false}else readInput(p)}else{p.kickHeld=false;if(G.phase==='pens'&&p===G.pens.sh)aiPenShooter(p);else if(p.role==='keeper')aiKeeper(p);else brain(p)}}
  clearEdges();
  if(G.phase==='pens'&&G.pens.state==='result')for(const p of ps)p.mx=p.my=0;
  physics();

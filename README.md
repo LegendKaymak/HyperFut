@@ -28,7 +28,7 @@
   </tr>
   <tr>
     <td align="center"><sub>Ana menü, arkada canlı bot maçı</sub></td>
-    <td align="center"><sub>Yan yana oyuncu seçimi</sub></td>
+    <td align="center"><sub>Karşılaşma ekranı</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="assets/match.jpg" alt="Maç"></td>
@@ -52,7 +52,7 @@
 | 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye) |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
 | 🏟️ **6 saha** | Gece, Gündüz, Kar, Yağmur, Plaj, Futsal; her zeminin fiziği farklı |
-| 🤖 **Yapay zeka** | 3 zorlukta bot, 5 seviye kaleci, pas atan takım arkadaşı |
+| 🤖 **Yapay zeka** | 4 zorlukta bot, 5 seviye kaleci, pas atan takım arkadaşı |
 | 🎬 **Gol tekrarı** | Her golden sonra ağır çekim tekrar |
 | 🏅 **Başarımlar** | 13 başarım, kariyer istatistikleri, galibiyet serisi |
 | 🎮 **Kontrol** | Aynı klavyede 2 oyuncu, oyun kolu, dokunmatik joystick |
@@ -111,6 +111,7 @@ python3 -m http.server 8000
 ├── data.js                # yetenekler, sahalar, ayarlar
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
+├── bots.js                # bot beyni: top tahmini, şut/pas/çalım kararı
 ├── squad.js               # diziliş, taktik, takım yapay zekası, kamera
 ├── screens.js             # takım listesi, taktik tahtası, draft
 ├── art.js                 # formalar, armalar, menü çizimleri (SVG)
