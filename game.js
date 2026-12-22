@@ -114,7 +114,7 @@ function onGoal(team){
  const isStreak=G.streak>=3;const big=(isStreak?1.35:1);
  const sub=train?`Gol ${G.score[0]}`:(own?'Kendi kalesine':who+(ast?` (${ast.ch.name})`:''))+' · '+min+"'";
  goalExplosion(team===0?W+6:-6,clamp(G.ball.y,GY1,GY2),team,big,sub,isStreak?G.streak:0);
- if(train){G.train.goals++}
+ if(train){G.train.goals++}else if(!G.demo&&!own&&lt&&lt.role==='field'&&SCREEN==='match')goalCard(lt,min);
 }
 
 /* ======================= PENALTILAR ======================= */

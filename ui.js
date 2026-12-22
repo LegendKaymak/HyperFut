@@ -1,7 +1,7 @@
 'use strict';
 /* ======================= MENÜLER ======================= */
 const UI=$('ui');let VS_T=null,HOME_T=null,FLOW={pick:'match',players:'1',count:4},BACK=null,GUESS=-1,CANCEL_CAP=null;
-function mount(name,html,dim=false){clearTimeout(VS_T);clearInterval(HOME_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs','pack'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
+function mount(name,html,dim=false){goalCardOff();clearTimeout(VS_T);clearInterval(HOME_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs','pack'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
 function hideUI(){clearTimeout(VS_T);$('game').classList.remove('noHud');UI.className='layer';UI.innerHTML='';$('game').classList.toggle('uiOn',false);document.activeElement?.blur?.()}
 function bind(map){for(const[act,fn]of Object.entries(map))UI.querySelectorAll(`[data-act="${act}"]`).forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();fn(b)}))}
 function focusFirst(){UI.querySelector('[data-nav]')?.focus({preventScroll:true})}
@@ -144,9 +144,9 @@ function showPause(){
 }
 function quitToMenu(){document.body.classList.remove('tdOn');wake(false);$('game').classList.remove('inMatch','inVs');G=null;startDemo();showMain()}
 function toggleCam(){S.cam=camMode()==='takip'?'genis':'takip';saveS();toast(S.cam==='takip'?'Kamera topu takip ediyor':'Tüm saha görünüyor')}
-function pickMvp(w){if(G.cfg.lineups){const b=G.players.slice().sort((x,y)=>rate(y)-rate(x))[0];return{n:b.ch.name,d:'maç notu '+rate(b).toFixed(1)}}let best=null,bs=.9;for(const p of G.players){const t=p.st,sc=t.g*3+t.a*2+t.on*.4+t.sv*1.3+t.hy*.3+(p.team===w?.8:0);if(sc>bs){bs=sc;best=p}}
+function pickMvp(w){if(G.cfg.lineups){const b=G.players.slice().sort((x,y)=>rate(y)-rate(x))[0];return{n:b.ch.name,ci:b.ci,d:'maç notu '+rate(b).toFixed(1)}}let best=null,bs=.9;for(const p of G.players){const t=p.st,sc=t.g*3+t.a*2+t.on*.4+t.sv*1.3+t.hy*.3+(p.team===w?.8:0);if(sc>bs){bs=sc;best=p}}
  if(!best)return null;const t=best.st,parts=[];if(t.g)parts.push(`${t.g} gol`);if(t.a)parts.push(`${t.a} asist`);if(t.sv)parts.push(`${t.sv} kurtarış`);if(!parts.length&&t.on)parts.push(`${t.on} isabetli şut`);
- return{n:best.role==='keeper'?`${TEAM[best.team].name} kalecisi`:best.ch.name,d:parts.join(', ')}}
+ return{ci:best.role==='keeper'?null:best.ci,n:best.role==='keeper'?`${TEAM[best.team].name} kalecisi`:best.ch.name,d:parts.join(', ')}}
 function showEnd(w){
  const c=G.cfg,s=G.score,ps=G.penScore,T=TEAM[w<0?0:w],st=G.stats;
  const names=c.lineups?c.names:[c.ctrl[0]==='ai'?TEAM[0].name:(c.ctrl[1]==='ai'?'Sen':TEAM[0].name),c.ctrl[1]==='ai'?(c.mode==='watch'?TEAM[1].name:'Yapay zeka'):TEAM[1].name];
@@ -164,7 +164,7 @@ function showEnd(w){
   ${c.mode==='pens'?'':`<table class="mstats"><thead><tr><th></th><td class="o">${esc(names[0])}</td><td class="b">${esc(names[1])}</td></tr></thead><tbody>${G.xg?row('Gol beklentisi (xG)',G.xg[0].toFixed(2),G.xg[1].toFixed(2)):''}${row('Şut',st.shots[0],st.shots[1])}${row('İsabetli şut',st.onT[0],st.onT[1])}${row('Topla oynama','%'+p0,'%'+(100-p0))}${row('Kurtarış',st.saves[0],st.saves[1])}${row('Başarılı pas',st.passes[0],st.passes[1])}${c.cm==='guc'?row('Yetenek kullanımı',st.abil[0],st.abil[1]):''}</tbody></table>
   <div class="glist"><div><span class="o">●</span> ${gl(0)}</div><div><span class="b">●</span> ${gl(1)}</div>${mvp?`<div class="mvp">Maçın oyuncusu <b>${esc(mvp.n)}</b> <small>${mvp.d}</small></div>`:''}</div>
   <div class="mfoot">En hızlı şut <b>${Math.round(st.fast*60*.105*3.6*.55)} km/sa</b><span class="sp"></span>Süre <b>${c.dur} dk${G.period>2?' + uzatma':''}</b></div>`}
-  <div class="dactions"><button data-nav data-act="quit" class="btn text">Ana menü</button><button data-nav data-act="change" class="btn secondary">${c.kart?'Yeni paketler':c.draft?'Yeni draft':c.lineups?'Takım değiştir':'Oyuncu değiştir'}</button><button data-nav data-act="rematch" class="btn primary">Tekrar oyna</button></div></div>`,true);
+  <div class="dactions"><button data-nav data-act="quit" class="btn text">Ana menü</button><button data-nav data-act="change" class="btn secondary">${c.kart?'Yeni paketler':c.draft?'Yeni draft':c.lineups?'Takım değiştir':'Oyuncu değiştir'}</button><button data-nav data-act="rematch" class="btn primary">Tekrar oyna</button></div></div>${mvp&&mvp.ci!=null?`<aside class="mvpC"><small>Maçın oyuncusu</small>${kCard(mvp.ci,10.8)}<b>${mvp.d}</b></aside>`:''}`,true);
  bind({quit:()=>quitToMenu(),rematch:()=>beginMatch(c),change:()=>{$('game').classList.remove('inMatch');G=null;startDemo();launch()}});
  setTimeout(()=>UI.querySelector('[data-act="rematch"]')?.focus({preventScroll:true}),50);
 }

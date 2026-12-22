@@ -1,16 +1,17 @@
 'use strict';
 /* ======================= SES ======================= */
 class Sfx{
+ /* gürültü ve stadyum yankısı menü boştayken hazırlanır, ilk dokunuş takılmaz */
+ static prep(){if(Sfx.B)return Sfx.B;const len=120000,n=new Float32Array(len),p=new Float32Array(len);for(let i=0;i<len;i++)n[i]=Math.random()*2-1;
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;p[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+  const ir=[0,1].map(()=>{const x=new Float32Array(66000),L=x.length;for(let i=550;i<L;i++){const t=1-i/L;x[i]=(Math.random()*2-1)*t*t*t*Math.sqrt(t)}return x});return Sfx.B={n,p,ir}}
  constructor(){this.ctx=null;this.lastOoh=0;this.ambL=0}
  unlock(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();
   const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=3.5;comp.attack.value=.003;comp.release.value=.25;
   this.master=c.createGain();this.master.gain.value=S.muted?0:.9;this.master.connect(comp).connect(c.destination);
   this.sfxBus=c.createGain();this.crowdBus=c.createGain();this.sfxBus.connect(this.master);this.crowdBus.connect(this.master);
-  const len=c.sampleRate*4;this.nb=c.createBuffer(1,len,c.sampleRate);const d=this.nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=rnd()*2-1;
-  // pembe gürültü: kalabalık için daha doğal
-  this.pb=c.createBuffer(1,len,c.sampleRate);const pd=this.pb.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<len;i++){const w=rnd()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
-  // stadyum yankısı
-  const ir=c.createBuffer(2,Math.floor(c.sampleRate*1.7),c.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch),n=x.length;for(let i=0;i<n;i++){const t=i/n;x[i]=(rnd()*2-1)*Math.pow(1-t,3.4)*(i<c.sampleRate*.012?0:1)}}
+  const B=Sfx.prep(),mk=(L,r)=>{const u=c.createBuffer(L.length,L[0].length,r);L.forEach((d,i)=>u.copyToChannel?u.copyToChannel(d,i):u.getChannelData(i).set(d));return u};
+  this.nb=mk([B.n],48000);this.pb=mk([B.p],48000);const ir=mk(B.ir,c.sampleRate);
   this.verb=c.createConvolver();this.verb.buffer=ir;this.verbSend=c.createGain();this.verbSend.gain.value=.26;this.sfxBus.connect(this.verbSend).connect(this.verb).connect(this.master);
   this.applyVol();this.buildCrowd()}
   if(this.ctx.state==='suspended')this.ctx.resume()}catch(e){this.ctx=null}}
@@ -80,7 +81,20 @@ class Sfx{
  selectMove(){this.menuOk=true;this.tone({type:'triangle',f0:660,dur:.05,vol:.045});this.menuOk=false}
  selectConfirm(){this.menuOk=true;this.kick(8);this.cheer();this.menuOk=false}
  vs(){this.menuOk=true;this.tone({f0:100,f1:38,dur:.9,vol:.5});this.noise({dur:.6,vol:.2,type:'bandpass',f0:300,f1:3000,q:1.4,attack:.3,release:.65});this.noise({dur:.5,vol:.26,type:'lowpass',f0:4000,f1:200,delay:.45});this.roar(.6);this.menuOk=false}
+ /* ---- kart paketi ---- */
+ mo(f){this.menuOk=true;try{f()}catch(e){}this.menuOk=false}
+ bell(f,delay=0,vol=.06,dur=.9){this.tone({f0:f,dur,vol,delay});this.tone({f0:f*2.76,dur:dur*.55,vol:vol*.3,delay});this.tone({f0:f*5.4,dur:dur*.25,vol:vol*.13,delay})}
+ crackle(n,d,vol=.1){for(let i=0;i<n;i++)this.noise({dur:.014+rnd()*.03,vol:vol*(.4+rnd()*.6),type:'highpass',f0:2800+rnd()*3500,delay:rnd()*d,attack:.001})}
+ packTouch(){this.mo(()=>{this.crackle(5,.09,.09);this.noise({dur:.08,vol:.08,type:'bandpass',f0:1800,f1:3200,q:1.2})})}
+ packCharge(d=.8){this.mo(()=>{this.noise({dur:d,vol:.17,type:'bandpass',f0:180,f1:3600,q:1.1,attack:d*.9});this.tone({type:'sawtooth',f0:48,f1:190,dur:d,vol:.05,attack:d*.85});this.tone({f0:220,f1:1250,dur:d,vol:.05,attack:d*.9});for(let i=0;i<9;i++)this.tone({f0:70,f1:46,dur:.07,vol:.1+i*.02,delay:d*(1-Math.pow(1-i/9,1.7)*1)*.95});this.crackle(16,d,.08)})}
+ packTear(){this.mo(()=>{this.noise({dur:.34,vol:.32,type:'highpass',f0:1500,f1:6800,attack:.02});this.noise({dur:.3,vol:.2,type:'bandpass',f0:900,f1:3400,q:1.6});this.crackle(22,.34,.2)})}
+ packBurst(t=1){this.mo(()=>{this.tone({f0:120,f1:32,dur:.95,vol:.5});this.noise({dur:.75,vol:.24,type:'lowpass',f0:4200,f1:160});this.noise({dur:1.3,vol:.05,type:'highpass',f0:5200,attack:.05});const N=[523,659,784,1047,1319,1568,2093];for(let i=0;i<4+t;i++)this.bell(N[i],.08+i*.06,.045);if(t>2)this.roar(.7)})}
+ cardDeal(i=0){this.mo(()=>{this.noise({dur:.08,vol:.13,type:'bandpass',f0:1100+i*90,f1:2700,q:1});this.tone({f0:190,f1:120,dur:.05,vol:.08})})}
+ cardFlip(t=0){this.mo(()=>{this.noise({dur:.12,vol:.13,type:'bandpass',f0:700,f1:2900,q:.9});const N=[[392],[523,659],[659,831,988],[523,659,784,1047,1319]][t];N.forEach((f,i)=>this.bell(f,.07+i*.065,[.035,.045,.06,.065][t],.5+t*.25));if(t>1)this.tone({f0:110,f1:42,dur:.5,vol:.26,delay:.05});if(t>2){this.cheer();this.noise({dur:1.1,vol:.05,type:'highpass',f0:5600,attack:.04,delay:.08})}})}
+ walkStep(i){this.mo(()=>{const f=[78,92][i]||78;this.tone({f0:f*1.7,f1:f*.5,dur:.75,vol:.6});this.tone({f0:f*1.7,f1:f*.5,dur:.5,vol:.3,delay:.16});this.noise({dur:.3,vol:.2,type:'lowpass',f0:1500,f1:120});this.bell([392,523][i],.02,.05,1.1);this.noise({dur:.7,vol:.11,type:'bandpass',f0:300,f1:4200,q:1.2,attack:.62,delay:.22})})}
+ walkFinale(){this.mo(()=>{this.tone({f0:130,f1:30,dur:1.3,vol:.6});this.noise({dur:1,vol:.26,type:'lowpass',f0:5200,f1:140});this.roar(1.2);const s=(L,d,l)=>L.forEach(f=>{this.tone({type:'sawtooth',f0:f,dur:l,vol:.02,delay:d,attack:.02});this.tone({type:'triangle',f0:f,dur:l,vol:.045,delay:d,attack:.02})});s([262,330,392],.05,.22);s([262,330,392],.3,.16);s([349,440,523],.48,.3);s([392,494,587,784],.8,1.3);[1047,1319,1568,2093].forEach((f,i)=>this.bell(f,.85+i*.07,.045,1.2))})}
  win(){this.menuOk=true;this.roar(1.1);[523,659,784,1046].forEach((f,i)=>this.tone({type:'triangle',f0:f,dur:.3,vol:.05,delay:.2+i*.12}));this.menuOk=false}
 }
 const sfx=new Sfx();
+setTimeout(()=>Sfx.prep(),900);
 
