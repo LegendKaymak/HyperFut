@@ -36,8 +36,6 @@ function foesOf(p){return plist().filter(o=>o.team!==p.team)}
 function kit(col,ti){const T=ti!=null&&TEAMS[ti],p=T&&T.c1===col?kitOf(T.code):'';return{pat:p==='plain'?'':p,c2:T?T.c2:'',color:col,dark:shade(col,-.5),light:shade(col,.6),ui:uiCol(col)}}
 function setTeamLooks(c0,c1,tm){
  for(const[t,ci]of[[0,c0],[1,c1]]){const c=ci==null?null:CHARS[ci];Object.assign(TEAM[t],{pat:'',c2:''},c?{name:c.name,...kit(c.color,c.team)}:DEFTEAMS[t]);if(tm)Object.assign(TEAM[t],DEFTEAMS[t],tm[t]==null?{name:'Takım '+(t+1),pat:'',c2:''}:{name:TEAMS[tm[t]].name,...kit(TEAMS[tm[t]].c1,tm[t])})}
- // kart takımı rakibe en uzak rengi giyer
- if(tm&&tm[0]==null&&tm[1]!=null){const R=TEAMS[tm[1]],d=c=>Math.min(cdist(c,R.c1),cdist(c,R.c2)*1.3);Object.assign(TEAM[0],kit(['#ffcc33','#33c6ff','#f4f6f4','#ff4d6d','#8b5cf6'].sort((a,b)=>d(b)-d(a))[0]))}
  // formalar benzerse deplasman takımı ikinci rengini giyer
  if(cdist(TEAM[0].color,TEAM[1].color)<110){const c=TEAM[1],ti=tm?tm[1]:c1==null?null:CHARS[c1].team,c2=ti==null?null:TEAMS[ti].c2;
   if(c2&&cdist(TEAM[0].color,c2)>=110)Object.assign(c,kit(c2));else Object.assign(c,lum(TEAM[0].color)>.5?kit('#2b2f3a'):kit('#eef1f6'))}

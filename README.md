@@ -13,7 +13,7 @@
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-ffffff?style=flat-square&labelColor=0c1626)
 
 **Haxball tarzı, hızlı ve kaotik tarayıcı futbolu.**<br>
-65 takım, 1.170 futbolcu. Paket aç, kartlarını topla, kadronu kur; ister yönet ister sahaya çık.
+65 takım, 1.170 futbolcu. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
 
 </div>
 
@@ -46,7 +46,7 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | Kart paketi aç, 1.170 futbolcuyu topla, kadronu kur, 10. kümeden 1. kümeye çık. Jeton sadece maç oynayarak kazanılır |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu) |
 | 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
 | ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak |
@@ -112,7 +112,7 @@ python3 -m http.server 8000
 ├── data.js                # yetenekler, sahalar, ayarlar
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
-├── cards.js              # HyperKart: paketler, kartlar, albüm, kümeler
+├── cards.js              # HyperKart: paketler, kartlar, sıralı açılış
 ├── bots.js                # bot beyni: top tahmini, şut/pas/çalım kararı
 ├── squad.js               # diziliş, taktik, takım yapay zekası, kamera
 ├── screens.js             # takım listesi, taktik tahtası, draft
