@@ -47,7 +47,7 @@ function buildSquads(){
 }
 const slotOf=p=>slotsOf(G.cfg.tac[p.team].f)[p.slot]||{x:.5,y:.5,r:'M'};
 function squadSkill(p){
- const c=G.cfg,d=c.ctrl[p.team]==='ai'?c.diffT[p.team]:Math.max(1,c.ctrl[1-p.team]==='ai'?c.diffT[1-p.team]:1),k=(CHARS[p.ci].ovr-78)/10;
+ const c=G.cfg,d=c.ctrl[p.team]==='ai'?c.diffT[p.team]:Math.max(c.td&&c.td[p.team]&&!c.join?1:2,c.ctrl[1-p.team]==='ai'?c.diffT[1-p.team]:1),k=(CHARS[p.ci].ovr-78)/10;
  if(p.role==='keeper'){const o=CHARS[p.ci].ovr;p.kq=clamp((o>=86?3:o>=82?2:1)+(d===0?-1:0),0,4);return}
  const q=DIFF[d];p.diff=d;p.q={re:Math.max(1,Math.round(q.re-k*2)),err:q.err*(1-k*.25),spd:q.spd,range:(q.range+(p.ch.s[1]-75)*4)*(1+(FS-1)*.85),ab:q.ab*.6};
 }

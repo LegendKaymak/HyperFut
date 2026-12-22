@@ -59,7 +59,7 @@ function startMatch(cfg){
  }else{
   [0,1].forEach(team=>{const ci=cfg.chars[team],ctrl=cfg.ctrl[team];
    const m=mkP(team,ctrl,'field',ci);m.main=true;m.diff=cfg.diffT[team];G.players.push(m);
-   if(cfg.format==='squad'){let bc;do{bc=pick(fieldOf(CHARS[ci].team))}while(cfg.chars.includes(bc));const b=mkP(team,'ai','field',bc);b.mate=true;b.diff=ctrl==='ai'?cfg.diffT[team]:Math.max(1,S.diff);G.players.push(b)}
+   if(cfg.format==='squad'){let bc;{const L=fieldOf(CHARS[ci].team).filter(i=>!cfg.chars.includes(i)).sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr);bc=L[rnd()*Math.min(6,L.length)|0]}const b=mkP(team,'ai','field',bc);b.mate=true;b.diff=ctrl==='ai'?cfg.diffT[team]:Math.max(2,S.diff);G.players.push(b)}
    if(cfg.format!=='duel'){const k=mkP(team,'ai','keeper',0);k.kq=cfg.kq[team];G.players.push(k)}});
  }
  G.tps=5400/(cfg.dur*3600);
