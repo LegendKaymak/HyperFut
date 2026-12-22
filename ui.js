@@ -1,24 +1,31 @@
 'use strict';
 /* ======================= MENÜLER ======================= */
 const UI=$('ui');let VS_T=null,FLOW={pick:'match',players:'1',count:4},BACK=null,GUESS=-1,CANCEL_CAP=null;
-function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
+function mount(name,html,dim=false){clearTimeout(VS_T);SCREEN=name;$('game').classList.toggle('noHud',['select','face','squad','draft','vs'].includes(name)||dim);UI.className=`layer show screen-${name}${dim?' dim':''}`;UI.style.removeProperty('--ga');UI.style.removeProperty('--gb');UI.innerHTML=html;$('game').classList.toggle('uiOn',true);paintDiscs()}
 function hideUI(){clearTimeout(VS_T);$('game').classList.remove('noHud');UI.className='layer';UI.innerHTML='';$('game').classList.toggle('uiOn',false);document.activeElement?.blur?.()}
 function bind(map){for(const[act,fn]of Object.entries(map))UI.querySelectorAll(`[data-act="${act}"]`).forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();fn(b)}))}
 function focusFirst(){UI.querySelector('[data-nav]')?.focus({preventScroll:true})}
 function discCanvas(ci,size,team){return`<canvas data-disc="${ci}" data-team="${team??''}" width="${size*2}" height="${size*2}"></canvas>`}
-function paintDiscs(){UI.querySelectorAll('canvas[data-disc]').forEach(cn=>{const c=cn.getContext('2d');c.clearRect(0,0,cn.width,cn.height);const ci=+cn.dataset.disc,ch=CHARS[ci];const r=cn.width*.4;drawDisc(c,cn.width/2,cn.height/2-r*.08,r,ch,ch)})}
+function paintDiscs(){UI.querySelectorAll('canvas[data-disc]').forEach(cn=>{const c=cn.getContext('2d');c.clearRect(0,0,cn.width,cn.height);const ci=+cn.dataset.disc,ch=CHARS[ci];const r=cn.width*.4;drawDisc(c,cn.width/2,cn.height/2-r*.08,r,ch,{...ch,...kit(ch.color,ch.team)})})}
 function homeChrome(step){const steps=['Mod','Oyuncu','Ayarlar','Kadro'];
  return`<div class="scrim"></div><div class="brand">${LOGO}<span>HyperFut</span><small class="by">By LegendKaymak</small></div>
- ${step?`<div class="steps">${steps.map((n,i)=>`<span class="${i+1===step?'on':i+1<step?'done':''}">${i+1}. ${n}</span>`).join('<i></i>')}</div>`:''}
+ ${step?`<div class="steps">${steps.map((n,i)=>`<span class="${i+1===step?'on':i+1<step?'done':''}">${n}</span>`).join('')}</div>`:''}
  <div class="homeIcons"><button data-nav data-act="stats" class="iconBtn" title="İstatistikler" aria-label="İstatistikler">${icon('stats',20)}</button><button data-nav data-act="settings" class="iconBtn" title="Ayarlar" aria-label="Ayarlar">${icon('settings',20)}</button></div>`}
+/* menü kareleri: her modun kendi sahnesi */
+function modeArt(id){
+ const s=i=>{const v=S.sel[i]?charById(S.sel[i]):null;return v!=null&&CHARS[v].g!=='K'?v:charById(i?'osimhen':'kokcu')},a=s(0),b=s(1);
+ if(id==='match')return`<div class="art aM" style="--x:${glow(CHARS[a].team)};--y:${glow(CHARS[b].team)}">${pShirt(a,236)}${pShirt(b,236)}</div>`;
+ if(id==='big'){const F1=[[62,66],[84,46],[86,92],[112,60],[130,84],[140,44]],d=(x,y,c)=>`<ellipse cx="${x}" cy="${y+3.5}" rx="4.6" ry="1.8" fill="#000" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.4" fill="${c}" stroke="#fff" stroke-width="1"/>`;return`<div class="art aB">${miniPitch(ARENAS[0],F1.map(([x,y],i)=>d(x,y,i%2?'#ff5d73':'#3fc8ff')).join('')+'<path d="M84 46Q100 40 112 60" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3"/>')}</div>`}
+ if(id==='draft')return`<div class="art aD">${['yamal','mbappe','haaland'].map(x=>{const c=charById(x);return`<div class="dcard"><b>${CHARS[c].ovr}</b>${pShirt(c,78,true)}<span>${esc(CHARS[c].name)}</span></div>`}).join('')}</div>`;
+ return`<div class="art aS">${{tour:TROPHY,pens:GOALART,train:CONES,watch:EYEART}[id]}</div>`}
 function bindChrome(){bind({stats:()=>showStats(),settings:()=>showSettings()})}
-const MODES=[['match','Maç','Yapay zekaya ya da arkadaşına karşı'],['big','Büyük Saha 6v6','Takımını yönet ya da sahaya çık'],['draft','Draft','Rastgele kadro, takas, 3–6 kişilik takımlar'],['tour','Turnuva','2–8 kişi, eleme usulü'],['pens','Penaltı atışı','Seri penaltılar, kaleyi de sen korursun'],['train','Antrenman','Kaleciye karşı şut ve yetenek çalış'],['watch','İzle','İki yapay zekayı izle, kazananı tahmin et']];
+const MODES=[['match','Maç','Yapay zekaya ya da arkadaşına karşı'],['big','Büyük Saha 6v6','Takımını yönet ya da sahaya çık'],['draft','Draft','Kadronu çek, takas yap'],['tour','Turnuva','2–8 kişi, eleme usulü'],['pens','Penaltı atışı','Kaleyi de sen koru'],['train','Antrenman','Şut ve yetenek çalış'],['watch','İzle','Kazananı tahmin et']];
 function playerChoices(pick){const two=['2','2 Oyuncu',TOUCH.on?'Klavye ya da 2 oyun kolu gerekir':'Karşılıklı, aynı klavyede'];return{big:[['1','1 Oyuncu','Yapay zekaya karşı'],S.big&&S.big.role==='td'?['2','2 Oyuncu','Karşılıklı, aynı ekranda']:two],draft:[['1','1 Oyuncu','Yapay zekaya karşı'],two],match:[['1','1 Oyuncu','Yapay zekaya karşı'],['2','2 Oyuncu',TOUCH.on?'Klavye ya da 2 oyun kolu gerekir':'Karşılıklı, aynı klavyede']],pens:[['1','1 Oyuncu','Yapay zekaya karşı'],['2','2 Oyuncu',TOUCH.on?'Klavye ya da 2 oyun kolu gerekir':'Karşılıklı, aynı klavyede']],train:[['1']],watch:[['0']]}[pick]||null}
 function showMain(){
  BACK=null;ensureDemo();
  const tourSt=TOUR&&!TOUR.isOver?`Devam eden turnuva: ${TOUR.roundName(TOUR.nextMatch()?.r??0)}`:null;
  mount('home',`<div class="home">${homeChrome(0)}
-  <nav class="menu">${MODES.map(([id,n,sub])=>`<button data-nav data-pick="${id}" class="mItem"><b>${n}</b><small>${id==='tour'&&tourSt?tourSt:sub}</small></button>`).join('')}</nav>
+  <nav class="tiles">${MODES.map(([id,n,sub])=>`<button data-nav data-pick="${id}" class="mt m-${id}">${modeArt(id)}<span><b>${n}</b><small>${id==='tour'&&tourSt?tourSt:sub}</small></span></button>`).join('')}</nav>
   <div class="homeFoot">${CAREER.matches?`${CAREER.matches} maç oynandı · ${CAREER.goals} gol`:'Hoş geldin'}${CAREER.best?` · En uzun galibiyet serisi ${CAREER.best}`:''}</div>${!STANDALONE&&(DEFER||IS_IOS)?`<button data-nav data-act="install" class="btn primary installBtn">${icon('install',18)}Uygulamayı yükle</button>`:''}</div>`);
  bind({install:()=>doInstall()});
  UI.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{sfx.unlock();sfx.ui();const pick=b.dataset.pick;
@@ -38,7 +45,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(SCREEN=
 addEventListener('appinstalled',()=>{DEFER=null;toast('HyperFut yüklendi');if(SCREEN==='home')showMain()});
 function showPlayersStep(){
  BACK=showMain;const f=FLOW,ch=playerChoices(f.pick),title={match:'Maç',big:'Büyük Saha 6v6',draft:'Draft',pens:'Penaltı atışı',tour:'Turnuva'}[f.pick];let body;
- if(ch)body=`<nav class="menu modeMenu">${ch.map(([v,n,sub])=>`<button data-nav data-ch="${v}" class="mItem ${f.players===v?'sel':''}"><b>${n}</b><small>${sub}</small></button>`).join('')}</nav>`;
+ if(ch)body=`<nav class="menu modeMenu">${ch.map(([v,n,sub])=>`<button data-nav data-ch="${v}" class="mItem ${f.players===v?'sel':''}"><i class="pa n${v}">${[0,1].slice(0,+v).map(i=>{const x=S.sel[i]?charById(S.sel[i]):null;return pShirt(x!=null&&CHARS[x].g!=='K'?x:charById(i?'osimhen':'kokcu'),180)}).join('')}</i><b>${n}</b><small>${sub}</small></button>`).join('')}</nav>`;
  else{let saved=null;try{saved=JSON.parse(localStorage.getItem('hf_entrants')||'null')}catch(e){}const cur=f.count||Math.max(2,Math.min(8,saved?.length||4));
   body=`<div class="countWrap"><div class="countQ">Kaç kişi oynayacak?</div><div class="countPick">${[2,3,4,5,6,7,8].map(n=>`<button data-nav data-count="${n}" class="${n===cur?'on':''}">${n}</button>`).join('')}</div><div class="countSub">İsimleri ayarlardan sonra yazacaksınız; istediğiniz yere yapay zeka koyabilirsiniz.</div></div>`}
  mount('players',`<div class="home">${homeChrome(2)}<div class="stepTitle">${title}</div>${body}<div class="stepNav"><button data-nav data-act="back" class="btn text">Geri</button></div></div>`);
@@ -71,7 +78,7 @@ function showOptionsStep(focusSel){
  const next=p==='tour'?'Oyuncuları gir':bg?'Takım seç':dr?'Drafta başla':'Oyuncu seç';
  mount('options',`<div class="home">${homeChrome(3)}<div class="stepTitle">${title}</div>
   <div class="optCols"><div class="optsCol">${rows.join('')}</div>
-  <div class="arenaCol"><div class="ol">Saha</div><div class="arenaPick">${ARENAS.map(a=>`<button data-nav data-arena="${a.id}" class="arenaCard ${s.arena===a.id?'on':''}" aria-pressed="${s.arena===a.id}"><span class="thumb" style="background:${a.thumb}"></span><b>${a.name}</b>${a.note?`<small>${a.note}</small>`:''}</button>`).join('')}</div></div></div>
+  <div class="arenaCol"><div class="ol">Saha</div><div class="arenaPick">${ARENAS.map(a=>`<button data-nav data-arena="${a.id}" class="arenaCard ${s.arena===a.id?'on':''}" aria-pressed="${s.arena===a.id}"><span class="thumb">${miniPitch(a)}</span><b>${a.name}</b>${a.note?`<small>${a.note}</small>`:''}</button>`).join('')}</div></div></div>
   <div class="stepNav"><button data-nav data-act="back" class="btn text">Geri</button><button data-nav data-act="next" class="btn primary">${next}</button></div></div>`);
  UI.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.o,v=b.dataset.v;
   const val=v==='true'?true:v==='false'?false:isNaN(v)?v:+v;if(k==='kq')s.kq[+b.dataset.i]=+v;else if(k.includes('.')){const[a,c]=k.split('.');s[a][c]=val}else s[k]=val;saveS();sfx.uiMove();
@@ -243,7 +250,7 @@ function tourPlay(){
  cfg.ctrl=[hA?(hB?'p1':'p1x'):'ai',hB?(hA?'p2':'p1x'):'ai'];
  cfg.diffT=[hA?S.diff:TDIFF[A.type],hB?S.diff:TDIFF[B.type]];
  if(!hA&&!hB){cfg.chars=[pick(TOPS),0];do{cfg.chars[1]=pick(TOPS)}while(cfg.chars[1]===cfg.chars[0]);showVs(cfg,()=>beginMatch(cfg));return}
- showSelect({sides:[{name:A.name,ai:!hA},{name:B.name,ai:!hB}],title:`${t.roundName(nm.r)}: karakterini seç`,onBack:()=>showBracket(),onDone:(picks)=>{cfg.chars=picks;showVs(cfg,()=>beginMatch(cfg))}});
+ showSelect({sides:[{name:A.name,ai:!hA},{name:B.name,ai:!hB}],title:`${t.roundName(nm.r)}: oyuncunu seç`,onBack:()=>showBracket(),onDone:(picks)=>{cfg.chars=picks;showVs(cfg,()=>beginMatch(cfg))}});
 }
 function showTourResult(w){
  const c=G.cfg,t=TOUR,s=G.score,side=w<0?0:w;t.report(c.tour.r,c.tour.i,[...s],side);

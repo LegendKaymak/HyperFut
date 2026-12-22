@@ -1,31 +1,16 @@
 'use strict';
 /* ======================= ARMA, KART ======================= */
-// kulüplerin gerçek forma düzenleri: çubuklu, parçalı, çapraz bant, halkalı, orta bant, göğüs bandı, kollar
-const KITS={str:'BJK FB TS NEW CRY BHA BAR ATM ATH BET RSO INT MIL JUV ATA FCP COM NIC',half:'GS FEY MON GÖZ LIL',sash:'RIV RCL OL',hoop:'SCP',cen:'AJA PSG İBFK',chest:'BOC SAM VFB SGE KON ASM HIL'};
-const kitOf=c=>{for(const k in KITS)if(KITS[k].split(' ').includes(c))return k;return'plain'};
-function kitShapes(ti,w,h){const T=TEAMS[ti],k=kitOf(T.code),b=T.c2,R=(x,y,W2,H2)=>`<rect x="${x}" y="${y}" width="${W2}" height="${H2}"/>`;let o='';
- if(k==='str'){const n=9,s=w/n;for(let i=1;i<n;i+=2)o+=R(i*s,0,s,h)}
- else if(k==='half')o=R(w/2,0,w/2,h);
- else if(k==='sash')o=`<path d="M0 ${h*.02}L0 ${h*.42}L${w} ${h*.98}L${w} ${h*.58}z"/>`;
- else if(k==='hoop'){for(let i=1;i<7;i+=2)o+=R(0,i*h/7,w,h/7)}
- else if(k==='cen')o=R(w*.33,0,w*.34,h);
- else if(k==='chest')o=R(0,h*.36,w,h*.28);
- else o=R(0,0,w*.07,h)+R(w*.93,0,w*.07,h);
- return`<rect width="${w}" height="${h}" fill="${T.c1}"/><g fill="${b}">${o}</g>`}
-const inkOn=c=>lum(c)>.52?'#061a12':'#f4f6ec';
-function crest(ti,s=44){const T=TEAMS[ti],id='cr'+(++HSID),P='M8 5h48v29c0 13-10 20-24 27C18 54 8 47 8 34z',fg=inkOn(T.c1);
- return`<svg class="crest" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><clipPath id="${id}"><path d="${P}"/></clipPath><g clip-path="url(#${id})">${kitShapes(ti,64,64)}<path d="M0 21h64v19H0z" fill="${T.c1}"/></g><path d="${P}" fill="none" stroke="#f4f6ec" stroke-width="3"/><text x="32" y="${T.code.length>3?35.6:37}" text-anchor="middle" font-family="SofiaXC,Arial Narrow,sans-serif" font-weight="900" font-size="${T.code.length>3?16:20}" fill="${fg}">${T.code}</text></svg>`}
 const starRow=n=>`<span class="stars" aria-label="${n} yıldız">${[1,2,3,4,5].map(i=>`<i class="${n>=i?'f':n>=i-.5?'h':''}"></i>`).join('')}</span>`;
 const ovT=o=>o>=86?'t3':o>=80?'t2':o>=72?'t1':'t0';
 const badges=(ci,s=22)=>S.cm==='hyper'?CHARS[ci].hs.slice(0,4).map(([k,l])=>hsBadge(k,l,s)).join(''):'';
-function pTile(ci,attr='',cls=''){const c=CHARS[ci];return`<button data-nav class="ptile ${ovT(c.ovr)} ${cls}" ${attr} style="--c:${c.ui}"><span class="po"><b>${c.ovr}</b><small>${c.pos}</small></span>${discCanvas(ci,26)}<span class="pn">${esc(c.name)}</span><span class="pb">${badges(ci,15)}</span></button>`}
+function pTile(ci,attr='',cls=''){const c=CHARS[ci];return`<button data-nav class="ptile ${ovT(c.ovr)} ${cls}" ${attr} style="--c:${c.ui}"><span class="po"><b>${c.ovr}</b><small>${c.pos}</small></span>${pShirt(ci,62,true)}<span class="pn">${esc(c.name)}</span><span class="pb">${badges(ci,15)}</span></button>`}
 function pInfo(ci){const c=CHARS[ci],K=c.g==='K'?STK:STN;let ab='';
  if(S.cm==='guc'&&c.g!=='K'){const a=ACTIVES[c.active],h=HYPERS[c.hyper],p=PASSIVES[c.passive];ab=`<div class="pi"><small>Pasif</small><b>${p.n}</b><i>${p.d}</i></div><div class="pi"><small>Yetenek</small><b>${a.n}</b><i>${a.d} (${Math.round(a.cd*(c.cdMul||1))} sn)</i></div><div class="pi hy"><small>Hyper</small><b>${h.n}</b><i>${h.d}</i></div>`}
  else if(S.cm==='hyper')ab=c.hs.length?c.hs.map(([k,l])=>`<div class="pi hsrow l${l}">${hsBadge(k,l,32)}<span><b>${HS[k].n} <em>${HSL[l]}</em></b><i>${HS[k].d}</i></span></div>`).join(''):'<div class="pi"><i>HyperStyle yok. Bu adamdan stil beklemeyin.</i></div>';
- return`<div class="pcHead"><span class="bigO ${ovT(c.ovr)}">${c.ovr}<small>${c.pos}</small></span>${discCanvas(ci,40)}<span class="pcN"><b>${esc(c.name)}</b><i>${POSN[c.pos]}</i><i>${esc(TEAMS[c.team].name)}</i></span></div><div class="six">${c.s.map((v,i)=>`<div><span>${K[i]}</span><b>${v}</b><u><i style="width:${v}%"></i></u></div>`).join('')}</div>${ab}`}
+ return`<div class="pcHead"><span class="bigO ${ovT(c.ovr)}">${c.ovr}<small>${c.pos}</small></span>${pShirt(ci,84)}<span class="pcN"><b>${esc(c.name)}</b><i>${POSN[c.pos]}</i><i>${esc(TEAMS[c.team].name)}</i></span></div><div class="six">${c.s.map((v,i)=>`<div><span>${K[i]}</span><b>${v}</b><u><i style="width:${v}%"></i></u></div>`).join('')}</div>${ab}`}
 function tInfo(ti){const T=TEAMS[ti];return`<div class="pcHead">${crest(ti,64)}<span class="pcN"><b>${esc(T.name)}</b><i>${T.lig.n}</i>${starRow(T.stars)}</span></div><div class="tq"><div><b>${T.ovr}</b><span>GEN</span></div><div><b>${T.att}</b><span>HÜC</span></div><div><b>${T.mid}</b><span>ORT</span></div><div><b>${T.def}</b><span>DEF</span></div></div><div class="tops">${T.p.slice().sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr).slice(0,6).map(i=>{const c=CHARS[i];return`<div><b class="${ovT(c.ovr)}">${c.ovr}</b><small>${c.pos}</small><span>${esc(c.name)}</span><em>${badges(i,17)}</em></div>`}).join('')}</div>`}
 /* yön tuşlarıyla ekranda en yakın düğmeye geçiş */
-const SPAT=new Set(['select','squad','draft','options']);
+const SPAT=new Set(['home','players','select','squad','draft','options']);
 function spatial(dx,dy){const A=[...UI.querySelectorAll('[data-nav]')].filter(e=>!e.disabled&&e.offsetParent!==null);if(!A.length)return null;const cur=document.activeElement;if(!A.includes(cur)){A[0].focus({preventScroll:true});return A[0]}
  const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bs=1e9;
  for(const e of A){if(e===cur)continue;const q=e.getBoundingClientRect(),ex=q.left+q.width/2-cx,ey=q.top+q.height/2-cy,pr=ex*dx+ey*dy;if(pr<4)continue;const or=dx?Math.max(0,Math.abs(ey)-(r.height+q.height)/2.4):Math.max(0,Math.abs(ex)-(r.width+q.width)/2.4);const sc=pr+or*3.2+(dx?Math.abs(ey):Math.abs(ex))*.25;if(sc<bs){bs=sc;b=e}}
@@ -43,7 +28,7 @@ function drawPick(){
  BACK=()=>{if(k.mode==='player'&&PK.stage==='player'){PK.stage='team';drawPick()}else k.onBack()};
  if(pl){const f=fieldOf(k.team);if(!f.includes(k.ci))k.ci=f.slice().sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr)[0]}else if(!L.t.includes(k.team))k.team=L.t[0];
  const body=pl?`<div class="pgrid">${fieldOf(k.team).sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr).map(i=>pTile(i,`data-ci="${i}"`,i===k.ci?'cur':'')).join('')}</div>`
-  :`<div class="tgrid">${L.t.map(i=>{const T=TEAMS[i];return`<button data-nav class="ttile ${i===k.team?'cur':''}" data-ti="${i}">${crest(i,46)}<b>${esc(T.name)}</b><span>${T.ovr}</span>${starRow(T.stars)}</button>`}).join('')}</div>`;
+  :`<div class="tgrid">${L.t.map(i=>{const T=TEAMS[i];return`<button data-nav class="ttile ${i===k.team?'cur':''}" data-ti="${i}">${crest(i,50)}<b>${esc(T.name)}</b><span>${T.ovr}</span>${starRow(T.stars)}</button>`}).join('')}</div>`;
  mount('select',`<div class="pk"><div class="pkTop"><span class="kp k${k.p?2:1}">${k.p?2:1}</span><b>${esc(k.who)}</b><i>${k.title||(k.mode==='team'?'Takımını seç':pl?'Oyuncunu seç':'Önce takım seç')}</i><em>${S.cm==="hyper"?HSLOGO(20):""} ${CMN[S.cm]}</em></div>
   <div class="ligs">${LIGS.map((l,i)=>`<button data-nav data-lig="${i}" class="${i===k.lig?'on':''}">${l.n}</button>`).join('')}</div>
   <div class="pkL">${body}</div><aside class="pkR"></aside>
@@ -84,7 +69,7 @@ function showSquad(o){
    <div class="sqHint">${sel?'Şimdi yerine geçecek oyuncuya bas':'Değiştirmek için iki oyuncuya sırayla bas'}</div></div>
    <div class="slist"><h4>İlk ${s.lu.length}</h4>${s.lu.map((ci,i)=>row(ci,'s'+i,i?SL[i-1].r==='D'?'DEF':SL[i-1].r==='M'?'ORT':'HÜC':'KL')).join('')}<h4>Yedekler</h4>${s.bench.map((ci,i)=>row(ci,'b'+i,'')).join('')}</div>
    <div class="pkF">${live&&o.other?'<button data-nav class="btn secondary" data-act="other">Diğer takım</button>':''}<button data-nav class="btn text" data-act="back">${live?'Kapat':'Geri'}</button>${live?'':'<button data-nav class="btn secondary" data-act="auto">En iyi kadro</button>'}<button data-nav class="btn primary" data-act="ok">${live?'Maça dön':'Hazır'}</button></div></div>`,!!live);
-  UI.querySelector('.slist').scrollTop=sc;
+  UI.style.setProperty('--ga',glow(CHARS[s.lu[0]].team));UI.style.setProperty('--gb','#1c2a52');UI.querySelector('.slist').scrollTop=sc;
   UI.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{sfx.unlock();tap(b.dataset.k);foc=`.${b.classList[0]}[data-k="${b.dataset.k}"]`;draw()}));
   UI.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{sfx.uiMove();const k=b.dataset.st,d=+b.dataset.d;foc=`[data-st="${k}"][data-d="${d}"]`;if(k==='cap'){const L=s.lu.slice(1),i=L.indexOf(s.cap??L[L.length-1]);s.cap=L[(i+d+L.length)%L.length]}else if(k==='f'){const F1=FORMS[s.lu.length-1];s.tac.f=F1[(F1.indexOf(s.tac.f)+d+F1.length)%F1.length];if(!live&&!s.man){const pool=s.lu.concat(s.bench);s.lu=autoPick(pool,s.tac.f);s.bench=benchOf(pool,s.lu)}}else{const n=TACS.find(t=>t[0]===k)[2].length;s.tac[k]=clamp(s.tac[k]+d,0,n-1)}draw()}));
   bind({back:()=>BACK(),ok:()=>{sfx.selectConfirm();o.onDone()},other:()=>o.other(),auto:()=>{const pool=s.lu.concat(s.bench);s.lu=autoPick(pool,s.tac.f);s.bench=benchOf(pool,s.lu);s.man=false;sel=null;draw()}});

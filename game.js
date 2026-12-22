@@ -33,9 +33,9 @@ function callout(x,y,name,label,lc){if(G.demo||G.frame-G.calloutF<40)return;G.ca
 function plist(){return G.phase==='pens'&&G.pens?G.pens.list:G.players}
 function foesOf(p){return plist().filter(o=>o.team!==p.team)}
 
-function kit(col){return{color:col,dark:shade(col,-.5),light:shade(col,.6),ui:uiCol(col)}}
+function kit(col,ti){const T=ti!=null&&TEAMS[ti],p=T&&T.c1===col?kitOf(T.code):'';return{pat:p==='plain'?'':p,c2:T?T.c2:'',color:col,dark:shade(col,-.5),light:shade(col,.6),ui:uiCol(col)}}
 function setTeamLooks(c0,c1,tm){
- for(const[t,ci]of[[0,c0],[1,c1]]){const c=ci==null?null:CHARS[ci];Object.assign(TEAM[t],c?{name:c.name,color:c.color,dark:c.dark,light:c.light,ui:c.ui}:DEFTEAMS[t]);if(tm)Object.assign(TEAM[t],DEFTEAMS[t],tm[t]==null?{name:'Takım '+(t+1)}:{name:TEAMS[tm[t]].name,...kit(TEAMS[tm[t]].c1)})}
+ for(const[t,ci]of[[0,c0],[1,c1]]){const c=ci==null?null:CHARS[ci];Object.assign(TEAM[t],{pat:'',c2:''},c?{name:c.name,...kit(c.color,c.team)}:DEFTEAMS[t]);if(tm)Object.assign(TEAM[t],DEFTEAMS[t],tm[t]==null?{name:'Takım '+(t+1)}:{name:TEAMS[tm[t]].name,...kit(TEAMS[tm[t]].c1,tm[t])})}
  // formalar benzerse deplasman takımı ikinci rengini giyer
  if(cdist(TEAM[0].color,TEAM[1].color)<110){const c=TEAM[1],ti=tm?tm[1]:c1==null?null:CHARS[c1].team,c2=ti==null?null:TEAMS[ti].c2;
   if(c2&&cdist(TEAM[0].color,c2)>=110)Object.assign(c,kit(c2));else Object.assign(c,lum(TEAM[0].color)>.5?kit('#2b2f3a'):kit('#eef1f6'))}
