@@ -76,7 +76,15 @@ function resetPositions(team){
   if(p.role==='keeper'){x=24;y=CY}else if(p.mate){x=W*.2;y=H*.28}else{x=G.cfg.mode==='train'?W*.42:p.team===team?CX-36:W*.3;y=CY}
   if(p.team===1){x=W-x;if(p.mate)y=H-y}
   Object.assign(p,{x,y,vx:0,vy:0,frozen:0,ghost:0,boost:0,magnet:0,kickBuf:0,mx:0,my:0,confuse:0,slow:0,turbo:0,grow:0,power:0,curve:0,homing:false,lava:false,kickBoost:0,noCd:0})}
- G.shield=[0,0];G.wall=[0,0];G.prevTouch=null;
+ G.shield=[0,0];G.wall=[0,0];G.prevTouch=null;koSetup(team);
+}
+/* santrayı bot kullanıyorsa topun öbür yanına geçer, arkadaşına pasla başlar */
+function koSetup(team){
+ G.koM=null;if(G.cfg.mode==='train')return;const k=G.cfg.lineups?G.kicker:G.players.find(p=>p.team===team&&p.main);if(!k||k.ctrl!=='ai')return;
+ const F=G.players.filter(p=>p.team===team&&p.role==='field'&&p!==k);if(!F.length)return;
+ for(const m of F)if(m.mate){m.x=CX-m.dir*150;m.y=CY+(m.y<CY?-105:105)}
+ const m=F.sort((a,b)=>Math.hypot(a.x-CX,a.y-CY)-Math.hypot(b.x-CX,b.y-CY))[F.length>2&&rnd()<.4?1:0],dx=CX-m.x,dy=CY-m.y,l=Math.hypot(dx,dy)||1;
+ k.x=CX+dx/l*36;k.y=CY+dy/l*36;G.koM=m;
 }
 
 /* ======================= PERİYOT / GOL ======================= */
@@ -298,7 +306,7 @@ function physics(){
    if(onT&&G.phase==='play'){G.stats.saves[p.team]++;p.st.sv++;callout(p.x,p.y,'KURTARIŞ!','KALECİ','#9fd8ff');sfx.cheer()}touchBall(p);if(p.touchCd<=0){addMeter(p,.03);p.touchCd=20;if(!p.kickBuf)sfx.touch()}}}
  // Haxball sürme: topun önündeyken hareket eden oyuncu topu kontrol eder
  for(const p of ps){
-  if(p.done||p.frozen>0||p.role!=='field'||p.kickHeld||G.phase==='pens')continue;
+  if(p.done||p.frozen>0||p.role!=='field'||p.kickHeld||G.phase==='pens'||G.phase==='kickoff'&&p.ctrl==='ai')continue;
   const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d>p.r+b.r+7||d===0)continue;
   const sp=Math.hypot(p.vx,p.vy);if(sp<.5)continue;
   const al=(dx*p.vx+dy*p.vy)/(d*sp);if(al<(p.ctrl==='ai'?.85:.5))continue;

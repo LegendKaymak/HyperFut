@@ -60,6 +60,7 @@ function brain(p){
  const q=p.q||DIFF[p.diff]||DIFF[1],T=G.cfg.tac?G.cfg.tac[p.team]:TAC0,s=SKILL[p.diff??1]??.62,t=p.team,rb=G.ball;p.aiSpd=q.spd;p.aim='';
  if(G.phase==='countdown'){steer(p,p.x,p.y);return}
  if(G.phase==='kickoff'&&(t!==G.kickTeam||(G.kicker&&G.cfg.lineups?p!==G.kicker:!p.main)||G.koT<38)){steer(p,p.x,p.y);return}
+ if(G.phase==='kickoff'&&G.koM&&G.koM.team===t){const m=G.koM,r=attackBall(p,{x:rb.x,y:rb.y},m.x,m.y,true),a=aimTo(p,rb,m.x,m.y,26);steer(p,r.tx,r.ty);if(Math.hypot(rb.x-p.x,rb.y-p.y)<=p.r+BR+6&&(a.ok||G.koT>150)){p.aim='pass';p.kPow=clamp((a.ad*.0092+(m.ctrl!=='ai'?2.1:2.6))/KICK,.4,1.1);p.kickBuf=6;p.ai.rn=G.frame+95}return}
  const P=predict(q.re),mates=[],foes=[];for(const o of plist())if(o.team===t){if(o.role==='field')mates.push(o)}else foes.push(o);
  const mt=meet(p,P,{}),me=race(t),ot=race(1-t),x=clamp(mt.x,-10,W+10),y=clamp(mt.y,BR,H-BR),own=p.dir===1?0:W,goalX=W-own;
  const hm=human(t),hh=hm&&hm.h!==p?hm:null;
