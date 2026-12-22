@@ -2,7 +2,13 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const VW=1280,VH=720,K16=1.6;
-const W=1000,H=520,FX=140,FY=150,GW=150,GD=44,GY1=H/2-GW/2,GY2=H/2+GW/2,PR=15,KR=17,BR=10,MARGIN=36,POST=7,CX=W/2,CY=H/2,CIRC=80,PBOX=160,PSPOT=128;
+const FX=140,FY=150,GD=44,PR=15,KR=17,BR=10,MARGIN=36,POST=7;
+// saha ölçüleri: FS=1 küçük saha, 1.5 = 6v6 büyük saha
+let FS=1,W=1000,H=520,GW=150,GY1=185,GY2=335,CX=500,CY=260,CIRC=80,PBOX=160,PSPOT=128;
+const POSTS=[];
+function setField(f){FS=f;W=Math.round(1000*f);H=Math.round(520*f);GW=Math.round(150*(1+(f-1)*.7));CX=W/2;CY=H/2;GY1=CY-GW/2;GY2=CY+GW/2;const k=1+(f-1)*.6;CIRC=80*k;PBOX=160*k;PSPOT=128*k;
+ POSTS.length=0;for(const[x,y]of[[0,GY1],[0,GY2],[W,GY1],[W,GY2]])POSTS.push({x,y,r:POST,fixed:true,vx:0,vy:0,m:1})}
+setField(1);
 const ACC=.12,DAMP=.955,KACC=.075,BDAMP=.991,KICK=6.4;
 const LIMITS=[2700,5400,6300,7200];
 const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[rnd()*a.length|0],rr=(a,b)=>a+rnd()*(b-a);
@@ -13,37 +19,34 @@ const cdist=(a,b)=>{const x=hexRgb(a),y=hexRgb(b);return Math.hypot(x[0]-y[0],x[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ======================= VERİ ======================= */
-const CHARS=[
- ['kokcu','Kökçü',10,'#2b2d33','#0e0f12','#cfd2dc','Beşiktaş · Oyun kurucu','hizli','yavasZaman','zamanDurdur'],
- ['osimhen','Osimhen',45,'#e3262f','#8c1218','#ff8a8f','Galatasaray · Santrfor','hizli','gucSutu','lav'],
- ['vinicius','Vinícius',7,'#20a356','#0f6332','#8cf0b4','Real Madrid · Sol kanat','cevik','atilma','pike'],
- ['arda','Arda Güler',15,'#e8e6f0','#9a97ad','#ffffff','Real Madrid · Falso ustası','hizli','falso','buyuluKivrim'],
- ['skriniar','Škriniar',37,'#1f3c96','#0c1d55','#8fb0ff','Fenerbahçe · Stoper','dev','kalkan','kaleDuvari'],
- ['yamal','Yamal',10,'#1f4fb0','#0d2766','#a8c4ff','Barcelona · Top cambazı','yapiskan','miknatis','superMiknatis'],
- ['haaland','Haaland',9,'#6cb6e6','#2c6f9e','#d9f0ff','Manchester City · Santrfor','sert','sokDalgasi','goktasi'],
- ['trossard','Trossard',19,'#8c9099','#4c5058','#e2e4e8','Beşiktaş · Akıllı forvet','hizli','isinlanma','golgeAdimi'],
- ['bellingham','Bellingham',5,'#d7d9e6','#7c7f96','#ffffff','Real Madrid · Box-to-box','cevik','dondur','buzDevri'],
- ['barisalper','Barış Alper',53,'#f29a1f','#a3520b','#ffd98a','Galatasaray · Enerji','dev','sasirt','kabus'],
- ['greenwood','Greenwood',11,'#ffd21f','#a07f00','#fff4b0','Fenerbahçe · Kanat','cevik','ruzgar','kasirga'],
- ['muriqi','Muriqi',19,'#2c4fbf','#13286e','#9db5ff','Fenerbahçe · Pivot santrfor','sert','sisme','devTunc'],
- ['mbappe','Mbappé',10,'#2048b8','#0f2366','#9ec0ff','Real Madrid · Şimşek','cevik','turbo','isikHizi'],
- ['leao','Leão',27,'#c8151f','#6e0a10','#ff8088','Galatasaray · Kanat','hizli','hayalet','aynalar'],
- ['salah','Salah',10,'#8a1538','#4d0a1f','#f07a9c','Trabzonspor · Kral','sert','karaDelik','supernova'],
- ['vlahovic','Vlahović',28,'#f1f1f3','#9a9aa3','#ffffff','Beşiktaş · Hedef santrfor','dev','kokSal','derinKok'],
- ['messi','Messi',10,'#f4a6c8','#b3557e','#ffe0ee','Inter Miami · Efsane','yapiskan','solo','kecimodu'],
- ['ronaldo','Ronaldo',7,'#f5d000','#1f3a8a','#fff3a0','Al Nassr · Golcü','sert','roketSut','siuuu'],
- ['kane','Kane',9,'#dc052d','#7a0218','#ff8a9e','Bayern · Bitirici','sert','nisanci','kaptan'],
- ['debruyne','De Bruyne',11,'#12a0d7','#07587a','#9fe2ff','Napoli · Pas ustası','cevik','ruzgar','kontraAtak'],
- ['calhanoglu','Çalhanoğlu',20,'#0068a8','#0b1f3a','#8fc8ff','Inter · Frikik ustası','sert','frikik','uzakSut'],
- ['kenan','Kenan Yıldız',10,'#ececec','#2a2a2e','#ffffff','Juventus · Genç yıldız','cevik','atilma','yildizKayar'],
- ['pedri','Pedri',8,'#a50044','#4a0020','#ff8fb8','Barcelona · Tiki-taka','hizli','boslukBul','tikitaka'],
- ['vandijk','Van Dijk',4,'#c8102e','#6a0716','#ff8c9c','Liverpool · Duvar stoper','dev','mudahale','kaya'],
- ['onuachu','Onuachu',30,'#5ba7dc','#2b5f87','#bfe2ff','Trabzonspor · Hantal santrfor','hantal','kafaVurusu','tokezleme'],
-].map(([id,name,num,color,dark,light,style,passive,active,hyper])=>({id,name,num,color,dark,light,style,passive,active,hyper,ui:lum(color)<.42?light:color}));
-// Kökçü: takımın yıldızı, diğerlerinden biraz daha güçlü
-Object.assign(CHARS.find(c=>c.id==='kokcu'),{spd:1.06,kick:1.1,cdMul:.75,star:true});
-// Onuachu: oyunun en kötüsü
-Object.assign(CHARS.find(c=>c.id==='onuachu'),{spd:.88,kick:.85,cdMul:1.35,weak:true});
+// Özel Güç modunun elle seçilmiş güçleri: id|numara|pasif|aktif|hyper (diğer oyuncularınki roster.js içinde)
+const LEGACY={
+ kokcu:[10,'hizli','yavasZaman','zamanDurdur'],
+ osimhen:[45,'hizli','gucSutu','lav'],
+ vinicius:[7,'cevik','atilma','pike'],
+ arda:[15,'hizli','falso','buyuluKivrim'],
+ skriniar:[37,'dev','kalkan','kaleDuvari'],
+ yamal:[10,'yapiskan','miknatis','superMiknatis'],
+ haaland:[9,'sert','sokDalgasi','goktasi'],
+ trossard:[19,'hizli','isinlanma','golgeAdimi'],
+ bellingham:[5,'cevik','dondur','buzDevri'],
+ barisalper:[53,'dev','sasirt','kabus'],
+ greenwood:[11,'cevik','ruzgar','kasirga'],
+ muriqi:[19,'sert','sisme','devTunc'],
+ mbappe:[10,'cevik','turbo','isikHizi'],
+ leao:[27,'hizli','hayalet','aynalar'],
+ salah:[10,'sert','karaDelik','supernova'],
+ vlahovic:[28,'dev','kokSal','derinKok'],
+ messi:[10,'yapiskan','solo','kecimodu'],
+ ronaldo:[7,'sert','roketSut','siuuu'],
+ kane:[9,'sert','nisanci','kaptan'],
+ debruyne:[11,'cevik','ruzgar','kontraAtak'],
+ calhanoglu:[20,'sert','frikik','uzakSut'],
+ kenan:[10,'cevik','atilma','yildizKayar'],
+ pedri:[8,'hizli','boslukBul','tikitaka'],
+ vandijk:[4,'dev','mudahale','kaya'],
+ onuachu:[30,'hantal','kafaVurusu','tokezleme'],
+};
 const KEEPER={id:'kaleci',name:'Kaleci',num:1,color:'#ffe66d',dark:'#b8a12a',light:'#fff3b0',passive:null,active:null,hyper:null};
 const PASSIVES={
  hizli:{n:'Hızlı Ayaklar',d:'%8 daha hızlı koşar',spd:1.08},
@@ -124,13 +127,13 @@ const DEFKEYS={p1:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',kick:'Space',a
 const ACTN=[['up','Yukarı'],['down','Aşağı'],['left','Sol'],['right','Sağ'],['kick','Şut'],['ab','Yetenek']];
 
 /* ======================= AYARLAR / KAYIT ======================= */
-let S={format:'keeper',diff:1,dur:3,et:true,golden:false,pens:true,kq:[1,1],arena:'gece',lowFx:false,replay:true,showFps:false,quality:'auto',sfxVol:.8,ambVol:.5,muted:false,vibe:true,keys:clone(DEFKEYS),c:[0,1]};
-try{const s=JSON.parse(localStorage.getItem('hf_settings')||'null');if(s&&typeof s==='object'){Object.assign(S,s);if(!s.keys||!s.keys.p1||!s.keys.p2)S.keys=clone(DEFKEYS)}}catch(e){}
+let S={format:'keeper',diff:1,dur:3,et:true,golden:false,pens:true,kq:[1,1],arena:'gece',lowFx:false,replay:true,showFps:false,quality:'auto',sfxVol:.8,ambVol:.5,muted:false,vibe:true,keys:clone(DEFKEYS),c:[0,1],cm:'guc',sel:[null,null],big:{role:'td',join:false,n:6,sw:'auto',t:[null,null]},dr:{type:'pes',n:5}};
+try{const s=JSON.parse(localStorage.getItem('hf_settings')||'null');if(s&&typeof s==='object'){Object.assign(S,s);if(!s.keys||!s.keys.p1||!s.keys.p2)S.keys=clone(DEFKEYS);if(!S.big||!S.big.t)S.big={role:'td',join:false,n:6,sw:'auto',t:[null,null]};if(!S.dr)S.dr={type:'pes',n:5};if(!Array.isArray(S.sel))S.sel=[null,null];if(!['klasik','guc','hyper'].includes(S.cm))S.cm='guc'}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hf_settings',JSON.stringify(S))}catch(e){}};
 let CAREER={matches:0,goals:0,shots:0,wins:0,streak:0,best:0,seconds:0,ai:[{w:0,l:0},{w:0,l:0},{w:0,l:0}]};
 try{const c=JSON.parse(localStorage.getItem('hf_career')||'null');if(c&&typeof c==='object')CAREER=Object.assign(CAREER,c)}catch(e){}
 const saveC=()=>{try{localStorage.setItem('hf_career',JSON.stringify(CAREER))}catch(e){}};
-const ACH=[['ilkgol','İlk Gol','Maçta gol at'],['hat','Hat-trick','Bir maçta 3 gol at'],['seri','Seri','Üst üste 3 gol at'],['clean','Gol Yok','Gol yemeden kazan'],['zor','Zoru Yendin','Zor yapay zekayı yen'],['duvar','Duvarı Aştın','Duvar kaleciye gol at'],['hyper3','Hyper Ustası','Bir maçta 3 Hyper kullan'],['asist','Pasör','Takım arkadaşına asist yap'],['pen','Soğukkanlı','Penaltı atışlarını kazan'],['champ','Şampiyon','Turnuva kazan'],['maraton','Maratoncu','10 maç oyna']];
+const ACH=[['ilkgol','İlk Gol','Maçta gol at'],['hat','Hat-trick','Bir maçta 3 gol at'],['seri','Seri','Üst üste 3 gol at'],['clean','Gol Yok','Gol yemeden kazan'],['zor','Zoru Yendin','Zor yapay zekayı yen'],['duvar','Duvarı Aştın','Duvar kaleciye gol at'],['hyper3','Hyper Ustası','Bir maçta 3 Hyper kullan'],['asist','Pasör','Takım arkadaşına asist yap'],['pen','Soğukkanlı','Penaltı atışlarını kazan'],['champ','Şampiyon','Turnuva kazan'],['maraton','Maratoncu','10 maç oyna'],['td','Taktik Dehası','Teknik direktör olarak kazan'],['draft','Draft Kralı','Draft maçı kazan']];
 function unlock(id){CAREER.ach=CAREER.ach||{};if(CAREER.ach[id])return;CAREER.ach[id]=Date.now();saveC();const a=ACH.find(x=>x[0]===id);if(a){setTimeout(()=>{toast(`Başarım açıldı: ${a[1]}`);sfx.menuOk=true;sfx.streak();sfx.menuOk=false},400)}}
 function keyLabel(c){if(!c)return'?';const m={Space:'Boşluk',ShiftLeft:'Sol Shift',ShiftRight:'Sağ Shift',ControlLeft:'Sol Ctrl',ControlRight:'Sağ Ctrl',AltLeft:'Alt',AltRight:'AltGr',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',NumpadEnter:'N⏎',Backspace:'⌫',Tab:'Tab',Comma:',',Period:'.',Slash:'/',Semicolon:'Ş',Quote:'İ',BracketLeft:'Ğ',BracketRight:'Ü'};
  if(m[c])return m[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return'N'+c.slice(6);return c}

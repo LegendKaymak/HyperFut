@@ -6,14 +6,14 @@
 
 [![Oyna](https://img.shields.io/badge/%E2%96%B6%20%C5%9Eimdi%20oyna-HyperFut.vercel.app-ffd23f?style=for-the-badge&labelColor=0c1626)](https://hyperfut.vercel.app)
 
-![Karakter](https://img.shields.io/badge/karakter-25-e3262f?style=flat-square&labelColor=0c1626)
-![Mod](https://img.shields.io/badge/mod-5-33d6ff?style=flat-square&labelColor=0c1626)
+![Oyuncu](https://img.shields.io/badge/oyuncu-1170-e3262f?style=flat-square&labelColor=0c1626)
+![Mod](https://img.shields.io/badge/mod-7-33d6ff?style=flat-square&labelColor=0c1626)
 ![Saha](https://img.shields.io/badge/saha-6-35974a?style=flat-square&labelColor=0c1626)
 ![PWA](https://img.shields.io/badge/PWA-y%C3%BCklenebilir-8fb0ff?style=flat-square&labelColor=0c1626)
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-ffffff?style=flat-square&labelColor=0c1626)
 
 **Haxball tarzı, hızlı ve kaotik tarayıcı futbolu.**<br>
-Her karakterin kendi pasifi, yeteneği ve maçı çeviren bir **Hyper**'ı var.
+65 takım, 1.170 futbolcu. Takımını yönet, sahaya çık ya da draftta kadronu kur.
 
 </div>
 
@@ -24,18 +24,18 @@ Her karakterin kendi pasifi, yeteneği ve maçı çeviren bir **Hyper**'ı var.
 <table>
   <tr>
     <td width="50%"><img src="assets/menu.jpg" alt="Ana menü"></td>
-    <td width="50%"><img src="assets/select.jpg" alt="Karakter seçimi"></td>
+    <td width="50%"><img src="assets/select.jpg" alt="Takım seçimi"></td>
   </tr>
   <tr>
     <td align="center"><sub>Ana menü, arkada canlı bot maçı</sub></td>
-    <td align="center"><sub>Karakter seçimi</sub></td>
+    <td align="center"><sub>Lig ve takım seçimi</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="assets/match.jpg" alt="Maç"></td>
     <td width="50%"><img src="assets/goal.jpg" alt="Gol anı"></td>
   </tr>
   <tr>
-    <td align="center"><sub>3v3 Tam Kadro maçı</sub></td>
+    <td align="center"><sub>Büyük sahada teknik direktör modu</sub></td>
     <td align="center"><sub>Gol patlaması ve kurtarış</sub></td>
   </tr>
 </table>
@@ -45,14 +45,16 @@ Her karakterin kendi pasifi, yeteneği ve maçı çeviren bir **Hyper**'ı var.
 | | |
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
-| 🦸 **25 karakter** | Her birinde pasif + aktif yetenek + Hyper |
-| ⚡ **Hyper barı** | Topa dokundukça dolar, dolunca yetenek süper güce dönüşür |
-| 🏆 **5 mod** | Maç, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
+| 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
+| 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
+| 🏆 **7 mod** | Maç, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
+| ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak |
+| 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye) |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
 | 🏟️ **6 saha** | Gece, Gündüz, Kar, Yağmur, Plaj, Futsal; her zeminin fiziği farklı |
 | 🤖 **Yapay zeka** | 3 zorlukta bot, 5 seviye kaleci, pas atan takım arkadaşı |
 | 🎬 **Gol tekrarı** | Her golden sonra ağır çekim tekrar |
-| 🏅 **Başarımlar** | 11 başarım, kariyer istatistikleri, galibiyet serisi |
+| 🏅 **Başarımlar** | 13 başarım, kariyer istatistikleri, galibiyet serisi |
 | 🎮 **Kontrol** | Aynı klavyede 2 oyuncu, oyun kolu, dokunmatik joystick |
 | 📱 **Uygulama** | Telefona ve bilgisayara yüklenir, internetsiz çalışır |
 | 🔊 **Ses** | Tamamen kodla üretilen efektler ve seyirci sesi |
@@ -66,45 +68,21 @@ Her karakterin kendi pasifi, yeteneği ve maçı çeviren bir **Hyper**'ı var.
 | Yetenek / Hyper | `Sol Shift` | `Sağ Shift` | `B` / `X` |
 | Duraklat | `Esc` | `Esc` | `Start` |
 
-`M` sesi açıp kapatır. Tuşlar **Ayarlar → Kontroller** menüsünden değiştirilebilir. Telefonda ekranın soluna dokunup sürükleyerek hareket edersin, sağdaki düğmelerle şut atıp yetenek kullanırsın.
+`M` sesi açıp kapatır. Büyük sahada `C` kamerayı değiştirir; teknik direktörken `T` taktik tahtasını açar, `1` `2` `4` maç hızını ayarlar. Tuşlar **Ayarlar → Kontroller** menüsünden değiştirilebilir. Telefonda ekranın soluna dokunup sürükleyerek hareket edersin, sağdaki düğmelerle şut atıp yetenek kullanırsın.
 
-## 🦸 Karakterler
+## 🎭 HyperStyle
 
-<details>
-<summary><b>25 karakterin tamamını gör</b></summary>
-<br>
+Her futbolcunun kendi stilleri var. Seviye arttıkça etki büyür: **Çekirdek → Ultra → Efsane**.
 
-| # | Karakter | Takım | Rol | Pasif | Aktif | Hyper |
-|:-:|---|---|---|---|---|---|
-| 10 | **Kökçü** ⭐ | Beşiktaş | Oyun kurucu | Hızlı Ayaklar | Yavaş Zaman | Zaman Durdur |
-| 45 | **Osimhen** | Galatasaray | Santrfor | Hızlı Ayaklar | Güç Şutu | Lav Yağmuru |
-| 7 | **Vinícius** | Real Madrid | Sol kanat | Çevik | Atılma | Pike |
-| 15 | **Arda Güler** | Real Madrid | Falso ustası | Hızlı Ayaklar | Falso | Büyülü Kıvrım |
-| 37 | **Škriniar** | Fenerbahçe | Stoper | Dev Disk | Kalkan | Kale Duvarı |
-| 10 | **Yamal** | Barcelona | Top cambazı | Yapışkan Top | Mıknatıs | Süper Mıknatıs |
-| 9 | **Haaland** | Manchester City | Santrfor | Sert Şut | Şok Dalgası | Göktaşı |
-| 19 | **Trossard** | Beşiktaş | Akıllı forvet | Hızlı Ayaklar | Işınlanma | Gölge Adımı |
-| 5 | **Bellingham** | Real Madrid | Box-to-box | Çevik | Dondur | Buz Devri |
-| 53 | **Barış Alper** | Galatasaray | Enerji | Dev Disk | Şaşırt | Kâbus |
-| 11 | **Greenwood** | Fenerbahçe | Kanat | Çevik | Rüzgâr | Kasırga |
-| 19 | **Muriqi** | Fenerbahçe | Pivot santrfor | Sert Şut | Şişme | Dev Tunç |
-| 10 | **Mbappé** | Real Madrid | Şimşek | Çevik | Turbo | Işık Hızı |
-| 27 | **Leão** | Galatasaray | Kanat | Hızlı Ayaklar | Hayalet | Aynalar Salonu |
-| 10 | **Salah** | Trabzonspor | Kral | Sert Şut | Kara Delik | Süpernova |
-| 28 | **Vlahović** | Beşiktaş | Hedef santrfor | Dev Disk | Kök Sal | Derin Kök |
-| 10 | **Messi** | Inter Miami | Efsane | Yapışkan Top | Solo Çalım | Keçi Modu |
-| 7 | **Ronaldo** | Al Nassr | Golcü | Sert Şut | Roket Şut | SİUUU |
-| 9 | **Kane** | Bayern | Bitirici | Sert Şut | Nişancı | Kaptan |
-| 11 | **De Bruyne** | Napoli | Pas ustası | Çevik | Rüzgâr | Kontra Atak |
-| 20 | **Çalhanoğlu** | Inter | Frikik ustası | Sert Şut | Frikik | Uzaktan Füze |
-| 10 | **Kenan Yıldız** | Juventus | Genç yıldız | Çevik | Atılma | Yıldız Kayması |
-| 8 | **Pedri** | Barcelona | Tiki-taka | Hızlı Ayaklar | Boşluk Bul | Tiki-Taka |
-| 4 | **Van Dijk** | Liverpool | Duvar stoper | Dev Disk | Müdahale | Kaya |
-| 30 | **Onuachu** 🐢 | Trabzonspor | Hantal santrfor | Hantal | Kafa Vuruşu | Tökezleme |
-
-⭐ Takımın yıldızı, diğerlerinden biraz daha güçlü. &nbsp; 🐢 Oyunun en kötüsü, kendi riskinle seç.
-
-</details>
+| Stil | Etki | Stil | Etki |
+|---|---|---|---|
+| Roket | Daha sert şut | Şimşek | Daha yüksek hız |
+| Plase | Şut boş köşeye yönelir | İlk Adım | Çabuk hızlanma |
+| Falso | Şut kaleye kıvrılır | Duvar | Kendi sahasında genişler |
+| Lazer Pas | Pas arkadaşına kilitlenir | Top Avcısı | Rakipten top çeker |
+| Tiki-Taka | Pas sonrası hızlanma | Tank | Ağır ve güçlü |
+| Cambaz | Top ayağa yapışır | Motor | Geç yorulur |
+| Baskı Kıran | Topla yıkılmaz | Panter / Çelik Eldiven | Kaleci stilleri |
 
 ## 📱 Uygulama olarak yükle
 
@@ -130,7 +108,11 @@ python3 -m http.server 8000
 ```
 ├── index.html             # giriş sayfası ve HUD
 ├── app.css                # arayüz stilleri
-├── data.js                # karakterler, yetenekler, sahalar, ayarlar
+├── data.js                # yetenekler, sahalar, ayarlar
+├── teams.js               # ligler, takımlar, oyuncu değerleri
+├── roster.js              # reytingler, HyperStyle, güç dağılımı
+├── squad.js               # diziliş, taktik, takım yapay zekası, kamera
+├── screens.js             # takım/oyuncu seçimi, taktik tahtası, draft
 ├── sfx.js                 # Web Audio ile üretilen sesler
 ├── game.js                # fizik, yetenekler, yapay zeka, penaltılar
 ├── draw.js                # Canvas 2D çizim ve efektler
@@ -145,5 +127,5 @@ python3 -m http.server 8000
 ---
 
 <div align="center">
-<sub>Made by <b>LegendKaymak</b></sub>
+<sub>Made by <b>LegendKaymak</b> · Hayran yapımıdır; EA SPORTS, kulüpler ve futbolcularla bağlantısı yoktur.</sub>
 </div>

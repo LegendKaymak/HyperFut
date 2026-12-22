@@ -1,0 +1,81 @@
+'use strict';
+/* ======================= KADROLAR ======================= */
+const shade=(h,k)=>{const c=hexRgb(h).map(v=>clamp(Math.round(k<0?v*(1+k):v+(255-v)*k),0,255));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const uiCol=c=>{const r=hexRgb(c),l=lum(c);return l<.2&&Math.max(...r)-Math.min(...r)<30?'#dfe3ea':l<.42?shade(c,.4):c};
+const POSG={KL:'K',STP:'D',SLB:'D',SĞB:'D',DOS:'M',MO:'M',OOS:'M',SLO:'M',SĞO:'M',SLK:'F',SĞK:'F',SNT:'F'};
+const POSN={KL:'Kaleci',STP:'Stoper',SLB:'Sol bek',SĞB:'Sağ bek',DOS:'Ön libero',MO:'Merkez orta saha',OOS:'Ofansif orta saha',SLO:'Sol açık',SĞO:'Sağ açık',SLK:'Sol kanat',SĞK:'Sağ kanat',SNT:'Santrfor'};
+const STN=['HIZ','ŞUT','PAS','DRP','DEF','FİZ'],STK=['ATL','ELL','VUR','REF','HIZ','YER'];
+// klasikleşmiş oyuncular: takım kısaltması + soyad → id ve gösterilen ad
+const FAMOUS={'BJK:Kökçü':'kokcu','GS:Osimhen':'osimhen','RMA:Vini Jr.':'vinicius:Vinícius','RMA:Güler':'arda:Arda Güler','FB:Škriniar':'skriniar','BAR:Lamine Yamal':'yamal:Yamal','MCI:Haaland':'haaland','BJK:Trossard':'trossard','RMA:Bellingham':'bellingham','GS:Yılmaz':'barisalper:Barış Alper','FB:Greenwood':'greenwood','FB:Muriqi':'muriqi','RMA:Mbappé':'mbappe','Rafael Leão':'leao:Leão','TS:Salah':'salah','BJK:Vlahović':'vlahovic','MIA:Messi':'messi','NAS:Cristiano Ronaldo':'ronaldo:Ronaldo','BAY:Kane':'kane','NAP:De Bruyne':'debruyne','INT:Çalhanoğlu':'calhanoglu','JUV:Yıldız':'kenan:Kenan Yıldız','BAR:Pedri':'pedri','LIV:van Dijk':'vandijk:Van Dijk','TS:Onuachu':'onuachu'};
+/* HyperStyle: FC 27 PlayStyle'larından türetilen 15 stil, 3 seviye */
+const HS={
+ ro:{n:'Roket',d:'Şutları daha sert gider',c:'#ff6b3d',g:'M12 3c3 2.6 4 6 3.4 10l2.6 3-3 .4L12 21l-3-4.6-3-.4 2.6-3C8 9 9 5.6 12 3z'},
+ pl:{n:'Plase',d:'Şutu kalecinin uzağındaki köşeye yönelir',c:'#ff4d8d',g:'M4 19C5 9 10 5 18 5l-3-2.5M18 5l-2.6 3M14.5 14.5a3 3 0 1 0 .1 0z',s:1},
+ fa:{n:'Falso',d:'Şutları kaleye doğru kıvrılır',c:'#46ffa0',g:'M5 20c9 0 14-5 11-10-2-3.4-7-2-6 1.5.8 2.6 4.5 2 4.5-.5M5 20l4-2.5M5 20l4 2',s:1},
+ la:{n:'Lazer Pas',d:'Pasları arkadaşına kilitlenir ve hızlı gider',c:'#33d6ff',g:'M3 12h13M12 7l6 5-6 5M20 5v14',s:1},
+ ti:{n:'Tiki-Taka',d:'Pas verince kendisi ve alan oyuncu hızlanır',c:'#8ce99a',g:'M6 6h8l-2.5-3M18 18h-8l2.5 3M18 6v7M6 18v-7',s:1},
+ ca:{n:'Cambaz',d:'Top ayağına yapışır',c:'#ffd23f',g:'M12 3l2.2 5.2L20 9l-4.3 3.8L17 19l-5-3.2L7 19l1.3-6.2L4 9l5.8-.8z'},
+ bk:{n:'Baskı Kıran',d:'Toplayken ikili mücadelede yıkılmaz',c:'#c39ad8',g:'M3 12h5l2-6 4 12 2-6h5',s:1},
+ si:{n:'Şimşek',d:'En yüksek hızı artar',c:'#fff176',g:'M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z'},
+ ia:{n:'İlk Adım',d:'Dururken fırlar, çok çabuk hızlanır',c:'#ffa24d',g:'M4 6l6 6-6 6M10 6l6 6-6 6M16 6l5 6-5 6',s:1},
+ du:{n:'Duvar',d:'Kendi yarı sahasında gövdesi genişler',c:'#9fb7c9',g:'M3 5h8v4H3zM13 5h8v4h-8zM3 11h4v4H3zM9 11h6v4H9zM17 11h4v4h-4zM3 17h8v4H3zM13 17h8v4h-8z'},
+ av:{n:'Top Avcısı',d:'Rakibin yakınındaki topu ayağına çeker',c:'#5ee0c8',g:'M12 4a8 8 0 1 0 8 8M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4',s:1},
+ ta:{n:'Tank',d:'Ağır ve güçlü, çarpınca iter',c:'#e08a5b',g:'M12 2.5 20 6v6c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V6z'},
+ mo:{n:'Motor',d:'Geç yorulur, ikinci yarıda hızlanır',c:'#7cc4ff',g:'M12 5a7.5 7.5 0 1 0 7.5 7.5M12 5l3.5-2.5M12 5l3.5 2.5M12 9v4l3 2',s:1},
+ pa:{n:'Panter',d:'Kaleci çizgide daha hızlı, daha çok uçar',c:'#b58cff',g:'M4 4c1 6 1 10-1 16M10 3c1 7 1 11-1 18M16 4c1 6 1 10-1 16M21 6c.5 4 .5 8-.5 12',s:1},
+ el:{n:'Çelik Eldiven',d:'Sert şutları daha çok çeler',c:'#d6e2ee',g:'M7 21v-6L4 11l2-1.5 2 2V4.5h2V10h1V3h2v7h1V4h2v6.5h1V6.5h2V15l-2 3v3z'},
+};
+const HSL=['','ÇEKİRDEK','ULTRA','EFSANE'],HSC=[null,['#eef3f7','#8da2b3','#33485a'],['#fff3b8','#ffb21f','#8a4300'],['#ffffff','#7df9ff','#6a1fd0']];
+/* logo: şimşekle bağlanan H, öne eğik kanatlı arma. Seviye arttıkça kanat ve taç eklenir */
+let HSID=0;
+function hsBadge(k,l=1,size=28,title=true){
+ const h=HS[k],C=HSC[l],id='hs'+(++HSID);
+ const wing=(n,s)=>{let o='';for(let i=0;i<n;i++){const y=18+i*9;o+=s>0?`<path d="M${50-i*1.5} ${y}l${11-i*2}-6-${3} 10-${8-i*2} 3z"/>`:`<path d="M${14+i*1.5} ${y}l-${11-i*2}-6 ${3} 10 ${8-i*2} 3z"/>`}return o};
+ return`<svg class="hsb l${l}" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${h.n} ${HSL[l]}">${title?`<title>${h.n} · ${HSL[l]}: ${h.d}</title>`:''}<defs><linearGradient id="${id}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".48" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs>
+ <g fill="url(#${id})">${l>1?wing(l,1)+wing(l,-1):''}${l>2?'<path d="M24 7l4 4 4-9 4 9 4-4-2 8H26z"/>':''}<path d="M21 9h28l3 27-17 24h-6L12 38z"/></g>
+ <path d="M23.5 12.5h22.7l2.5 22.5-15.2 21.2h-2.6L15.7 37z" fill="#0b1420"/><path d="M23.5 12.5h22.7l.9 8.5L19 29.5z" fill="${h.c}" opacity=".2"/>
+ <g transform="translate(16.6 15.6) scale(1.28)" ${h.s?`fill="none" stroke="${h.c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`:`fill="${h.c}"`}><path d="${h.g}"/></g>
+ <g fill="${C[0]}">${[...Array(l)].map((_,i)=>`<path d="M${32-(l-1)*3.6+i*7.2} 48.2l2.7 2.2-2.7 3.8-2.7-3.8z"/>`).join('')}</g></svg>`}
+const HSLOGO=(s=34)=>{const id='hl'+(++HSID);return`<svg class="hslogo" height="${s}" viewBox="0 0 74 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7df9ff"/><stop offset=".5" stop-color="#8a5bff"/><stop offset="1" stop-color="#ff4d8d"/></linearGradient></defs><path fill="url(#${id})" d="M16 4h14l-4 19 21-9 3-10h14L52 60H38l4.5-20-21.5 9.5L18.5 60H4zM2 26h8l-1.5 6H.5zM0 38h7l-1.5 6H-1zM66 18h8l-1.5 6h-8z"/></svg>`};
+/* Özel Güç: elle seçilmemiş oyuncuların güçleri mevki ve değerlerinden seçilir */
+const PWR={ST:[['gucSutu','lav'],['roketSut','siuuu'],['nisanci','kaptan'],['sokDalgasi','goktasi'],['karaDelik','supernova'],['sisme','devTunc']],W:[['atilma','pike'],['turbo','isikHizi'],['hayalet','aynalar'],['isinlanma','golgeAdimi'],['solo','kecimodu'],['ruzgar','kasirga']],AM:[['falso','buyuluKivrim'],['miknatis','superMiknatis'],['boslukBul','tikitaka'],['frikik','uzakSut'],['ruzgar','kontraAtak'],['yavasZaman','zamanDurdur']],CM:[['boslukBul','tikitaka'],['frikik','uzakSut'],['dondur','buzDevri'],['kokSal','derinKok'],['mudahale','kaya'],['sasirt','kabus']],CB:[['kalkan','kaleDuvari'],['mudahale','kaya'],['sisme','devTunc'],['kokSal','derinKok'],['sokDalgasi','goktasi']],FB:[['turbo','isikHizi'],['hayalet','aynalar'],['kalkan','kaleDuvari'],['atilma','pike'],['mudahale','kaya']]};
+const PWG={SNT:'ST',SLK:'W',SĞK:'W',SLO:'W',SĞO:'W',OOS:'AM',MO:'CM',DOS:'CM',STP:'CB',SLB:'FB',SĞB:'FB'};
+const NUMS={KL:[1,12,25],STP:[4,5,3,15,14,33],SLB:[3,21,33],SĞB:[2,22,24],DOS:[6,16,26],MO:[8,18,28],OOS:[10,20,23],SLO:[11,17,77],SĞO:[7,27,70],SLK:[11,7,17,77],SĞK:[7,11,70],SNT:[9,19,99,29]};
+const LIGS=[],TEAMS=[],CHARS=[];
+{const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))%99991;return h};
+for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
+ for(const[name,code,c1,c2,ps]of ts){const T={i:TEAMS.length,id:code,name,code,c1,c2,lig:L,p:[]};TEAMS.push(T);L.t.push(T.i);const nums=new Set();
+  const pre=ps.map(q=>q.split('|')).map(q=>{const f=FAMOUS[code+':'+q[0]]||FAMOUS[q[0]];if(f){const[id,nm]=f.split(':');q.fid=id;if(nm)q[0]=nm;nums.add(LEGACY[id][0])}return q});
+  for(const q of pre){const[nm,pos,ov,st,hs,alt]=q,s=st.split(' ').map(Number);let ovr=+ov;const lg=q.fid?LEGACY[q.fid]:null,gk=pos==='KL';
+   // Beşiktaş biraz daha güçlü; Kökçü yıldız, Onuachu oyunun en kötüsü
+   if(code==='BJK'){ovr=Math.min(99,ovr+3);for(let i=0;i<6;i++)s[i]=Math.min(99,s[i]+3)}
+   if(q.fid==='kokcu'){ovr+=3;for(let i=0;i<6;i++)s[i]=Math.min(99,s[i]+4)}
+   if(q.fid==='onuachu'){ovr=41;s.splice(0,6,24,31,28,22,19,52)}
+   let num=lg?lg[0]:0;if(!num){for(const n of NUMS[pos])if(!nums.has(n)){num=n;break}if(!num){num=13;while(nums.has(num))num++}nums.add(num)}
+   const styles=[];for(let i=0;i<hs.length;i+=3)styles.push([hs.slice(i,i+2),+hs[i+2]]);
+   if(!styles.length){const b=s.indexOf(Math.max(...s));styles.push([gk?'pa':['si','ro','la','ca','av','ta'][b],1])}
+   if(ovr>=86)styles[0][1]=Math.min(3,styles[0][1]+1);styles.sort((a,b)=>b[1]-a[1]);
+   if(q.fid==='onuachu')styles.length=0;
+   const h=hash(code+nm),pw=gk?null:lg?[lg[2],lg[3]]:PWR[PWG[pos]][h%PWR[PWG[pos]].length];
+   const top=s.indexOf(Math.max(s[0],s[1],s[3],s[5]));
+   const c={i:CHARS.length,id:q.fid||code+'-'+nm,name:nm,num,pos,alt:alt?alt.split(' '):[],g:POSG[pos],ovr,s,hs:styles,team:T.i,color:c1,dark:shade(c1,-.5),light:shade(c1,.6),style:name+' · '+POSN[pos],passive:gk?null:lg?lg[1]:{0:'hizli',1:'sert',3:h%2?'yapiskan':'cevik',5:'dev'}[top]||'cevik',active:pw&&pw[0],hyper:pw&&pw[1]};
+   c.ui=uiCol(c1);
+   if(gk){c.kick=1;c.spd=1;c.mass=1;c.drb=1}
+   else{c.spd=1+(s[0]-78)*.0045;c.kick=1+(s[1]-76)*.0042;c.drb=1+(s[3]-77)*.022;c.mass=1+(s[5]-73)*.009;
+    if(q.fid==='kokcu')Object.assign(c,{spd:1.06,kick:1.1,cdMul:.75,star:true});
+    if(q.fid==='onuachu')Object.assign(c,{spd:.84,kick:.8,cdMul:1.35,weak:true,drb:.5})}
+   T.p.push(c.i);CHARS.push(c)}
+  // takım reytingi: ilk 6 (1 kaleci + 5)
+  const P=T.p.map(i=>CHARS[i]),av=(g,n)=>{const x=P.filter(c=>c.g===g).sort((a,b)=>b.ovr-a.ovr).slice(0,n);return x.length?x.reduce((a,c)=>a+c.ovr,0)/x.length:70};
+  T.att=Math.round(av('F',2)*.65+Math.max(av('M',1),av('F',1))*.35);T.mid=Math.round(av('M',3));T.def=Math.round(av('D',3)*.7+av('K',1)*.3);
+  const all=P.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11);T.ovr=Math.round(all.reduce((a,c)=>a+c.ovr,0)/all.length);
+  T.stars=clamp(Math.round((T.ovr-64)/2.3)/2,.5,5)}}}
+const charById=id=>{const i=CHARS.findIndex(c=>c.id===id);return i<0?null:i};
+const fieldOf=t=>TEAMS[t].p.filter(i=>CHARS[i].g!=='K'),gksOf=t=>TEAMS[t].p.filter(i=>CHARS[i].g==='K');
+const TOPS=CHARS.filter(c=>c.g!=='K'&&c.ovr>=82).map(c=>c.i);
+// karakter modu: klasik (özelliksiz), guc (özel güçler), hyper (HyperStyle)
+const CMODES=[['klasik','Klasik','Özelliksiz; sadece FC 27 değerleri'],['guc','Özel Güç','Yetenek + Hyper'],['hyper','HyperStyle','Her futbolcunun kendi stilleri']];
+const CMN=Object.fromEntries(CMODES.map(m=>[m[0],m[1]]));
+const VIEWS=new Map();
+function chv(i,cm){const k=i+cm;let v=VIEWS.get(k);if(!v){v=Object.create(CHARS[i]);if(cm!=='guc'){v.passive=v.active=v.hyper=null}v.hl={};if(cm==='hyper')for(const[a,l]of CHARS[i].hs)v.hl[a]=l;VIEWS.set(k,v)}return v}
+const HM=[0,.6,1,1.5];
