@@ -6,7 +6,7 @@ const POSG={KL:'K',STP:'D',SLB:'D',SĞB:'D',DOS:'M',MO:'M',OOS:'M',SLO:'M',SĞO:
 const POSN={KL:'Kaleci',STP:'Stoper',SLB:'Sol bek',SĞB:'Sağ bek',DOS:'Ön libero',MO:'Merkez orta saha',OOS:'Ofansif orta saha',SLO:'Sol açık',SĞO:'Sağ açık',SLK:'Sol kanat',SĞK:'Sağ kanat',SNT:'Santrafor'};
 const STN=['HIZ','ŞUT','PAS','DRP','DEF','FİZ'],STK=['ATL','ELL','VUR','REF','HIZ','YER'];
 // klasikleşmiş oyuncular: takım kısaltması + soyad → id ve gösterilen ad
-const FAMOUS={'BJK:Kökçü':'kokcu','GS:Osimhen':'osimhen','RMA:Vini Jr.':'vinicius:Vinícius','RMA:Güler':'arda:Arda Güler','FB:Škriniar':'skriniar','BAR:Lamine Yamal':'yamal:Yamal','MCI:Haaland':'haaland','BJK:Trossard':'trossard','RMA:Bellingham':'bellingham','GS:Yılmaz':'barisalper:Barış Alper','FB:Greenwood':'greenwood','FB:Muriqi':'muriqi','RMA:Mbappé':'mbappe','Rafael Leão':'leao:Leão','TS:Salah':'salah','BJK:Vlahović':'vlahovic','MIA:Messi':'messi','NAS:Cristiano Ronaldo':'ronaldo:Ronaldo','BAY:Kane':'kane','NAP:De Bruyne':'debruyne','INT:Çalhanoğlu':'calhanoglu','JUV:Yıldız':'kenan:Kenan Yıldız','BAR:Pedri':'pedri','LIV:van Dijk':'vandijk:Van Dijk','TS:Onuachu':'onuachu'};
+const FAMOUS={'BJK:Kökçü':'kokcu','BJK:Olaitan':'olaitan','GS:Osimhen':'osimhen','RMA:Vini Jr.':'vinicius:Vinícius','RMA:Güler':'arda:Arda Güler','FB:Škriniar':'skriniar','BAR:Lamine Yamal':'yamal:Yamal','MCI:Haaland':'haaland','BJK:Trossard':'trossard','RMA:Bellingham':'bellingham','GS:Yılmaz':'barisalper:Barış Alper','FB:Greenwood':'greenwood','FB:Muriqi':'muriqi','RMA:Mbappé':'mbappe','Rafael Leão':'leao:Leão','TS:Salah':'salah','BJK:Vlahović':'vlahovic','MIA:Messi':'messi','NAS:Cristiano Ronaldo':'ronaldo:Ronaldo','BAY:Kane':'kane','NAP:De Bruyne':'debruyne','INT:Çalhanoğlu':'calhanoglu','JUV:Yıldız':'kenan:Kenan Yıldız','BAR:Pedri':'pedri','LIV:van Dijk':'vandijk:Van Dijk','TS:Onuachu':'onuachu'};
 /* HyperStyle: FC 27 PlayStyle'larından türetilen 15 stil, 3 seviye */
 const HS={
  ro:{n:'Roket',d:'Şutları daha sert gider',c:'#ff6b3d',g:'M12 3c3 2.6 4 6 3.4 10l2.6 3-3 .4L12 21l-3-4.6-3-.4 2.6-3C8 9 9 5.6 12 3z'},
@@ -70,6 +70,7 @@ for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
    if(gk){c.kick=1;c.spd=1;c.mass=1;c.drb=1}
    else{c.spd=1+(s[0]-78)*.0045;c.kick=1+(s[1]-76)*.0042;c.drb=1+(s[3]-77)*.022;c.mass=1+(s[5]-73)*.009;
     if(q.fid==='kokcu')Object.assign(c,{spd:1.06,kick:1.1,cdMul:.75,star:true});
+    if(q.fid==='olaitan')Object.assign(c,{kick:1.13}); // füze ayak: uzaktan en sert vuran
     if(q.fid==='onuachu')Object.assign(c,{spd:.84,kick:.8,cdMul:1.35,weak:true,drb:.5})}
    T.p.push(c.i);CHARS.push(c)}
   rateTeam(T)}}}

@@ -22,6 +22,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // Özel Güç modunun elle seçilmiş güçleri: id|numara|pasif|aktif|hyper (diğer oyuncularınki roster.js içinde)
 const LEGACY={
  kokcu:[10,'hizli','yavasZaman','zamanDurdur'],
+ olaitan:[15,'sert','roketSut','uzakSut'],
  osimhen:[45,'hizli','gucSutu','lav'],
  vinicius:[7,'cevik','atilma','pike'],
  arda:[15,'hizli','falso','buyuluKivrim'],

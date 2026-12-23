@@ -13,7 +13,7 @@
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-ffffff?style=flat-square&labelColor=0c1626)
 
 **Haxball tarzı, hızlı ve kaotik tarayıcı futbolu.**<br>
-71 kulüp, 14 milli takım, 1.278 futbolcu, 27 ikon ve 26 kahraman. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
+71 kulüp, 14 milli takım, 1.279 futbolcu, 27 ikon ve 26 kahraman. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
 
 </div>
 
@@ -58,7 +58,7 @@
 | 🃏 **Kartlar** | Blender'da işlenmiş 8 tasarım: bronz, gümüş, altın, hyper, ikon ve üç özel seri (Kış Yıldızı, Yılın 11'i, Kahraman). Her kartta oyuncunun kendi forması, ismi ve numarası |
 | 🔀 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
-| ⭐ **Reytingler** | 8 lig, 71 kulüp, 14 milli takım, 1.278 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
+| ⭐ **Reytingler** | 8 lig, 71 kulüp, 14 milli takım, 1.279 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
 | 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye, depar) |
 | ⚡ **Güç şutu** | Şut tuşunu tuttukça dolar; son dakikalarda kaleye giden top ağır çekime girer |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
