@@ -13,7 +13,7 @@
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-ffffff?style=flat-square&labelColor=0c1626)
 
 **Haxball tarzı, hızlı ve kaotik tarayıcı futbolu.**<br>
-65 takım, 1.170 futbolcu ve 27 ikon. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
+65 takım, 1.170 futbolcu, 27 ikon ve 26 kahraman. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
 
 </div>
 
@@ -49,15 +49,16 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyuncu 3B tünelden yürür, forması kartına uçar, 27 efsaneye ayrı ikon kartı |
-| 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyuncu film gibi bir 3B walkout ile gelir, forması kartına uçar |
+| 🃏 **Kartlar** | Blender'da işlenmiş 8 tasarım: bronz, gümüş, altın, hyper, ikon ve üç özel seri (Kış Yıldızı, Yılın 11'i, Kahraman). Her kartta oyuncunun kendi forması, ismi ve numarası |
+| 🔀 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
 | ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
 | 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye, depar) |
 | ⚡ **Güç şutu** | Şut tuşunu tuttukça dolar; son dakikalarda kaleye giden top ağır çekime girer |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
 | 🏟️ **6 saha** | Gece, Gündüz, Kar, Yağmur, Plaj, Futsal; her zeminin fiziği farklı |
-| 🤖 **Yapay zeka** | 4 zorlukta bot, 5 seviye kaleci, pas atan takım arkadaşı |
+| 🤖 **Yapay zeka** | 4 zorlukta bot, 5 seviye kaleci. Botlar vurmadan önce farklı yön ve sertlikleri kafasında oynatır, topa ilk kimin yetişeceğini hesaplar |
 | 🎬 **Gol tekrarı** | Her golden sonra ağır çekim tekrar |
 | 🏅 **Başarımlar** | 16 başarım, kariyer istatistikleri, galibiyet serisi |
 | 🎮 **Kontrol** | Aynı klavyede 2 oyuncu, oyun kolu, dokunmatik joystick |
@@ -116,9 +117,12 @@ python3 -m http.server 8000
 ├── data.js                # yetenekler, sahalar, ayarlar
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
-├── player3d.js            # yürüyen oyuncunun iskeleti ve modeli
-├── tunnel.js              # walkout tüneli (WebGL)
-├── cards.js              # HyperKart: paketler, kartlar, sıralı açılış
+├── player3d.js            # walkout oyuncusu: iskelet, yürüyüş, kumaş
+├── pmesh.js               # oyuncunun sıkıştırılmış modeli (walkout'ta yüklenir)
+├── tunnel.js              # walkout tüneli ve film kamerası (WebGL)
+├── fig.js / fig.webp      # kartlardaki formalı oyuncu
+├── k/                     # kart çerçeveleri
+├── cards.js               # HyperKart: paketler, kartlar, walkout
 ├── bots.js                # bot beyni: top tahmini, şut/pas/çalım kararı
 ├── squad.js               # diziliş, taktik, takım yapay zekası, kamera
 ├── screens.js             # takım listesi, taktik tahtası, draft
@@ -135,6 +139,13 @@ python3 -m http.server 8000
 ```
 
 </details>
+
+## 🙏 Teşekkür
+
+- Oyuncu gövdesi: [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0)
+- Yürüyüş: [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- Kumaş simülasyonu ve kart çerçeveleri: [Blender](https://www.blender.org)
+- Yazı tipi: Archivo (SIL OFL)
 
 ---
 

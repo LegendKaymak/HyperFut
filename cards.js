@@ -72,7 +72,7 @@ function kartStart(){
  kartTurn({n:S.kt.n,two,names:['Oyuncu 1',two?'Oyuncu 2':'Yapay zeka'],sq:[[],[]],used:new Set(),ord,k:0,tot:ps.length})}
 function kartTurn(D){
  // tünelin gölgelendiricisi paket açılmadan derlenir, walkout'ta takılma olmaz
- if(!S.lowFx&&!calm()&&!TGL.gl)setTimeout(()=>TGL.init(),350);
+ if(!S.lowFx&&!calm()&&!TGL.gl)setTimeout(()=>{if(TGL.init())setTimeout(()=>TGL.fin(),1200)},350);
  const end=D.k>=D.ord.length,[p,t]=end?[0,'hyper']:D.ord[D.k],ai=!end&&p&&!D.two;let opened=false,busy=false,L=[],left=0;BACK=()=>showOptionsStep();
  const list=q=>{const a=D.sq[q].slice().sort((x,y)=>CHARS[y].ovr-CHARS[x].ovr);return`<div class="kdH"><i class="kp k${q+1}">${q+1}</i><b>${D.names[q]}</b>${kFull(a,D.n)?`<em>${kBest(D.sq[q],D.n)}</em>`:''}</div><div class="kdP">${D.ord.filter(o=>o[0]===q).map(([,x],i)=>`<i class="q-${x} ${D.ord.slice(0,D.k+(opened?1:0)).filter(o=>o[0]===q).length>i?'off':''}"></i>`).join('')}</div><div class="kdL">${a.map(i=>`<p class="${L.includes(i)?'yeni':''}"><b class="${ovT(CHARS[i].ovr)}">${CHARS[i].ovr}</b><small>${CHARS[i].pos}</small><span>${esc(CHARS[i].name)}</span></p>`).join('')}</div>`};
  mount('pack',`<div class="pks kd q-${t} ${end?'end':''}"><div class="pglow"></div><section class="kdS s0 ${!end&&!p?'on':''}">${list(0)}</section><div class="kdC"></div><section class="kdS s1 ${!end&&p?'on':''}">${list(1)}</section></div>`);
@@ -141,7 +141,7 @@ const SHOTS={
 /* büyük oyuncu: tünelden stada yürüyüş. 0 mevki, 1 takım, 2 reyting, 3 stat ve kart */
 class Tunnel{
  constructor(e,col,gold,info){
-  if(info&&P3.m&&!S.lowFx&&TGL.init()){TGL.mesh();this.q={T:0,Z:0,L:20,P:0,V:-3,X:0,E:0,K:0,S:9.8,O:0,Y:13,W:1,D:1,Q:0,I:0,FG:1,FFS:0,ph:.1,nod:.16,turn:0,F:1,N:info.known?lin(info.n):[.55,.95,.72],C:lin(col),G:info.known?lin(info.n):[.8,1,.88]};this.spd=1;TGL.player(info.ci);TGL.panels(info);if(TGL.cv.width!==1152){TGL.cv.width=1152;TGL.cv.height=648}this.cut('genis');e.prepend(TGL.cv)}
+  if(info&&P3.m&&!S.lowFx&&TGL.init()&&TGL.fin()){TGL.mesh();this.q={T:0,Z:0,L:20,P:0,V:-3,X:0,E:0,K:0,S:9.8,O:0,Y:13,W:1,D:1,Q:0,I:0,FG:1,FFS:0,ph:.1,nod:.16,turn:0,F:1,N:info.known?lin(info.n):[.55,.95,.72],C:lin(col),G:info.known?lin(info.n):[.8,1,.88]};this.spd=1;TGL.player(info.ci);TGL.panels(info);if(TGL.cv.width!==1152){TGL.cv.width=1152;TGL.cv.height=648}this.cut('genis');e.prepend(TGL.cv)}
   this.c=document.createElement('canvas');this.c.className='wtn';this.W=S.lowFx?640:960;this.H=this.W*.5625|0;this.c.width=this.W;this.c.height=this.H;this.x=this.c.getContext('2d');this.col=col;this.gold=gold;this.z=0;this.v=.012;this.out=0;this.st=0;this.t0=this.t=performance.now();this.boost=0;
   this.crowd=[...Array(S.lowFx?110:230)].map(()=>[rnd(),rnd(),rnd()*6.3,.5+rnd()]);this.dust=[...Array(S.lowFx?14:34)].map(()=>[rnd()*2-1,rnd()*2-1,rnd()]);if(this.q)this.c.style.visibility='hidden';e.prepend(this.c);const f=t=>{if(!this.c.isConnected)return;this.draw(t);requestAnimationFrame(f)};requestAnimationFrame(f)}
  cut(n){const q=this.q,h=SHOTS[n];if(!q)return;this.sn=h;this.s1=q.T;Object.assign(q,{F:h.F||1,Y:h.Y,S:h.Y,X:h.X||0,sh:h.sh||[0,0],ro:h.ro||0,rg:h.rg,bg:h.bg,df:h.df||0,I:0,S1:[0,-9,9,0],S2:[0,-9,9,0]});this.nd=h.nod!=null?h.nod:.12;q.nod=this.nd}

@@ -2,11 +2,11 @@
 /* ======================= BOT BEYNİ ======================= */
 // Her bot topun yolunu önceden hesaplar, topa kimin önce varacağını bilir ve şut / pas / çalım seçeneklerini puanlayıp en iyisini uygular.
 const SKILL=[.3,.62,.88,1];
-const PRED=new Map();let PRF=-1,PRG=null;
+const PRED=new Map(),PBUF=new Map();let PRF=-1,PRG=null;
 function predict(lag){ // topun önümüzdeki 72 karesi (duvar sekmeleriyle)
  if(PRF!==G.frame||PRG!==G){PRED.clear();PRF=G.frame;PRG=G}
- let P=PRED.get(lag);if(P)return P;const s=staleBall(lag),d=arena().bdamp||BDAMP;let{x,y,vx,vy}=s;P=[];
- for(let i=0;i<72+lag;i++){if(i>=lag)P.push(x,y);vx*=d;vy*=d;x+=vx;y+=vy;if(y<BR){y=BR;vy=-vy*.55}else if(y>H-BR){y=H-BR;vy=-vy*.55}if((x<BR||x>W-BR)&&(y<GY1||y>GY2)){x=x<BR?BR:W-BR;vx=-vx*.55}}
+ let P=PRED.get(lag);if(P)return P;const s=staleBall(lag),d=arena().bdamp||BDAMP;let{x,y,vx,vy}=s,k=0;P=PBUF.get(lag);if(!P)PBUF.set(lag,P=new Float64Array(144));
+ for(let i=0;i<72+lag;i++){if(i>=lag){P[k++]=x;P[k++]=y}vx*=d;vy*=d;x+=vx;y+=vy;if(y<BR){y=BR;vy=-vy*.55}else if(y>H-BR){y=H-BR;vy=-vy*.55}if((x<BR||x>W-BR)&&(y<GY1||y>GY2)){x=x<BR?BR:W-BR;vx=-vx*.55}}
  PRED.set(lag,P);return P}
 const paceOf=p=>2.42*(p.ps.spd||1)*spdF(p)*(p.ctrl==='ai'?p.aiSpd:1)*(p.turbo>0?p.turboMul:1)*(p.slow>0?p.slowMul:1);
 const IC={t:0,x:0,y:0};
@@ -26,6 +26,8 @@ const fieldVal=(x,y,dir)=>{const u=clamp(dir===1?x/W:1-x/W,0,1),c=1-Math.abs(y-C
 const kickV=p=>KICK*(p.ps.kick||1)*(p.ch.kick||1)*(1+(FS-1)*.42)*(p.power>0?p.powerMul:1);
 // topun arkasına dolanma maliyeti: 0 hazır, 1 tam ters tarafta
 const turnC=(p,x,y,tx,ty)=>{const ax=x-p.x,ay=y-p.y,bx=tx-x,by=ty-y;return(1-(ax*bx+ay*by)/((Math.hypot(ax,ay)||1)*(Math.hypot(bx,by)||1)))*.5};
+// kaleyi görme açısı: 1 karşıdan yakın, 0 köşe dibinden
+const angQ=(x,y,dir)=>{const gx=dir===1?W+4:-4,a=Math.atan2(GY2-y,Math.abs(gx-x)),b=Math.atan2(GY1-y,Math.abs(gx-x));return clamp((a-b)/.62,0,1)};
 /* şut: kale çizgisinde 9 nokta, kaleci ve savunmacıların açığına göre */
 function bestShot(p,x,y,foes,s){
  const gx=p.dir===1?W:0,dist=Math.hypot(gx-x,CY-y),v0=kickV(p),dm=1-(arena().bdamp||BDAMP),va=v0-dist*dm;if(va<1.1)return null;
@@ -33,6 +35,27 @@ function bestShot(p,x,y,foes,s){
   for(const o of foes){const ux=(gx-x)/L,uy=(ay-y)/L,ox=o.x-x,oy=o.y-y,al=ox*ux+oy*uy;if(al<-6||al>L+14)continue;const la=Math.abs(ox*uy-oy*ux),tt=-Math.log(Math.max(.05,1-Math.max(0,al)*dm/v0))/dm,rc=o.r+BR+(o.role==='keeper'?1.15:.7)*Math.max(0,tt-(o.role==='keeper'?6:12));q*=la>rc?1:Math.max(.03,la/rc*.72)}
   const an=Math.abs(gx-x)/L;q*=(.35+.65*an)*clamp((va-.8)/2.6,nk?.8:.25,1)*(1-.45*turnC(p,x,y,gx,ay));if(q>bq){bq=q;best=ay}}
  return best==null?null:{q:bq*(.55+.45*s),y:best}}
+/* vuruşu önceden oynat: topun izleyeceği yol, gole giriyorsa anı, yola ilk kimin yetişeceği */
+const KPB=new Float64Array(156),KI={t:0,x:0,y:0},SR={};
+function simKick(p,x,y,vx,vy,foes,mates){
+ const d=arena().bdamp||BDAMP;let tg=1e9,kn=0;
+ for(let i=0;i<78;i++){vx*=d;vy*=d;x+=vx;y+=vy;if(y<BR){y=BR;vy=Math.abs(vy)*.55}else if(y>H-BR){y=H-BR;vy=-Math.abs(vy)*.55}
+  if(x<BR||x>W-BR){if(y>GY1+3&&y<GY2-3){if(x<0||x>W){tg=(x<CX)===(p.dir===1)?-1:i+1;KPB[kn++]=x;KPB[kn++]=y;break}}else{x=x<BR?BR:W-BR;vx=-vx*.55}}
+  KPB[kn++]=x;KPB[kn++]=y}
+ const KPT=KPB.subarray(0,kn);
+ let tf=1e9,fx=x,fy=y,tm=1e9,mx=x,my=y,hu=false;
+ for(const o of foes){const e=meet(o,KPT,KI),t=e.t-(o.role==='keeper'?2:0);if(t<tf){tf=t;fx=e.x;fy=e.y}}
+ for(const m of mates){if(m.frozen>20)continue;const e=meet(m,KPT,KI),t=e.t+(m===p?12:0);if(t<tm){tm=t;mx=e.x;my=e.y;hu=m.ctrl!=='ai'}}
+ SR.tg=tg;SR.hu=hu;SR.tf=tf;SR.fx=fx;SR.fy=fy;SR.tm=tm;SR.mx=mx;SR.my=my;return SR}
+// yerin değeri: ilerisi iyi, ama asıl kaleyi gören yer; köşe dibi değersiz
+const posV=(x,y,dir)=>{const u=clamp(dir===1?x/W:1-x/W,0,1);return u*.55+Math.min(1,angQ(x,y,dir)*1.6)*.9};
+// sonucun değeri: gol > bizimkinin iyi yerde alması > rakibin uzakta alması
+function kickEV(p,r){const dir=p.dir;if(r.tg<0)return-2;if(r.tg<1e8){const m=r.tf-r.tg;if(m>-2)return 1.3+Math.min(.4,(m+2)*.05)}
+ const c=1/(1+Math.exp((r.tm-r.tf)/5)),gv=posV(r.mx,r.my,dir),lv=posV(r.fx,r.fy,-dir);return c*(.25+gv+(r.hu?.08:0))-(1-c)*(.12+lv*.9)}
+/* topa değdiğin an en iyi vuruş: ayak içiyle çevrilebilen yönler ve iki sertlik denenir */
+function bestKick(p,b,foes,mates,mx){const dx=b.x-p.x,dy=b.y-p.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,v0=KICK*(p.ps.kick||1)*(p.ch.kick||1);let bv=-1e9,o=null;const nz=(p.diff??1)<2?.55:0;
+ for(let i=-3;i<=3;i++)for(const pw of[1,.66]){const a=mx*i/3,c=Math.cos(a),n=Math.sin(a),hx=ux*c-uy*n,hy=ux*n+uy*c,f=b.vx*hx+b.vy*hy,s=clamp(v0*pw-f*.7,v0*pw*.45,v0*pw*1.5),v=kickEV(p,simKick(p,b.x,b.y,b.vx+hx*s,b.vy+hy*s,foes,mates))-Math.abs(i)*.004+(nz?(rnd()-.5)*nz:0);if(v>bv){bv=v;o={x:b.x+hx*300,y:b.y+hy*300,pw,v}}}
+ return o}
 /* pas: arkadaşın ayağına ya da önündeki boşluğa; usta botlar duvardan da oynar */
 const TURN=[.4,.62,.85,1.05]; // ayak içiyle topu yana ne kadar çevirebilir (radyan)
 const STURN=[0,.14,.26,.36];
@@ -41,11 +64,11 @@ function lane(foes,x,y,px,py,off,L,tb,tm,me){let s=1;for(const o of foes){const 
 /* duvar pası: topun duvara vuracağı nokta (sekmede dikey hız %55'e iner) */
 function wallPt(x,y,px,py,top){const w=top?BR:H-BR,a=Math.abs(y-w),b=Math.abs(py-w);if(a<14)return null;const hx=x+(px-x)*a/(a+b/.55);if(hx<20||hx>W-20)return null;const l1=Math.hypot(hx-x,a),l2=Math.hypot(px-hx,b),sn=a/l1,r=Math.sqrt(1-sn*sn*.7);return{x:hx,y:w,l1,l2,r}}
 function bestPass(p,x,y,mates,foes,T,press,s=.6){
- const v0=fieldVal(x,y,p.dir),mx=[360,520,760][T.pass],me=eta;const ux=p.dir===1?x/W:1-x/W,rk=ux<.33?.22:0;const pl=p.ai.plan&&p.ai.plan.k==='pass'?p.ai.plan:null,same=(m,wy)=>pl&&pl.m===m&&(pl.wall?pl.y:0)===wy?.22:0;let best=null,bs=-1e9; // kendi kalesine yakınken riske girmez
+ const v0=fieldVal(x,y,p.dir)+.2*angQ(x,y,p.dir),mx=[360,520,760][T.pass],me=eta;const ux=p.dir===1?x/W:1-x/W,rk=ux<.33?.22:0;const pl=p.ai.plan&&p.ai.plan.k==='pass'?p.ai.plan:null,same=(m,wy)=>pl&&pl.m===m&&(pl.wall?pl.y:0)===wy?.22:0;let best=null,bs=-1e9; // kendi kalesine yakınken riske girmez
  for(const m of mates){if(m===p||m.frozen>20)continue;const hu=m.ctrl!=='ai',call=called(m),db=Math.hypot(m.x-x,m.y-y),bk=hu&&m.vx*p.dir>1&&m.x*p.dir>x*p.dir-20?.1:0;
   for(const k of hu&&m.vx*p.dir<1.1?[0]:[0,70,140]){const ld=hu?Math.min(24,db/8):12,px=clamp(m.x+m.vx*ld+p.dir*(hu?k*.6:k),26,W-26),py=clamp(m.y+m.vy*ld+(k?(CY-m.y)*.12:0),24,H-24),L=Math.hypot(px-x,py-y);if(L<(call?48:80)||L>mx*(call?1.35:1))continue;
    const tb=L/4.4,tm=me(m,px,py);if(tm<=tb+(call?44:26)){const safe=lane(foes,x,y,px,py,0,L,tb,tm,me);
-    if(safe>=(call?.24+rk*.5:(press?.34:.5)+rk)){const g=fieldVal(px,py,p.dir)-v0;let sc=g*[.8,1,1.2][T.pass]*(call?.6:1)+safe*(call?.6:.34)-L*[.00055,.0003,.00012][T.pass]+(press?.16:-.05)+(hu?.03+safe*.03:0)+bk;if(call)sc+=1.2;if(px*p.dir<x*p.dir-60&&!press)sc-=.12;sc-=turnC(p,x,y,px,py)*(press?.42:.2)*(call?.6:1)+same(m,0);if(sc>bs){bs=sc;best={m,x:px,y:py,L,sc}}}}
+    if(safe>=(call?.24+rk*.5:(press?.34:.5)+rk)){const g=fieldVal(px,py,p.dir)+.2*angQ(px,py,p.dir)-v0;let sc=g*[.8,1,1.2][T.pass]*(call?.6:1)+safe*(call?.6:.34)-L*[.00055,.0003,.00012][T.pass]+(press?.16:-.05)+(hu?.03+safe*.03:0)+bk;if(call)sc+=1.2;if(px*p.dir<x*p.dir-60&&!press)sc-=.12;sc-=turnC(p,x,y,px,py)*(press?.42:.2)*(call?.6:1)+same(m,0);if(sc>bs){bs=sc;best={m,x:px,y:py,L,sc}}}}
    if(s>=.88&&k<140)for(const top of[1,0]){const w=wallPt(x,y,px,py,top);if(!w)continue;const Lw=w.l1+w.l2/w.r;if(Lw>mx*.95||Lw<120)continue;const tw=Lw/4.2,tq=me(m,px,py);if(tq>tw+22)continue;const a=lane(foes,x,y,w.x,w.y,0,Lw,tw,tq),b=a>.3?lane(foes,w.x,w.y,px,py,w.l1,Lw,tw,tq,me):0,sf=a*b;if(sf<(call?.25:.62)+rk)continue;
     let sc=(fieldVal(px,py,p.dir)-v0)*[.8,1,1.2][T.pass]*(call?.6:1)+sf*(call?.6:.34)-Lw*.0004+(press?.16:0)+(hu?.03+sf*.03:0)+bk-.1;if(call)sc+=1.2;sc-=turnC(p,x,y,w.x,w.y)*(press?.42:.2)*(call?.6:1)+same(m,w.y);if(sc>bs){bs=sc;best={m,x:w.x,y:w.y,L:Lw*1.08,sc,wall:1}}}}}
  // önü kapalıysa duvarla ver-kaç: topu duvara vurup rakibin arkasından kendi alır
@@ -53,19 +76,19 @@ function bestPass(p,x,y,mates,foes,T,press,s=.6){
    if(a*b>.7&&fo>tm+5){const sc=(fieldVal(px,py,p.dir)-v0)*1.1+.2-turnC(p,x,y,w.x,w.y)*.4;if(sc>bs){bs=sc;best={m:p,x:w.x,y:w.y,L:Lw*.8,sc,wall:1}}}}}
  return best}
 /* çalım: 9 yön arasından boş ve ileri olan */
-function bestRun(p,x,y,foes){let bx=x+p.dir*120,by=y,bs=-1e9;const v0=fieldVal(x,y,p.dir);for(let i=-4;i<=4;i++){const a=i*.36,px=x+Math.cos(a)*p.dir*125,py=y+Math.sin(a)*125;if(py<30||py>H-30)continue;let fr=1e9;for(const o of foes){if(o.role==='keeper'&&Math.abs(o.x-x)>220)continue;fr=Math.min(fr,segDist(o,{x,y},{x:px,y:py})+Math.max(0,(Math.hypot(o.x-x,o.y-y)-110)*.35))}
-  const sc=(fieldVal(px,py,p.dir)-v0)*1.7+Math.min(fr,95)*.0052-Math.abs(i)*.012-turnC(p,x,y,px,py)*.3;if(sc>bs){bs=sc;bx=px;by=py}}return{x:bx,y:by,sc:bs}}
+function bestRun(p,x,y,foes){let bx=x+p.dir*120,by=y,bs=-1e9;const v0=fieldVal(x,y,p.dir)+.2*angQ(x,y,p.dir);const nd=(p.dir===1?x/W:1-x/W)>.8?8:4;for(let i=-nd;i<=nd;i++){const a=i*(nd>4?.3927:.36),px=x+Math.cos(a)*p.dir*125,py=y+Math.sin(a)*125;if(py<30||py>H-30||(nd>4&&(px<24||px>W-24)))continue;let fr=1e9;for(const o of foes){if(o.role==='keeper'&&Math.abs(o.x-x)>220)continue;fr=Math.min(fr,segDist(o,{x,y},{x:px,y:py})+Math.max(0,(Math.hypot(o.x-x,o.y-y)-110)*.35))}
+  const sc=(fieldVal(px,py,p.dir)+.2*angQ(px,py,p.dir)-v0)*1.7+Math.min(fr,95)*.0052-Math.abs(i)*.012-turnC(p,x,y,px,py)*.3;if(sc>bs){bs=sc;bx=px;by=py}}return{x:bx,y:by,sc:bs}}
 const TAC0={ment:2,press:1,pass:1,width:1};
 // küçük sahada görev sabit değil: insan gerideyse arkadaşı ileri çıkar, insan ilerideyse arkayı toplar
 function slotB(p){if(G.cfg.tac)return slotOf(p);const H1=human(p.team);let f=p.main;if(H1&&H1.h!==p){const u=(H1.h.x-(p.dir===1?0:W))*p.dir/W,v=(p.x-(p.dir===1?0:W))*p.dir/W;f=p.ai.fw=p.ai.fw?u<v+.12:u<v-.06}return f?{x:.8,y:.5,r:'F'}:{x:.24,y:.5,r:'D'}}
 function decide(p,x,y,mates,foes,q,T,s,pre){
  const A=p.ai,cl=mates.find(m=>m!==p&&called(m));if(cl&&A.cT!==cl.callT){A.cT=cl.callT;A.dT=0}if(G.frame<(A.dT||0)&&A.plan&&Math.hypot(A.px-x,A.py-y)<46&&(A.plan.k!=='pass'||A.plan.m.frozen<=0))return A.plan;
  A.dT=G.frame+(cl?5:pre<62?7:12);A.px=x;A.py=y;const nz=()=>(rnd()-.5)*(1-s)*.5,sh=bestShot(p,x,y,foes,s),pa=mates.length>1||s>=.88?bestPass(p,x,y,mates,foes,T,pre<62,s):null,ru=bestRun(p,x,y,foes);
- let k={k:'run',x:ru.x,y:ru.y},v=ru.sc*.62+(pre>110?.12:pre<50?-.16:0)+nz();if(G.cfg.lineups)v+=(p.ch.s[3]-76)*.004;
+ let k={k:'run',x:ru.x,y:ru.y},v=ru.sc*.62+(pre>110?.12:pre<50?(-.16):0)+nz();if(G.cfg.lineups)v+=(p.ch.s[3]-76)*.004;
  if(pa){const w=pa.sc+nz()+(G.cfg.lineups?(p.ch.s[2]-76)*.004:0);if(w>v){v=w;k={k:'pass',m:pa.m,x:pa.x,y:pa.y,L:pa.L,wall:pa.wall,call:cl===pa.m&&!!cl}}}
  // pas istendi ama yol kapalı: topu yolun açıldığı yere sür
  if(cl&&k.k!=='pass'){let bs2=-1e9;for(let i=0;i<12;i++){const a=i*.5236,px=x+Math.cos(a)*85,py=y+Math.sin(a)*85;if(px<36||px>W-36||py<30||py>H-30)continue;const L=Math.hypot(cl.x-px,cl.y-py),sf=lane(foes,px,py,cl.x,cl.y,0,L,L/4.4,0);let fr=1e9;for(const o of foes)fr=Math.min(fr,segDist(o,{x,y},{x:px,y:py}));const sc=sf+Math.min(fr,70)*.009+(fieldVal(px,py,p.dir)-fieldVal(x,y,p.dir))*.5-turnC(p,x,y,px,py)*.35;if(sc>bs2){bs2=sc;k={k:'run',x:px,y:py}}}v=Math.max(v,ru.sc*.62)}
- if(sh){const w=sh.q*[1,1.08,1.18,1.3,1.42][T.ment]+nz()*.6-.16;if(w>v||(sh.q>.5&&pre<60&&!k.call)){v=w;k={k:'shot',x:p.dir===1?W+8:-8,y:sh.y+(rnd()-.5)*q.err*420}}}
+ if(sh){const w=sh.q*[1,1.08,1.18,1.3,1.42][T.ment]*1+nz()*.6-.05;if(w>v||(sh.q>.5&&pre<60&&!k.call)){v=w;k={k:'shot',x:p.dir===1?W+8:-8,y:sh.y+(rnd()-.5)*q.err*420}}}
  // yanında pas verecek kimse yokken baskı altında topu kaleye doğru vur
  if(mates.length===1&&k.k==='run'&&(pre<(foes.some(o=>o.role==='keeper')?50:92)||G.phase==='kickoff')){const gx=p.dir===1?W:0,ax=x-p.x,ly=ax*p.dir>3?y+(y-p.y)*(gx-x)/ax:CY;k={k:'shot',hard:1,x:gx+p.dir*8,y:G.phase==='kickoff'&&sh?sh.y:clamp(ly,GY1+16,GY2-16)}}
  // kendi kalesi önünde sıkışınca uzaklaştır
@@ -91,26 +114,29 @@ function brain(p){
    // gelen pası karşıla: topun yoluna gir, etrafından dolanma
    const bs=Math.hypot(rb.vx,rb.vy),cx=p.x-rb.x,cy=p.y-rb.y,cd=Math.hypot(cx,cy)||1,lt=G.lastTouch,rcv=bs>1.9&&lt&&lt.team===t&&lt!==p&&G.phase==='play'&&cd>p.r+BR+4&&(rb.vx*cx+rb.vy*cy)/(bs*cd)>.35;
    if(rcv&&r.align<.8){tx=x;ty=y}
-   if(k.k==='pass'){ // ayak içi pas: topun tam arkasına geçmeyi bekleme, açı yetiyorsa direkt topa git ve ver
+   let gg=null;if(reach&&s>=.62&&G.phase==='play'&&ctx.gd<520&&G.frame%2===0&&!k.call){gg=bestKick(p,rb,foes,mates,TURN[p.diff??1]*.7);if(gg.v<1.3)gg=null}
+   if(gg){kick=true;p.aim='shot';p.ai.dT=0;p.kPow=gg.pw;p.passT={x:gg.x,y:gg.y,mx:TURN[p.diff??1],f:G.frame,shot:1}}
+   else if(k.k==='pass'){ // ayak içi pas: topun tam arkasına geçmeyi bekleme, açı yetiyorsa direkt topa git ve ver
     const mxT=k.call?Math.min(1.65,TURN[p.diff??1]+.85):TURN[p.diff??1],near=aimTo(p,rb,k.x,k.y,30),al=((x-p.x)*(k.x-x)+(y-p.y)*(k.y-y))/((Math.hypot(x-p.x,y-p.y)||1)*(Math.hypot(k.x-x,k.y-y)||1));
     if(al>Math.cos(mxT*.9)){const d=Math.hypot(x-p.x,y-p.y)||1;tx=x+(x-p.x)/d*22;ty=y+(y-p.y)/d*22}
     else if(!rcv){const f=Math.atan2(p.y-y,p.x-x),w=Math.atan2(y-k.y,x-k.x),df=Math.atan2(Math.sin(w-f),Math.cos(w-f)),n=Math.abs(df)>2.5&&p.ai.od?p.ai.od:Math.sign(df)||1,R=p.r+BR+9;p.ai.od=n;const go=f+n*Math.min(.95,Math.max(.25,Math.abs(df)-mxT*.8));tx=x+Math.cos(go)*R;ty=y+Math.sin(go)*R}
     if(reach){p.aim='pass';if(near.al>Math.cos(mxT)){kick=true;p.kPow=clamp((k.L*.0095+(k.m===p?1.4:k.m.ctrl!=='ai'?2.8:3.1))/KICK,.45,1.3);p.passT={x:k.x,y:k.y,mx:mxT,f:G.frame};if(k.m!==p)p.ai.rn=G.frame+95;if(k.wall&&k.m)G.wallPass={f:G.frame,p,m:k.m};p.ai.dT=0}
-     else if(pre<34&&near.al>.2){kick=true;p.kPow=.8;p.ai.dT=0}}}
+     else if(pre<34&&near.al>.2){kick=true;p.kPow=.8;p.ai.dT=0;if(s>=.62){const g=bestKick(p,rb,foes,mates,TURN[p.diff??1]);p.kPow=g.pw;p.passT={x:g.x,y:g.y,mx:TURN[p.diff??1],f:G.frame};}}}}
    else if(reach&&k.k!=='run'){const a=aimTo(p,rb,k.x,k.y,k.k==='shot'?(k.hard?GW*.42:pre<60?GW*.27:Math.max(13,GW*.15))+(1-s)*20:120);p.aim=k.k==='shot'?'shot':'pass';const mS=k.k==='shot'&&G.phase==='play'?STURN[p.diff??1]:0;if(a.ok||(mS&&a.al>Math.cos(mS))){kick=true;p.ai.dT=0;if(k.k==='shot'&&G.cfg.cm!=='klasik')p.kPow=1+.05*(p.diff??1);if(mS)p.passT={x:k.x,y:k.y,mx:mS,f:G.frame,shot:1}}
-    else if(pre<(mates.length===1?48:34)&&a.al>.55){kick=true;p.kPow=.8;p.ai.dT=0}}
+    else if(pre<(mates.length===1?48:34)&&a.al>.55){kick=true;p.kPow=.8;p.ai.dT=0;if(s>=.62){p.aim='pass';const g=bestKick(p,rb,foes,mates,TURN[p.diff??1]);p.kPow=g.pw;p.passT={x:g.x,y:g.y,mx:TURN[p.diff??1],f:G.frame};}}}
+   if(reach&&k.k==='run'&&pre<(mates.length===1?110:70)&&(rb.x-p.x)*p.dir>p.r*.5&&s>=.62&&G.frame>=(p.ai.kT||0)){const g=bestKick(p,rb,foes,mates,TURN[p.diff??1]);if(pre<45||g.v>posV(x,y,p.dir)+.25+.02){kick=true;p.aim='pass';p.ai.dT=0;p.kPow=g.pw;p.passT={x:g.x,y:g.y,mx:TURN[p.diff??1],f:G.frame};p.ai.kT=G.frame+24}}
   }else{ // rakip önce varıyor: kale tarafında kal, menzilde topu çel
    const dx=own-rb.x,dy=CY-rb.y,l=Math.hypot(dx,dy)||1,near=Math.hypot(rb.x-p.x,rb.y-p.y),side=((p.x-rb.x)*dx+(p.y-rb.y)*dy)/l,fast=near<(mates.length===1?150:74)*s+14;
    if(side>-p.r&&fast){const r=attackBall(p,{x,y},goalX,CY+(y-CY)*.35,true);tx=r.tx;ty=r.ty} // hız kesmeden topa gir
    else if(side>-4||near>150){const g=Math.min(40,near*.25);tx=x+dx/l*g;ty=y+dy/l*g}else{const px=-dy/l,py=dx/l,sd=Math.sign((p.x-rb.x)*px+(p.y-rb.y)*py)||1;tx=rb.x+dx/l*58+px*sd*34;ty=rb.y+dy/l*58+py*sd*34}
-   if(reach&&(rb.x-p.x)*p.dir>-p.r*.35){kick=true;p.aim='pass'}}
+   if(reach&&(rb.x-p.x)*p.dir>-p.r*.35){kick=true;p.aim='pass';}}
  }else{
   const sl=slotB(p),wd=[.68,.84,1][T.width],mn=(T.ment-2)*.045,bx=rb.x+rb.vx*14,by=rb.y+rb.vy*14,prog=clamp((bx-own)*p.dir/W,0,1);
   let nx=.07+sl.x*.6+(prog-.4)*(sl.r==='D'?.44:.6)+mn+(poss?.09:-.05);nx=clamp(nx,.07,.92);if(sl.r==='D')nx=Math.min(nx,poss?.64:.5);if(poss&&sl.r==='F')nx=Math.max(nx,Math.min(.9,prog+.12));if(!poss&&sl.r!=='F')nx=Math.min(nx,Math.max(.09,prog-.05));
   tx=own+p.dir*nx*W;ty=CY+(sl.y-.5)*H*.92*wd+(by-CY)*(poss?.12:.32);
   if(poss){ // boş alan ara
    if(G.frame>=(p.ai.sT||0)){p.ai.sT=G.frame+14+p.slot*2;let bs=-1e9;for(const[ox,oy]of[[0,0],[0,85],[0,-85],[75,45],[75,-45],[-55,0],[35,130],[35,-130]]){const cx=clamp(tx+ox*p.dir,34,W-34),cy=clamp(ty+oy,28,H-28);let op=1e9,ln=1e9,mm=1e9;for(const o of foes){if(o.role!=='keeper')op=Math.min(op,Math.hypot(o.x-cx,o.y-cy));ln=Math.min(ln,segDist(o,rb,{x:cx,y:cy}))}for(const m of mates)if(m!==p)mm=Math.min(mm,Math.hypot(m.x-cx,m.y-cy));
-     const sc=Math.min(op,130)*.9*s+Math.min(ln,48)*1.5*s+Math.min(mm,150)*.5+fieldVal(cx,cy,p.dir)*70-(Math.abs(ox)+Math.abs(oy))*.14;if(sc>bs){bs=sc;p.ai.ox=ox;p.ai.oy=oy}}}
+     const sc=Math.min(op,130)*.9*s+Math.min(ln,48)*1.5*s+Math.min(mm,150)*.5+(fieldVal(cx,cy,p.dir)+.2*angQ(cx,cy,p.dir))*70-(Math.abs(ox)+Math.abs(oy))*.14;if(sc>bs){bs=sc;p.ai.ox=ox;p.ai.oy=oy}}}
    tx=clamp(tx+(p.ai.ox||0)*p.dir,34,W-34);ty=clamp(ty+(p.ai.oy||0),28,H-28)}
   else{const press=me.b===p&&(T.press===2||(T.press===1&&prog<.6)||prog<.3);
    if(press){ // ikinci savunmacı: top ile kale arasını kapat
@@ -126,7 +152,7 @@ function brain(p){
     if(p.ai.hx!=null){tx=p.ai.hx;ty=p.ai.hy}}
    const dh=Math.hypot(p.x-rb.x,p.y-rb.y);if(dh<78){tx+=(p.x-rb.x)/(dh||1)*60;ty+=(p.y-rb.y)/(dh||1)*60}}
   // önüne düşen topu kaçırma
-  if(reach&&!(hh&&hh.own)){const a=(rb.x-p.x)*p.dir;if(a>0&&!poss){kick=true;p.aim='pass'}}}
+  if(reach&&!(hh&&hh.own)){const a=(rb.x-p.x)*p.dir;if(a>0&&!poss){kick=true;p.aim='pass';if(s>=.62){const g=bestKick(p,rb,foes,mates,TURN[p.diff??1]);p.kPow=g.pw;p.passT={x:g.x,y:g.y,mx:TURN[p.diff??1],f:G.frame};}}}}
  // kilitlenme: top uzun süre kıpırdamadıysa her takımın en yakını dolanmayı bırakır, topa dümdüz girer
  if(G.phase==='play'){if(IDL.g!==G||G.frame<IDL.f){IDL.g=G;IDL.n=0;IDL.f=G.frame}if(G.frame!==IDL.f){IDL.f=G.frame;IDL.n=Math.abs(rb.vx)+Math.abs(rb.vy)<.16?IDL.n+1:0}
   if(IDL.n>70&&(me.a===p&&!hum)){const dx=rb.x-p.x,dy=rb.y-p.y,l=Math.hypot(dx,dy)||1,bad=dx*p.dir<0&&u<.4;p.passT=null;tx=rb.x+dx/l*30+(bad?-dy/l*16:0);ty=rb.y+dy/l*30+(bad?dx/l*16:0);kick=reach&&!bad;p.aim='';p.ai.dT=0}}

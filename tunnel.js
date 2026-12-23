@@ -7,11 +7,11 @@
 const TGL={cv:null,gl:null,bad:false,tex:null,
  VS:'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}',
  COM:`precision highp float;
-uniform vec2 R;uniform float T,L,P,V,X,E,K,S;uniform vec3 N,C,G,cam;uniform mat3 cm;uniform vec4 pj;
+uniform vec2 R;uniform float T,L,P,V,X,E,K,S;uniform vec3 N,C,G,cam;uniform mat3 cm;uniform vec4 pj;uniform sampler2D nt;
 const float w=1.75,h=2.95,cz=3.;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);return texture2D(nt,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 // lamba: çıkıştan kameraya doğru sırayla, titreyerek yanar
 float lamp(float c){float i=P-floor((L-c*cz)/cz);float fl=step(.42,h1(floor(T*26.)+c*7.));return i<=0.?0.:i<1.6?mix(fl,1.,smoothstep(.7,1.6,i)):1.;}
 float chase(float z){return 1.+K*(pow(.5+.5*sin(z*1.1-T*15.),4.)*1.9-.35)+E*1.6;}
@@ -134,13 +134,13 @@ void main(){float ds=0.;if(Q>0.){ds=ns(uv.xy*vec2(15.,13.))*.5+ns(uv.xy*41.)*.2+
  else if(m<4.5){ro=.30;f0=.045;al=vec3(.010);if(uv.y<-.004){ro=.5;al=vec3(.02);}}
  else if(m<5.5){ro=.06;f0=.05;al=vec3(.012);}
  else{ro=.62;f0=.030;al=vec3(.005);float g=ns(vec2(atan(uv.x,uv.z-.04)*34.,uv.y*60.))+ns(vec2(uv.x*260.,uv.z*70.))-1.;n=normalize(n+vec3(g*.5,g*.22,-g*.4));}
- vec3 rf=reflect(-v,n);vec4 H=hit(wp+n*.012,rf);float hd=length(H.xyz-wp),nv=max(dot(n,v),0.);
+ vec3 rf=reflect(-v,n);float nv=max(dot(n,v),0.);
  // yayınık ışık: tavandaki lambalar, yan çizgiler, arkadaki çıkış
  float ce=floor(wp.z/cz),li=0.;for(int i=-1;i<2;i++){float k=ce+float(i),q=wp.z-(k+.5)*cz;li+=lamp(k)*exp(-q*q*1.1);}
  vec3 tc=tint(wp.z);float on=lamp(ce),ch=chase(wp.z),fz=max(L-wp.z,.3);vec3 xd=normalize(vec3(0.,1.15,L)-wp);float ex=mix(26.,14.,X)/(fz*fz+4.),xw=smoothstep(-.35,.75,dot(n,xd));
  float fn=f0+(max(1.-ro,f0)-f0)*pow(1.-nv,4.);vec3 r;
- if(m<4.-.5)r=lobe(rf,xd,ex,li,tc,on,ch,m<.5?7.:3.2)*fn*(m<.5?1.05:.95)*sc*ins;else r=emis(H.xyz,H.w,ro*ro*hd*1.5+.006)*fn*sc*ins;
- if(m<.5)r+=emis(H.xyz,H.w,.10*hd+.02)*fn*.30*ins;
+ if(m<3.5)r=lobe(rf,xd,ex,li,tc,on,ch,m<.5?7.:3.2)*fn*(m<.5?1.05:.95)*sc*ins;else r=vec3(0.);
+ if(m<.5||m>3.5){vec4 H=hit(wp+n*.012,rf);float hd=length(H.xyz-wp);r+=m<.5?emis(H.xyz,H.w,.10*hd+.02)*fn*.30*ins:emis(H.xyz,H.w,ro*ro*hd*1.5+.006)*fn*sc*ins;}
  vec3 lt=vec3(1.)*li*(1.5*max(n.y,0.)+.12)*(1.+.6*E)+tc*on*ch*(.9*pow(abs(n.x),1.5)+.06)+glw()*ex*xw*1.4;
  r+=al*lt*sc*ins;float ed=pow(1.-nv,3.);
  r+=sh*ed*(glw()*ex*xw*.24+tc*on*ch*.07+vec3(1.)*li*.07*max(n.y+.3,0.))*ins; // kumaş tüyü
@@ -170,13 +170,16 @@ void main(){float mk=texture2D(s3,v).a;vec3 c=texture2D(s,v).rgb*rg*mix(.30,1.,m
  for(int i=0;i<3;i++){float k=1.6+float(i)*1.7;vec2 a=vec2(uv.x*R.x/R.y,uv.y)*k+vec2(T*(.05+.03*float(i))+cam.x*2.,-T*.035*float(i+1)+cam.y)+float(i)*7.3,ce=floor(a),l=fract(a)-.5-(vec2(h2(ce),h2(ce+9.))-.5)*.6;float z=h2(ce+3.);c+=mix(glw(),C,.3)*smoothstep(.055,.0,length(l))*step(.72,z)*(.12+.2*sin(T*1.7+z*40.))*.55;}
  gl_FragColor=vec4(mix(c,vec3(1.),O*O),1.);}`,
  init(){if(this.gl||this.bad)return!this.bad;try{const c=this.cv=document.createElement('canvas');c.className='wtn';c.width=1024;c.height=576;const g=c.getContext('webgl',{alpha:false,antialias:true,depth:true,stencil:false,powerPreference:'high-performance'});if(!g)throw 0;
-  const mk=(vs,fs,at)=>{const p=g.createProgram(),sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o);return o},v=sh(g.VERTEX_SHADER,vs),f=sh(g.FRAGMENT_SHADER,fs);at.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){this.err=(g.getShaderInfoLog(v)||'')+(g.getShaderInfoLog(f)||'')+g.getProgramInfoLog(p);throw 0}
-   const u={};for(let i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){const q=g.getActiveUniform(p,i),k=q.name.replace('[0]','');u[k]=[g.getUniformLocation(p,q.name),q.type]}return{p,u}},A=['p','n','u','bi','bw'],pf='precision highp float;';
+  // programlar önce hep birlikte derlemeye verilir, sonuç ilk çizimden hemen önce sorulur: menü takılmaz
+  const mk=(vs,fs,at)=>{const p=g.createProgram(),sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);g.attachShader(p,o);return o},v=sh(g.VERTEX_SHADER,vs),f=sh(g.FRAGMENT_SHADER,fs);at.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);return{p,v,f,u:null}},A=['p','n','u','bi','bw'],pf='precision highp float;';
   this.pr={A:mk(this.VS,this.COM+this.FS,['a']),B:mk(this.PV,this.COM+this.PF,A),M:mk(this.PV,pf+this.PR,A),Z:mk(this.PV,pf+this.PK,A),br:mk(this.VS,this.BR,['a']),ry:mk(this.VS,this.RY,['a']),bl:mk(this.VS,this.BL,['a']),dn:mk(this.VS,this.DN,['a']),df:mk(this.VS,this.DF,['a']),bg:mk(this.VS,this.BG,['a']),ov:mk(this.VS,this.COM+this.OV,['a'])};
   this.qb=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,this.qb);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
   const tx=(u,mip)=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);return t};
+  {const n=new Uint8Array(65536);let h=7;for(let i=0;i<65536;i++){h=Math.imul(h^h>>>15,0x2c1b3c6d)+0x9e3779b9|0;n[i]=(h>>>16)&255}this.nt=tx(5);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,g.LUMINANCE,256,256,0,g.LUMINANCE,g.UNSIGNED_BYTE,n);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);g.pixelStorei(g.UNPACK_ALIGNMENT,4)}
   this.kt=tx(1);this.tex=tx(2);const x=g.getExtension('EXT_texture_filter_anisotropic');if(x)for(const u of[1,2]){g.activeTexture(g.TEXTURE0+u);g.texParameterf(g.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,4)}
   c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.bad=true});this.gl=g;P3.load().then(()=>this.mesh()).catch(()=>{});return true}catch(e){this.bad=true;this.gl=null;return false}},
+ fin(){const g=this.gl;if(!g||this.bad)return!this.bad;if(this.ok)return true;for(const k in this.pr){const P=this.pr[k];if(P.u)continue;if(!g.getProgramParameter(P.p,g.LINK_STATUS)){this.err=k+(g.getShaderInfoLog(P.v)||'')+(g.getShaderInfoLog(P.f)||'')+g.getProgramInfoLog(P.p);this.bad=true;return false}
+   P.u={};for(let i=0,n=g.getProgramParameter(P.p,g.ACTIVE_UNIFORMS);i<n;i++){const q=g.getActiveUniform(P.p,i);P.u[q.name.replace('[0]','')]=[g.getUniformLocation(P.p,q.name),q.type]}}return this.ok=true},
  // oyuncunun köşe verisi ekran kartına bir kez yüklenir; her karede yalnız kumaş yenilenir
  mesh(){const g=this.gl,m=P3.m;if(!g||!m||this.vb)return;const b=(t,d,u)=>{const o=g.createBuffer();g.bindBuffer(t,o);g.bufferData(t,d,u);return o};this.vb=b(g.ARRAY_BUFFER,m.D,g.DYNAMIC_DRAW);this.sb=b(g.ARRAY_BUFFER,m.ab,g.STATIC_DRAW);this.ib=b(g.ELEMENT_ARRAY_BUFFER,m.I,g.STATIC_DRAW)},
  // ekran dışı katmanlar; koridor yarı çözünürlükte çizilir
@@ -205,7 +208,7 @@ void main(){float mk=texture2D(s3,v).a;vec3 c=texture2D(s,v).rgb*rg*mix(.30,1.,m
  quad(P,q,to){const g=this.gl;g.bindFramebuffer(g.FRAMEBUFFER,to?to.f:null);g.viewport(0,0,to?to.w:this.cv.width,to?to.h:this.cv.height);for(let i=1;i<5;i++)g.disableVertexAttribArray(i);g.bindBuffer(g.ARRAY_BUFFER,this.qb);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);this.set(P,q);g.drawArrays(g.TRIANGLES,0,3)},
  bind(u,t){const g=this.gl;g.activeTexture(g.TEXTURE0+u);g.bindTexture(g.TEXTURE_2D,t)},
  body(P,q){const g=this.gl;g.bindBuffer(g.ARRAY_BUFFER,this.vb);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,3,g.FLOAT,false,24,0);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,3,g.FLOAT,false,24,12);g.bindBuffer(g.ARRAY_BUFFER,this.sb);for(let i=2;i<5;i++)g.enableVertexAttribArray(i);g.vertexAttribPointer(2,4,g.FLOAT,false,24,0);g.vertexAttribPointer(3,3,g.UNSIGNED_BYTE,false,24,16);g.vertexAttribPointer(4,3,g.UNSIGNED_BYTE,true,24,20);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,this.ib);this.set(P,q);g.drawElements(g.TRIANGLES,P3.m.t*3,g.UNSIGNED_SHORT,0)},
- draw(q){const g=this.gl,p=this.pr;this.fbo();this.view(q);const F=this.fb,m=P3.m,on=!!(m&&this.vb&&q.W>0&&q.Q<1);
+ draw(q){if(!this.fin())return;const g=this.gl,p=this.pr;q.nt=5;this.fbo();this.view(q);const F=this.fb,m=P3.m,on=!!(m&&this.vb&&q.W>0&&q.Q<1);
   if(m&&this.vb){P3.pose(q.ph,{nod:q.nod,turn:q.turn});q.Bn=m.B;g.bindBuffer(g.ARRAY_BUFFER,this.vb);if(this.nh){this.nh=0;g.bufferSubData(g.ARRAY_BUFFER,0,m.D)}else g.bufferSubData(g.ARRAY_BUFFER,m.cl[0]*24,m.D.subarray(m.cl[0]*6,m.cl[1]*6));
    const f=m.feet.map(a=>[q.F*a[0],q.Y-q.F*a[1],a[2]]);q.F1=this.f0=f[0];q.F2=this.f1=f[1];this.ch=this.world(q,m.chest)}else{q.F1=q.F2=[0,-9,1]}
   q.S1=q.S1||[0,-9,9,0];q.S2=q.S2||[0,-9,9,0];const cz=on?this.proj(q,[0,1,q.Y])[2]:3;q.pd=Math.max(.2,cz-.25);

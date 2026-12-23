@@ -4,7 +4,7 @@
    Burada kulübün forması bu katmanlara giydirilir: desen kumaşın kıvrımını izler, ışık ve gölge resimden gelir.
    Vücut siyahtır, kenar ışığı kulüp rengindedir. */
 const FIG=(()=>{
- const J={"W":320,"H":400,"cu":[-1.19254,-0.00768,1.10571],"cv":[-0.00854,1.38731,-0.42517],"rg":0.08032,"hb":[102,0,120,176],"np":12,"sw":1440,"sh":1152};let D=null,rd=null;const KT=new Map(),OUT=new Map();
+ const J={"W":320,"H":400,"cu":[-1.19254,-0.00768,1.10571],"cv":[-0.00854,1.38731,-0.42517],"rg":0.08032,"hb":[102,0,120,176],"np":12,"sw":1440,"sh":1152};let D=null,rd=null;const KT=new Map(),OUT=new Map();let OUTN=0;
  const src=()=>window.FIGSRC||'fig.webp';
  // resimdeki gri karolar: ışık, parlama, forma, kol, şerit, saydamlık, doku sapması ve altı saç tipi
  const ready=()=>rd=rd||new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=J.sw;c.height=J.sh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,J.sw,J.sh).data,tile=(X,Y,w,h)=>{const o=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let i=0,p=((Y+y)*J.sw+X)*4;i<w;i++,p+=4)o[y*w+i]=d[p];return o};
@@ -19,7 +19,7 @@ const FIG=(()=>{
   if(pl){x.fillStyle=T.c1;R(66,42,108,124)}
   x.textAlign='center';x.fillStyle=ink;x.strokeStyle=T.c1;x.lineJoin='round';let z=24;do{x.font=`800 ${z}px HFb,Arial`;z--}while(z>10&&x.measureText(nm).width>112);const no=String(c.num);
   if(!pl&&q!=='plain'){x.lineWidth=4;x.strokeText(nm,120,62)}x.fillText(nm,120,62);x.font='800 124px HFb,Arial';x.save();x.translate(120,161);x.scale(no.length>1?.86:.95,1);if(!pl){x.lineWidth=8;x.strokeText(no,0,0)}x.fillText(no,0,0);x.restore();
-  const half=q==='half',tr=cdist(T.c1,T.c2)<60?shade(T.c1,-.35):T.c2;k={d:x.getImageData(0,0,Z,Z).data,Z,sl:[hexRgb(half?T.c2:T.c1),hexRgb(T.c1)],tr:hexRgb(tr)};if(KT.size>90)KT.delete(KT.keys().next().value);KT.set(key,k);return k}
+  const half=q==='half',tr=cdist(T.c1,T.c2)<60?shade(T.c1,-.35):T.c2;k={d:x.getImageData(0,0,Z,Z).data,Z,sl:[hexRgb(half?T.c2:T.c1),hexRgb(T.c1)],tr:hexRgb(tr)};if(KT.size>24)KT.delete(KT.keys().next().value);KT.set(key,k);return k}
  // md: '' giyinik, 'd' siyah siluet, 's' yalnız forma. s: 1 tam, 2 yarım boy
  function get(ci,s=1,md='',tint){const key=ci+'|'+s+md+(tint||'');let o=OUT.get(key);if(o)return o;const F=D[s],{w,h,L,SL,TR,U,V}=F,{S,A,M}=F.hs[hairOf(ci)],k=kit(ci),t=k.d,Z=k.Z,g=hexRgb(tint||glow(CHARS[ci].team)).map(v=>(v*.62+255*.38)/255),e=document.createElement('canvas');e.width=w;e.height=h;const x=e.getContext('2d'),im=x.createImageData(w,h),p=im.data,dk=md==='d',so=md==='s';
   for(let i=0,j=0;i<w*h;i++,j+=4){const a=A[i];if(!a)continue;const m=M[i]/255;let r=0,G=0,b=0,sh=1;
@@ -27,7 +27,11 @@ const FIG=(()=>{
     const sl=SL[i]/255,tr=TR[i]/255;if(sl>0){const c=k.sl[i%w<w/2?0:1];r+=(c[0]-r)*sl;G+=(c[1]-G)*sl;b+=(c[2]-b)*sl}if(tr>0){const c=k.tr;r+=(c[0]-r)*tr;G+=(c[1]-G)*tr;b+=(c[2]-b)*tr}
     const l=L[i]/255*1.12*m;sh=1-m*.72*Math.min(1,(r+G+b)/560);r*=l;G*=l;b*=l}
    const s1=S[i]*(dk?1.15:1)*sh;p[j]=r+s1*g[0];p[j+1]=G+s1*g[1];p[j+2]=b+s1*g[2];p[j+3]=so?a*m:a}
-  x.putImageData(im,0,0);if(OUT.size>150)OUT.delete(OUT.keys().next().value);OUT.set(key,e);return e}
- return{ready,get,get ok(){return!!D},W:J.W,H:J.H}})();
+  x.putImageData(im,0,0);if((OUTN+=w*h)>5.2e6)for(const[k0,v]of OUT){OUT.delete(k0);OUTN-=v.width*v.height;if(OUTN<4e6)break}OUT.set(key,e);return e}
+ return{ready,get,has:(ci,s,md,t)=>OUT.has(ci+'|'+s+md+t),get ok(){return!!D},W:J.W,H:J.H}})();
 /* <hf-fig c="oyuncu" s="1|2" m="d|s">: kart metni içinden çağrılır, hazır olunca kendini çizer */
-if(window.customElements&&!customElements.get('hf-fig'))customElements.define('hf-fig',class extends HTMLElement{connectedCallback(){if(this.on)return;this.on=1;const put=()=>{if(!this.isConnected&&!this.parentNode){this.on=0;return}const a=n=>this.getAttribute(n),q=FIG.get(+a('c'),+a('s')||1,a('m')||'',a('t')||''),c=document.createElement('canvas');c.width=q.width;c.height=q.height;c.getContext('2d').drawImage(q,0,0);this.replaceChildren(c)};if(FIG.ok)put();else FIG.ready().then(()=>document.fonts?document.fonts.ready:0).then(put).catch(()=>{this.innerHTML=pShirt(+this.getAttribute('c'),120,true);this.classList.add('fb')})}});
+const FQ=[];let FQR=0;
+function figPump(){FQR=0;const t=performance.now();while(FQ.length&&performance.now()-t<6){const e=FQ.shift();if(e.isConnected)e.put();else e.on=0}if(FQ.length)FQR=requestAnimationFrame(figPump)}
+if(window.customElements&&!customElements.get('hf-fig'))customElements.define('hf-fig',class extends HTMLElement{
+ put(){const a=n=>this.getAttribute(n),q=FIG.get(+a('c'),+a('s')||1,a('m')||'',a('t')||''),c=document.createElement('canvas');c.width=q.width;c.height=q.height;c.getContext('2d').drawImage(q,0,0);this.replaceChildren(c)}
+ connectedCallback(){if(this.on)return;this.on=1;const go=()=>{const a=n=>this.getAttribute(n);if(FIG.has(+a('c'),+a('s')||1,a('m')||'',a('t')||''))this.put();else{FQ.push(this);if(!FQR)FQR=requestAnimationFrame(figPump)}};if(FIG.ok)go();else FIG.ready().then(()=>document.fonts?document.fonts.ready:0).then(go).catch(()=>{this.innerHTML=pShirt(+this.getAttribute('c'),120,true);this.classList.add('fb')})}});

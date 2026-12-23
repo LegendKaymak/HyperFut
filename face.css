@@ -135,7 +135,7 @@ body.inMenu #game{overflow:visible}html,body{overflow:hidden}body.inMenu #cv{vis
 .kd.end .kdS{opacity:1}
 /* kart yüzü */
 .kb .hm{position:absolute;left:50%;top:50%;width:5.200em;margin:-2.500em 0 0 -2.600em;filter:drop-shadow(0 0 .5em rgba(47,224,127,.55))}
-.sh{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--f) center/100% 100% no-repeat;mask:var(--f) center/100% 100% no-repeat;pointer-events:none}.sh::before{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.12) 45%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.12) 55%,transparent 60%);transform:translateX(-60%);animation:shn 3.600s ease-in-out infinite}.k3 .sh::before{background:linear-gradient(112deg,transparent 34%,rgba(51,214,255,.22) 42%,rgba(255,255,255,.6) 50%,rgba(255,211,77,.26) 57%,transparent 66%)}.kb .sh::before{opacity:.5}@keyframes shn{0%,35%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
+.sh{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--f) center/100% 100% no-repeat;mask:var(--f) center/100% 100% no-repeat;pointer-events:none}.sh::before{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.12) 45%,rgba(255,255,255,.62) 50%,rgba(255,255,255,.12) 55%,transparent 60%);transform:translateX(-60%);animation:shn 3.600s ease-in-out 2}.k3 .sh::before{background:linear-gradient(112deg,transparent 34%,rgba(51,214,255,.22) 42%,rgba(255,255,255,.6) 50%,rgba(255,211,77,.26) 57%,transparent 66%)}.kb .sh::before{opacity:.5}@keyframes shn{0%,35%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
 .hot2{filter:drop-shadow(0 0 .55em rgba(255,204,77,.85))}.hot3{filter:drop-shadow(0 0 .8em rgba(70,255,160,.95));animation:hot 1s ease-in-out infinite alternate}@keyframes hot{to{filter:drop-shadow(0 0 1.500em rgba(70,255,160,1)) brightness(1.250)}}
 /* paket */
 .pkt{position:relative;display:block;width:10em;height:14.500em;filter:drop-shadow(0 .8em 1em rgba(0,0,0,.55))}.pkt>svg{display:block;width:100%;height:100%;overflow:visible}.pkt svg .shirt{filter:none}
@@ -281,7 +281,7 @@ body.inMenu::before{background:#000 url("data:image/svg+xml,%3Csvg xmlns='http:/
 .kc .kn{position:absolute;left:.85em;right:.85em;top:6.55em;font:800 1.22em/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--kn)}
 .ks{position:absolute;left:1em;right:1em;top:9.4em;display:grid;grid-template-columns:repeat(3,1fr);gap:.06em 0;color:var(--kt)}.ks span{font:650 .66em/1.32 var(--display)}.ks b{font-weight:850;font-size:1.42em;margin-right:.16em;color:var(--kn)}
 .kem{position:absolute;left:50%;bottom:.62em;width:1.05em;height:1.05em;margin-left:-.525em;fill:var(--kt)}.ns .kem{width:1.7em;height:1.7em;margin-left:-.85em;bottom:1.1em}
-.ns .kn{top:5.35em;font-size:1.62em;left:.5em;right:.5em}.ns .ko{font-size:2.15em;left:.24em;top:.95em}.ns .kp0{font-size:1.08em;top:4.1em;left:.42em}.ns .kcr{left:.6em;top:5.5em}
+.kc.ns{filter:none}.ns .kn{top:5.35em;font-size:1.62em;left:.5em;right:.5em}.ns .ko{font-size:2.15em;left:.24em;top:.95em}.ns .kp0{font-size:1.08em;top:4.1em;left:.42em}.ns .kcr{left:.6em;top:5.5em}
 .kc .flg{display:block;width:2em;height:auto;border-radius:.16em;box-shadow:0 0 0 .06em rgba(0,0,0,.45),0 .1em .2em rgba(0,0,0,.3)}
 .kx .sh::before,.k3 .sh::before{background:linear-gradient(112deg,transparent 36%,rgba(255,255,255,.12) 43%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.12) 57%,transparent 64%)}
 /* paketin üstünde yıldız oyuncu ve ad şeridi */

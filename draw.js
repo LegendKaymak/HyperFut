@@ -12,8 +12,8 @@ const rain=[];for(let i=0;i<220;i++)rain.push({x:rnd()*(VW+200),y:rnd()*VH,v:rr(
 // ara katmanlar: zemin, saha ve skor tabelası her karede yeniden çizilmez
 const LAYR={p:{k:''},h:{k:'',n:0}},SPR=new Map();
 function sprite(key,w,h,paint){let c=SPR.get(key);if(!c){if(SPR.size>260)SPR.clear();c=mkCv(w,h);paint(c.getContext('2d'));SPR.set(key,c)}return c}
-let LAY='';function layout(){
- const w=innerWidth,h=innerHeight,s=Math.min(w/VW,h/VH);const key=w+'x'+h+qName()+(devicePixelRatio||1);if(key===LAY)return;LAY=key;$('game').style.transform=`translate(-50%,-50%) scale(${s})`;VIEW.s=s;
+let LAY='',LDW=0,LDH=0,LDQ='',LDR=0;function layout(){
+ const w=innerWidth,h=innerHeight,q0=qName(),dr=devicePixelRatio||1;if(w===LDW&&h===LDH&&q0===LDQ&&dr===LDR&&LAY)return;LDW=w;LDH=h;LDQ=q0;LDR=dr;const s=Math.min(w/VW,h/VH);LAY=w+'x'+h+q0+dr;$('game').style.transform=`translate(-50%,-50%) scale(${s})`;VIEW.s=s;
  const dpr=Math.min(QUAL[qName()].res,devicePixelRatio||1,2560/(VW*s));const cw=Math.max(320,Math.round(VW*s*dpr)),ch=Math.max(180,Math.round(VH*s*dpr));
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}VIEW.k=cw/VW;SPR.clear();LAYR.p.k=LAYR.p.k0=LAYR.h.k='';if(UI.querySelector)paintDiscs();
 }
