@@ -77,8 +77,8 @@ const TOPS=CHARS.filter(c=>c.g!=='K'&&c.ovr>=82&&!c.icon).map(c=>c.i);
 // ikonlar rastgele seçimlere girmez; paketten çıkar ya da elle seçilir
 const ICONS=CHARS.filter(c=>c.icon).map(c=>c.i),RTEAMS=TEAMS.filter(t=>t.id!=='İKO');
 // karakter modu: klasik (özelliksiz), guc (özel güçler), hyper (HyperStyle)
-const CMODES=[['klasik','Klasik','Özelliksiz; sadece FC 27 değerleri'],['guc','Özel Güç','Yetenek + Hyper'],['hyper','HyperStyle','Her futbolcunun kendi stilleri']];
+const CMODES=[['klasik','Klasik','Özelliksiz; sadece FC 27 değerleri'],['guc','Özel Güç','Yetenek + Hyper'],['hyper','HyperStyle','Her futbolcunun kendi stilleri, bir de depar']];
 const CMN=Object.fromEntries(CMODES.map(m=>[m[0],m[1]]));
 const VIEWS=new Map();
-function chv(i,cm){const k=i+cm;let v=VIEWS.get(k);if(!v){v=Object.create(CHARS[i]);if(cm!=='guc'){v.passive=v.active=v.hyper=null}v.hl={};if(cm==='hyper')for(const[a,l]of CHARS[i].hs)v.hl[a]=l;VIEWS.set(k,v)}return v}
+function chv(i,cm){const k=i+cm;let v=VIEWS.get(k);if(!v){v=Object.create(CHARS[i]);if(cm!=='guc'){v.passive=v.active=v.hyper=null;if(cm==='hyper')v.active='depar'}v.hl={};if(cm==='hyper')for(const[a,l]of CHARS[i].hs)v.hl[a]=l;VIEWS.set(k,v)}return v}
 const HM=[0,.6,1,1.5];

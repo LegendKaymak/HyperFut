@@ -198,7 +198,7 @@ function showSettings(){
 function showControls(){
  BACK=()=>{CANCEL_CAP?.();showSettings()};
  mount('controls',`<div class="dialog ctlDialog"><div class="headline" style="font-size:28px">Kontroller</div><div class="ctlGrid">${['p1','p2'].map((pl,i)=>`<div class="ctlCol"><div class="ctlHead"><span class="dot ${i?'b':'o'}"></span>Oyuncu ${i+1}</div>${ACTN.map(([a,n])=>`<div class="ctlRow"><span>${n}</span><button data-nav class="keyBtn" data-p="${pl}" data-a="${a}"></button></div>`).join('')}</div>`).join('')}</div>
-  <div class="ctlHint">Tuşa tıkla, yeni tuşa bas (Esc vazgeçer). Şut tuşunu basılı tutarsan top değdiği an vurursun (Haxball gibi). Tek oyunculuda iki tuş takımı da çalışır. Kol: 1. kol Oyuncu 1, 2. kol Oyuncu 2; A şut, B/X yetenek, Start duraklat.</div>
+  <div class="ctlHint">Tuşa tıkla, yeni tuşa bas (Esc vazgeçer). Şut tuşunu basılı tutarsan top değdiği an vurursun; ne kadar tutarsan o kadar sert gider. Tek oyunculuda iki tuş takımı da çalışır. Kol: 1. kol Oyuncu 1, 2. kol Oyuncu 2; A şut, B/X yetenek, Start duraklat.</div>
   <div class="dactions"><button data-nav data-act="reset" class="btn secondary">Varsayılan tuşlar</button><button data-nav data-act="back" class="btn primary">Tamam</button></div></div>`,true);
  const paint=()=>UI.querySelectorAll('.keyBtn').forEach(b=>{b.textContent=keyLabel(S.keys[b.dataset.p][b.dataset.a]);b.classList.remove('wait')});paint();
  UI.querySelectorAll('.keyBtn').forEach(b=>b.addEventListener('click',()=>{paint();b.textContent='Tuşa bas…';b.classList.add('wait');capture={pl:b.dataset.p,act:b.dataset.a,done:()=>{paint();b.focus({preventScroll:true})}};CANCEL_CAP=()=>{capture=null}}));
@@ -332,7 +332,7 @@ function pollPads(){
 /* ----- dokunmatik kontroller ----- */
 function touchSkip(){if(!G||G.demo||SCREEN!=='match')return false;if(G.phase==='replay'){afterGoal(G.replay.team);return true}if(G.phase==='break'&&G.timer<3.4){G.timer=0;return true}return false}
 function updTouchVis(){const on=TOUCH.on&&SCREEN==='match'&&G&&!G.demo&&!G.paused&&G.phase!=='over'&&(G.phase==='pens'||G.players.some(q=>q.ctrl!=='ai'));document.body.classList.toggle('touchOn',!!on);
- if(on){const p=G.players.find(q=>q.main&&q.ctrl!=='ai');const ab=$('tAb');if(ab)ab.style.display=p&&p.ch.active?'':'none';if(p&&ab){const c=p.cd>0&&p.noCd<=0;ab.classList.toggle('cd',c);const t=c?String(Math.ceil(p.cd/60)):p.meter>=1?'Hyper':'Yetenek';if(ab.textContent!==t)ab.textContent=t}}
+ if(on){const p=G.players.find(q=>q.main&&q.ctrl!=='ai');const ab=$('tAb');{const kb=$('tKick'),c=p?charge(p):0,v=(c*100|0);if(kb&&kb._c!==v){kb._c=v;kb.style.setProperty('--c',v+'%');kb.classList.toggle('full',v>=100)}}if(ab)ab.style.display=p&&p.ch.active?'':'none';if(p&&ab){const c=p.cd>0&&p.noCd<=0;ab.classList.toggle('cd',c);const t=c?String(Math.ceil(p.cd/60)):p.meter>=1?'Hyper':p.ch.active==='depar'?'Depar':'Yetenek';if(ab.textContent!==t)ab.textContent=t}}
  if(!on&&(TOUCH.mx||TOUCH.my||TOUCH.kick)){TOUCH.mx=TOUCH.my=0;TOUCH.kick=false;TOUCH.id=null;$('joyBase').style.display='none'}}
 {const zone=$('tZone'),base=$('joyBase'),knob=$('joyKnob');
  const end=e=>{if(e.pointerId!==TOUCH.id)return;TOUCH.id=null;TOUCH.mx=TOUCH.my=0;base.style.display='none'};

@@ -97,7 +97,7 @@ function brain(p){
     else if(!rcv){const f=Math.atan2(p.y-y,p.x-x),w=Math.atan2(y-k.y,x-k.x),df=Math.atan2(Math.sin(w-f),Math.cos(w-f)),n=Math.abs(df)>2.5&&p.ai.od?p.ai.od:Math.sign(df)||1,R=p.r+BR+9;p.ai.od=n;const go=f+n*Math.min(.95,Math.max(.25,Math.abs(df)-mxT*.8));tx=x+Math.cos(go)*R;ty=y+Math.sin(go)*R}
     if(reach){p.aim='pass';if(near.al>Math.cos(mxT)){kick=true;p.kPow=clamp((k.L*.0095+(k.m===p?1.4:k.m.ctrl!=='ai'?2.8:3.1))/KICK,.45,1.3);p.passT={x:k.x,y:k.y,mx:mxT,f:G.frame};if(k.m!==p)p.ai.rn=G.frame+95;if(k.wall&&k.m)G.wallPass={f:G.frame,p,m:k.m};p.ai.dT=0}
      else if(pre<34&&near.al>.2){kick=true;p.kPow=.8;p.ai.dT=0}}}
-   else if(reach&&k.k!=='run'){const a=aimTo(p,rb,k.x,k.y,k.k==='shot'?(k.hard?GW*.42:pre<60?GW*.27:Math.max(13,GW*.15))+(1-s)*20:120);p.aim=k.k==='shot'?'shot':'pass';const mS=k.k==='shot'&&G.phase==='play'?STURN[p.diff??1]:0;if(a.ok||(mS&&a.al>Math.cos(mS))){kick=true;p.ai.dT=0;if(mS)p.passT={x:k.x,y:k.y,mx:mS,f:G.frame,shot:1}}
+   else if(reach&&k.k!=='run'){const a=aimTo(p,rb,k.x,k.y,k.k==='shot'?(k.hard?GW*.42:pre<60?GW*.27:Math.max(13,GW*.15))+(1-s)*20:120);p.aim=k.k==='shot'?'shot':'pass';const mS=k.k==='shot'&&G.phase==='play'?STURN[p.diff??1]:0;if(a.ok||(mS&&a.al>Math.cos(mS))){kick=true;p.ai.dT=0;if(k.k==='shot'&&G.cfg.cm!=='klasik')p.kPow=1+.05*(p.diff??1);if(mS)p.passT={x:k.x,y:k.y,mx:mS,f:G.frame,shot:1}}
     else if(pre<(mates.length===1?48:34)&&a.al>.55){kick=true;p.kPow=.8;p.ai.dT=0}}
   }else{ // rakip önce varıyor: kale tarafında kal, menzilde topu çel
    const dx=own-rb.x,dy=CY-rb.y,l=Math.hypot(dx,dy)||1,near=Math.hypot(rb.x-p.x,rb.y-p.y),side=((p.x-rb.x)*dx+(p.y-rb.y)*dy)/l,fast=near<(mates.length===1?150:74)*s+14;

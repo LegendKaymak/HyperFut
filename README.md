@@ -49,11 +49,12 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyunculara özel sahne, 27 efsaneye ayrı ikon kartı |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyunculara 3B tünelden yürüyüş, 27 efsaneye ayrı ikon kartı |
 | 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
 | ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
-| 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye) |
+| 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye, depar) |
+| ⚡ **Güç şutu** | Şut tuşunu tuttukça dolar; son dakikalarda kaleye giden top ağır çekime girer |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
 | 🏟️ **6 saha** | Gece, Gündüz, Kar, Yağmur, Plaj, Futsal; her zeminin fiziği farklı |
 | 🤖 **Yapay zeka** | 4 zorlukta bot, 5 seviye kaleci, pas atan takım arkadaşı |
@@ -69,7 +70,7 @@
 |---|:---:|:---:|:---:|
 | Hareket | `W` `A` `S` `D` | `↑` `←` `↓` `→` | Sol çubuk / D-pad |
 | Şut (basılı tut) | `Boşluk` | `Enter` | `A` |
-| Yetenek / Hyper | `Sol Shift` | `Sağ Shift` | `B` / `X` |
+| Yetenek / Hyper / Depar | `Sol Shift` | `Sağ Shift` | `B` / `X` |
 | Duraklat | `Esc` | `Esc` | `Start` |
 
 `M` sesi açıp kapatır. Büyük sahada `C` kamerayı değiştirir; teknik direktörken `T` taktik tahtasını açar, `1` `2` `4` maç hızını ayarlar. Tuşlar **Ayarlar → Kontroller** menüsünden değiştirilebilir. Telefonda ekranın soluna dokunup sürükleyerek hareket edersin, sağdaki düğmelerle şut atıp yetenek kullanırsın.
@@ -115,6 +116,7 @@ python3 -m http.server 8000
 ├── data.js                # yetenekler, sahalar, ayarlar
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
+├── tunnel.js              # walkout tüneli (WebGL)
 ├── cards.js              # HyperKart: paketler, kartlar, sıralı açılış
 ├── bots.js                # bot beyni: top tahmini, şut/pas/çalım kararı
 ├── squad.js               # diziliş, taktik, takım yapay zekası, kamera

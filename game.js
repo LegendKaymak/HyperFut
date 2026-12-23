@@ -98,6 +98,14 @@ function endPeriod(){
  else if(p===3)toBreak('Uzatma arası','Son 15 dakika',next(4,1));
  else{if(tie&&c.pens)toBreak('Penaltılar','Kazananı penaltılar belirleyecek',startPens);else endMatch()}
 }
+// golün hikayesi: son dakika, duvardan, direkten, uzaktan, füze
+function goalTag(p){const k=G.kick;if(!p||!k)return'';const d=Math.hypot((p.dir===1?W:0)-k.x,CY-k.y);
+ if(lastPhase()&&Math.abs(G.score[0]-G.score[1])<=1)return', son dakikada';if(k.p!==p)return'';
+ if(k.w>0&&G.frame-k.f<150)return', duvardan';if(k.post)return', direkten';if(d>W*.5)return', uzaktan';return k.chg>=1?', füze gibi':''}
+const lastPhase=()=>G.period>=2&&LIMITS[G.period-1]-G.t<360;
+// son anlarda kaleye giden top: kısa ağır çekim
+function drama(){const b=G.ball;if(G.demo||G.hs||G.frame<(G.drT||0)||!lastPhase()||Math.abs(G.score[0]-G.score[1])>1||G.cfg.mode==='train'||Math.abs(b.vx)<4.5)return;const gx=b.vx>0?W:0,dx=Math.abs(gx-b.x);if(dx>150||dx<40)return;const y=b.y+b.vy*(gx-b.x)/b.vx;if(y<GY1+2||y>GY2-2)return;
+ G.drT=G.frame+420;G.hs={t:0,freeze:0,slow:.42,scale:.32,rec:.25};if(!S.lowFx){G.cam.fx=gx;G.cam.fy=CY;G.cam.zt=0;G.cam.zmax=1.14}sfx.gasp()}
 function onGoal(team){
  const train=G.cfg.mode==='train';
  G.score[team]++;G.phase='goal';G.realT=0;
@@ -108,11 +116,11 @@ function onGoal(team){
  if(own&&pv&&pv.team===team){lt=pv;pv=null;own=false}
  const ast=!own&&pv&&pv!==lt&&pv.team===team&&pv.role==='field'?pv:null;
  const who=lt?(lt.role==='keeper'?'Kaleci':lt.ch.name):'';
- if(lt&&!own)lt.st.g++;if(ast)ast.st.a++;
+ G.scorer=own?null:lt;if(lt&&!own)lt.st.g++;if(ast)ast.st.a++;
  if(!train)G.goals.push({team,min,name:who||'?',own,ast:ast?ast.ch.name:null});
  if(!G.demo&&G.cfg.mode!=='train'&&G.cfg.ctrl[team]!=='ai'&&!own&&lt){unlock('ilkgol');if(lt.st.g>=3)unlock('hat');if(G.streak>=3)unlock('seri');if(G.players.some(q=>q.role==='keeper'&&q.team!==team&&q.kq>=4))unlock('duvar');if(ast&&ast.ctrl!=='ai')unlock('asist')}
  const isStreak=G.streak>=3;const big=(isStreak?1.35:1);
- const sub=train?`Gol ${G.score[0]}`:(own?'Kendi kalesine':who+(ast?` (${ast.ch.name})`:''))+', '+min+"'";
+ const sub=train?`Gol ${G.score[0]}`:(own?'Kendi kalesine':who+(ast?` (${ast.ch.name})`:''))+', '+min+"'"+goalTag(own?null:lt);
  goalExplosion(team===0?W+6:-6,clamp(G.ball.y,GY1,GY2),team,big,sub,isStreak?G.streak:0);
  if(train){G.train.goals++}else if(!G.demo&&!own&&lt&&lt.role==='field'&&SCREEN==='match')goalCard(lt,min);
 }
@@ -160,6 +168,7 @@ function abilityFx(p,id){
  case'gucSutu':p.power=240;p.powerMul=1.6;break;
  case'yavasZaman':b.slowT=90;ring(b.x,b.y,70,'#9cc9ff',.5);break;
  case'atilma':{const[dx,dy]=dashDir(p);p.vx+=dx*5.8;p.vy+=dy*5.8;p.boost=26;burst(p.x,p.y,p.ch.ui,14,3,true);break}
+ case'depar':{const[dx,dy]=dashDir(p);p.vx+=dx*2.1;p.vy+=dy*2.1;p.boost=22;for(let i=0,n=pn(9);i<n;i++)emit({x:p.x-dx*p.r,y:p.y-dy*p.r,vx:-dx*rr(1,3)+rr(-.8,.8),vy:-dy*rr(1,3)+rr(-.8,.8),life:rr(16,30),drag:.05,col:rnd()<.5?arena().grass[1]:'#e8f4ea',s:rr(2,4),shape:'dot'});break}
  case'falso':p.curve=240;p.curveMag=.085;break;
  case'kalkan':G.shield[p.team]=300;break;
  case'miknatis':p.magnet=50;p.magnetF=.26;break;
@@ -227,9 +236,11 @@ function useAbility(p){
 }
 function addMeter(p,v){if(p.role!=='field'||!p.ch.hyper||G.demo&&false)return;const was=p.meter>=1;p.meter=Math.min(1,p.meter+v);if(!was&&p.meter>=1&&(p.ctrl!=='ai'))sfx.spawn()}
 
+// şut tuşu basılı tutuldukça güç dolar (tutarken yavaş koşulur)
+const charge=p=>clamp(((p.chg||0)-9)/36,0,1);
 function doKick(p){
  const b=G.ball;let dx=b.x-p.x,dy=b.y-p.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
- let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FS-1)*.42),big=false;p.kPow=1;
+ let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FS-1)*.42),big=false;p.kPow=1;const chg=charge(p);p.chg=0;s*=1+.26*chg;if(chg>=1){big=true;b.fire=Math.max(b.fire,26);G.cam.trauma=Math.max(G.cam.trauma,.26)}
  // ayak içi pas: topun o anki hızını da hesaba katıp hedefe çevirir
  if(p.passT){const q=p.passT;p.passT=null;if((p.aim==='pass'||q.shot)&&G.frame-q.f<9){const ax=q.x-b.x,ay=q.y-b.y,al=Math.hypot(ax,ay)||1,ux=ax/al,uy=ay/al,vp=clamp(-(b.vy*ux-b.vx*uy)/s,-.8,.8),vc=Math.sqrt(1-vp*vp),wx=ux*vc-uy*vp,wy=uy*vc+ux*vp,a=clamp(Math.atan2(dx*wy-dy*wx,dx*wx+dy*wy),-q.mx,q.mx),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c];const f=b.vx*dx+b.vy*dy;if(!q.shot)s=clamp(s-f*.7,s*.45,s*1.5)}}
  if(G.cfg.lineups&&p.ctrl==='ai'&&p.role==='field'&&G.phase!=='pens'){const st=p.ch.s[p.aim==='pass'?2:1],a=(rnd()+rnd()-1)*clamp((97-st)*(p.aim==='pass'?.0042:.0042),.015,.3),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c]}
@@ -238,7 +249,8 @@ function doKick(p){
  if(p.curve>0){let side=dx*p.my-dy*p.mx;if(Math.abs(side)<.2){const gx=p.dir===1?W:0,cx=gx-b.x,cy=CY-b.y;side=dx*cy-dy*cx>0?1:-1}b.spin=Math.sign(side)*p.curveMag*clamp(Math.abs((p.dir===1?W:0)-b.x)/600,.35,1);p.curve=0;b.curveFx=70}
  if(p.homing){b.homingT=80;b.homingY=null;b.homR=0;b.homingDir=p.dir;p.homing=false}
  p.kickBuf=0;p.kickLock=true;hsKick(p,s);touchBall(p);addMeter(p,.05);
- const sp=Math.hypot(b.vx,b.vy);
+ const sp=Math.hypot(b.vx,b.vy);G.kick={p,x:b.x,y:b.y,f:G.frame,w:0,post:0,chg};
+ if(sp>5&&G.phase!=='pens')for(let i=0,n=pn(5+sp*.6);i<n;i++)emit({x:b.x-dx*6,y:b.y-dy*6,vx:-dx*rr(.4,2)+rr(-1,1),vy:-dy*rr(.4,2)+rr(-1,1),life:rr(14,28),drag:.06,col:rnd()<.6?arena().grass[1]:'#dff0e2',s:rr(2,4),shape:'dot'});
  if(p.role==='field'&&G.phase!=='pens'){const gx=p.dir===1?W:0;if(b.vx*p.dir>1&&Math.abs(gx-b.x)<650&&(!G.cfg.lineups||p.aim!=='pass')){noteShot(p,gx);G.stats.shots[p.team]++;p.st.sh++;if(G.cfg.mode==='train')G.train.shots++;const t=(gx-b.x)/b.vx,y=b.y+b.vy*t;if(y>GY1+4&&y<GY2-4){G.stats.onT[p.team]++;p.st.on++;addMeter(p,.05)}G.stats.fast=Math.max(G.stats.fast,sp)}}
  big?sfx.power():sfx.kick(sp);if(p.ctrl!=='ai')buzz(big?30:12);ring(b.x,b.y,big?50:26,big?'#ffb347':'#ffffff',.25);
  if(big)burst(b.x,b.y,'#ffb347',18,4,true);
@@ -266,7 +278,7 @@ function ballWalls(b){
    if(deep){if(b.y<GY1+b.r){b.y=GY1+b.r;b.vy=Math.abs(b.vy)*e}if(b.y>GY2-b.r){b.y=GY2-b.r;b.vy=-Math.abs(b.vy)*e}}
    const back=lx+s*(GD-b.r);if(s<0?b.x<back:b.x>back){b.x=back;b.vx=-b.vx*.25;b.vy*=.6}}
   else{b.x=lx-s*b.r;b.vx=-s*Math.abs(b.vx)*e;hit=true}}
- if(hit&&Math.hypot(b.vx,b.vy)>1.4)sfx.wall();
+ if(hit&&G.kick&&b.x>30&&b.x<W-30)G.kick.w++;if(hit&&Math.hypot(b.vx,b.vy)>1.4){sfx.wall();if(Math.hypot(b.vx,b.vy)>3)for(let i=0,n=pn(5);i<n;i++)emit({x:b.x,y:b.y,vx:rr(-1.5,1.5),vy:rr(-1.5,1.5),life:rr(10,20),col:'#ffffff',s:rr(1.5,3),shape:'dot',add:true})}
 }
 function restrictKO(p){
  if(G.phase!=='kickoff'||p.role==='keeper'||G.cfg.mode==='train')return;
@@ -318,7 +330,7 @@ function physics(){
   const nx=p.vx/sp,ny=p.vy/sp,lat=dx*(-ny)+dy*nx;b.vx-=(-ny)*lat*.012*(drF(p));b.vy-=nx*lat*.012*(drF(p));
  }
  hsTackle(ps,b);
- for(const k of POSTS){const ps0=Math.hypot(b.vx,b.vy);if(collide(k,b,.5)&&ps0>1.5){sfx.post();buzz(20);if(ps0>3.2&&G.phase==='play')callout(k.x,k.y+(k.y<CY?-14:14),'Direk','','')}for(const p of ps)collide(k,p,.3)}
+ for(const k of POSTS){const ps0=Math.hypot(b.vx,b.vy);if(collide(k,b,.5)&&ps0>1.5){if(G.kick)G.kick.post=1;sfx.post();buzz(20);if(ps0>3.2&&G.phase==='play')callout(k.x,k.y+(k.y<CY?-14:14),'Direk','','')}for(const p of ps)collide(k,p,.3)}
  ballWalls(b);
  for(const p of ps){const m=MARGIN-p.r;p.x=clamp(p.x,-m,W+m);p.y=clamp(p.y,-m,H+m);if(p.role==='keeper')keeperZone(p);restrictKO(p)}
  for(const p of ps){if(p.kickBuf>0&&!p.done&&p.frozen<=0&&Math.hypot(b.x-p.x,b.y-p.y)<=p.r+b.r+5)doKick(p)}
@@ -406,10 +418,12 @@ function readInput(p){
  if(TOUCH.on&&(p.ctrl==='p1x'||p.ctrl==='p1')){mx+=TOUCH.mx;my+=TOUCH.my;held=held||TOUCH.kick;ek=ek||TOUCH.ek;ea=ea||TOUCH.ea}
  mx=clamp(mx,-1,1);my=clamp(my,-1,1);const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}p.mx=mx;p.my=my;
  if(!held)p.kickLock=false;
- p.kickHeld=held&&!p.kickLock;
+ p.kickHeld=held&&!p.kickLock;p.chg=p.kickHeld&&G.cfg.cm!=='klasik'&&G.phase!=='pens'?Math.min(46,(p.chg||0)+1):0;if(p.chg===45){sfx.charge();buzz(8)}
  if(ek){p.kickBuf=8;p.kickLock=false;if(p.role==='field'&&G.phase==='play'&&Math.hypot(G.ball.x-p.x,G.ball.y-p.y)>p.r+BR+40&&G.players.some(m=>m.team===p.team&&m!==p&&m.role==='field')){p.callT=G.frame;}}else if(p.kickHeld)p.kickBuf=Math.max(p.kickBuf,1);
  if(ea)useAbility(p);
 }
+// gol sonrası takım golcünün yanına koşar, rakip durur
+function cheer(p){const q=G.scorer;if(!q||p===q||p.team!==q.team||p.role==='keeper'){p.mx=p.my=0;return}const a=Math.atan2(p.y-q.y,p.x-q.x),d=q.r+p.r+5;steer(p,q.x+Math.cos(a)*d,q.y+Math.sin(a)*d)}
 function clearEdges(){for(const k of['p1','p2']){edge[k].kick=false;edge[k].ab=false}TOUCH.ek=false;TOUCH.ea=false}
 function step(){
  G.frame++;const b=G.ball;
@@ -418,7 +432,7 @@ function step(){
  G.bh.push({x:b.x,y:b.y,vx:b.vx,vy:b.vy});if(G.bh.length>40)G.bh.shift();
  if(G.cfg.lineups&&G.phase!=='pens')squadTick();
  const ps=plist();
- for(const p of ps){if(p.ctrl==='p1'||p.ctrl==='p2'||p.ctrl==='p1x'){if(G.phase==='goal'){p.mx=p.my=0;p.kickHeld=false}else readInput(p)}else{p.kickHeld=false;if(G.phase==='pens'&&p===G.pens.sh)aiPenShooter(p);else if(p.role==='keeper')aiKeeper(p);else brain(p)}}
+ for(const p of ps){if(p.ctrl==='p1'||p.ctrl==='p2'||p.ctrl==='p1x'){if(G.phase==='goal'){p.mx=p.my=0;p.kickHeld=false}else readInput(p)}else{p.kickHeld=false;if(G.phase==='pens'&&p===G.pens.sh)aiPenShooter(p);else if(G.phase==='goal')cheer(p);else if(p.role==='keeper')aiKeeper(p);else brain(p)}}
  clearEdges();
  if(G.phase==='pens'&&G.pens.state==='result')for(const p of ps)p.mx=p.my=0;
  physics();
@@ -429,6 +443,7 @@ function step(){
   if(G.cfg.mode!=='train'){G.t+=G.tps;if(G.touchTeam>=0)G.stats.poss[G.touchTeam]++}
   if(b.x<-b.r)onGoal(1);else if(b.x>W+b.r)onGoal(0);
   else if(G.cfg.mode!=='train'&&G.t>=LIMITS[G.period-1])endPeriod();
+  else{drama();if(!G.demo&&!G.lastSaid&&lastPhase()&&G.cfg.mode!=='train'&&Math.abs(G.score[0]-G.score[1])<=1){G.lastSaid=true;G.msg={type:'info',text:'Son dakikalar',sub:G.score[0]===G.score[1]?'Berabere':'',t:0,life:80};sfx.cheer()}}
   if(G.cfg.mode==='train'&&G.phase==='play'){if(Math.hypot(b.vx,b.vy)<.08&&(b.x<CX-60))G.train.idle++;else G.train.idle=0;if(G.train.idle>90){resetPositions(0);G.phase='kickoff';sfx.spawn()}}
  }
 }
