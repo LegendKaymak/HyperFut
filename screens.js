@@ -63,7 +63,7 @@ function showSquad(o){
  const draw=()=>{
   BACK=()=>o.onBack();const SL=slotsOf(s.tac.f),dot=(ci,i,x,y)=>{const c=CHARS[ci];return`<button data-nav class="sdot ${sel==='s'+i?'sel':''}" data-k="s${i}" style="left:${x}%;top:${y}%">${discCanvas(ci,17)}<span>${esc(c.name)}</span></button>`};
   const sc=UI.querySelector('.slist')?.scrollTop||0;
-  mount('squad',`<div class="sq"><div class="pkTop"><span class="kp k${o.p+1}">${o.p+1}</span><b>${esc(o.who)}</b><i>${live?`Taktik tahtası · değişiklik ${G.subs[o.p]}/5`:o.td?'Kadro ve taktik':'Kadron'}</i><em>Kadro ${squadOvr(s.lu)}</em></div>
+  mount('squad',`<div class="sq"><div class="pkTop"><span class="kp k${o.p+1}">${o.p+1}</span><b>${esc(o.who)}</b><i>${live?`Taktik tahtası, değişiklik ${G.subs[o.p]}/5`:o.td?'Kadro ve taktik':'Kadron'}</i><em>Kadro ${squadOvr(s.lu)}</em></div>
    <div class="sqL"><div class="board">${dot(s.lu[0],0,7,50)}${SL.map((p,i)=>dot(s.lu[i+1],i+1,16+p.x*84,p.y*88+6)).join('')}</div>
    ${o.td?`<div class="stps">${step('f','Diziliş',s.tac.f)}${TACS.map(([k,l,v])=>step(k,l,v[s.tac[k]])).join('')}</div>`:''}${o.fix?`<div class="stps one">${step('cap','Sen',esc(CHARS[s.cap??s.lu[s.lu.length-1]].name))}</div>`:''}
    <div class="sqHint">${sel?'Şimdi yerine geçecek oyuncuya bas':'Değiştirmek için iki oyuncuya sırayla bas'}</div></div>

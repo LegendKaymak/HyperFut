@@ -91,12 +91,12 @@ function koSetup(team){
 function toBreak(title,sub,fn){G.phase='break';G.timer=4.3;G.after=fn;G.msg={type:'break',text:title,sub,t:0}}
 function endPeriod(){
  const p=G.period,c=G.cfg;G.t=LIMITS[p-1];sfx.whistle(true);const tie=G.score[0]===G.score[1];
- if(G.demo){if(p===1)toBreak('DEVRE ARASI','',()=>{G.period=2;resetPositions(1);G.phase='countdown';G.cd=0});else endMatch();return}
+ if(G.demo){if(p===1)toBreak('Devre arası','',()=>{G.period=2;resetPositions(1);G.phase='countdown';G.cd=0});else endMatch();return}
  const next=(per,team)=>()=>{G.period=per;resetPositions(team);G.phase='countdown';G.cd=0};
- if(p===1)toBreak('DEVRE ARASI','2. yarı başlıyor',next(2,1));
- else if(p===2){if(tie&&c.et)toBreak('UZATMALAR','Berabere! 2×15 dakika uzatma',next(3,0));else if(tie&&c.pens)toBreak('PENALTILAR','Kazananı penaltılar belirleyecek',startPens);else endMatch()}
- else if(p===3)toBreak('UZATMA ARASI','Son 15 dakika',next(4,1));
- else{if(tie&&c.pens)toBreak('PENALTILAR','Kazananı penaltılar belirleyecek',startPens);else endMatch()}
+ if(p===1)toBreak('Devre arası','2. yarı başlıyor',next(2,1));
+ else if(p===2){if(tie&&c.et)toBreak('Uzatmalar','2×15 dakika',next(3,0));else if(tie&&c.pens)toBreak('Penaltılar','Kazananı penaltılar belirleyecek',startPens);else endMatch()}
+ else if(p===3)toBreak('Uzatma arası','Son 15 dakika',next(4,1));
+ else{if(tie&&c.pens)toBreak('Penaltılar','Kazananı penaltılar belirleyecek',startPens);else endMatch()}
 }
 function onGoal(team){
  const train=G.cfg.mode==='train';
@@ -112,7 +112,7 @@ function onGoal(team){
  if(!train)G.goals.push({team,min,name:who||'?',own,ast:ast?ast.ch.name:null});
  if(!G.demo&&G.cfg.mode!=='train'&&G.cfg.ctrl[team]!=='ai'&&!own&&lt){unlock('ilkgol');if(lt.st.g>=3)unlock('hat');if(G.streak>=3)unlock('seri');if(G.players.some(q=>q.role==='keeper'&&q.team!==team&&q.kq>=4))unlock('duvar');if(ast&&ast.ctrl!=='ai')unlock('asist')}
  const isStreak=G.streak>=3;const big=(isStreak?1.35:1);
- const sub=train?`Gol ${G.score[0]}`:(own?'Kendi kalesine':who+(ast?` (${ast.ch.name})`:''))+' · '+min+"'";
+ const sub=train?`Gol ${G.score[0]}`:(own?'Kendi kalesine':who+(ast?` (${ast.ch.name})`:''))+', '+min+"'";
  goalExplosion(team===0?W+6:-6,clamp(G.ball.y,GY1,GY2),team,big,sub,isStreak?G.streak:0);
  if(train){G.train.goals++}else if(!G.demo&&!own&&lt&&lt.role==='field'&&SCREEN==='match')goalCard(lt,min);
 }
@@ -129,7 +129,7 @@ function penSetup(){
  P.list=[sh,kp];P.sh=sh;P.kp=kp;P.state='aim';P.timer=0;
  Object.assign(G.ball,{x:W-PSPOT,y:CY,vx:0,vy:0,spin:0,fire:0,curveFx:0,slowT:0,windT:0,wellT:0,homingT:0});G.ball.trail=[];G.bh=[];G.lastTouch=null;
  if(!G.demo)setTimeout(()=>{if(G&&G.pens&&G.pens.state==='aim')sfx.whistle()},900);
- G.msg={type:'info',text:'PENALTI',sub:TEAM[st].name+' atıyor · '+TEAM[dt].name+' kalede',t:0,life:110};
+ G.msg={type:'info',text:'Penaltı',sub:TEAM[st].name+' atıyor, '+TEAM[dt].name+' kalede',t:0,life:110};
 }
 function penLogic(){
  const P=G.pens,b=G.ball,sp=Math.hypot(b.vx,b.vy);P.timer++;
@@ -140,7 +140,7 @@ function penLogic(){
 function penResult(goal){
  const P=G.pens;P.res[P.turn].push(goal);P.state='result';P.wait=120;
  if(goal){sfx.explosion(.8);G.cam.trauma=Math.max(G.cam.trauma,.6);burstGoal(W+6,clamp(G.ball.y,GY1,GY2),P.turn,.7);confetti(P.turn,.6)}else sfx.miss();
- G.msg={type:goal?'goal':'info',team:P.turn,text:goal?'GOL!':'KAÇTI!',sub:'',t:0,life:110};
+ G.msg={type:goal?'goal':'info',team:P.turn,text:goal?'GOL!':'Kaçtı',sub:'',t:0,life:110};
  const a=P.res[0],c=P.res[1],sa=a.filter(Boolean).length,sc=c.filter(Boolean).length;
  if(a.length<=5&&c.length<=5){if(sa>sc+(5-c.length)||sc>sa+(5-a.length))P.done=true}
  if(a.length>=5&&a.length===c.length&&sa!==sc)P.done=true;
@@ -305,7 +305,7 @@ function physics(){
  const bsp=Math.hypot(b.vx,b.vy);
  for(const p of ps){if(p.done)continue;let onT=false;if(p.role==='keeper'&&bsp>3){const gl=p.side<0?0:W;if((gl-b.x)*b.vx>0){const t=(gl-b.x)/b.vx;const yy=b.y+b.vy*t;onT=t<70&&yy>GY1-3&&yy<GY2+3}}
   if(collide(p,b,p.kickHeld?.5:.25)){if(onT){const o=-p.side;if(b.vx*o<1.5&&rnd()<(PARRY[clamp(p.kq,0,4)]+hl(p,'el')*.08)*(G.phase==='pens'?.6:1)){b.vx=o*(1.6+Math.abs(b.vx)*.35);b.vy=b.vy*.8+(b.y<p.y?-1:1)*1.2}}
-   if(onT&&G.phase==='play'){G.stats.saves[p.team]++;p.st.sv++;callout(p.x,p.y,'KURTARIŞ!','KALECİ','#9fd8ff');sfx.cheer()}touchBall(p);if(p.touchCd<=0){addMeter(p,.03);p.touchCd=20;if(!p.kickBuf)sfx.touch()}}}
+   if(onT&&G.phase==='play'){G.stats.saves[p.team]++;p.st.sv++;callout(p.x,p.y,'Kurtarış','Kaleci','#9fd8ff');sfx.cheer()}touchBall(p);if(p.touchCd<=0){addMeter(p,.03);p.touchCd=20;if(!p.kickBuf)sfx.touch()}}}
  // Haxball sürme: topun önündeyken hareket eden oyuncu topu kontrol eder
  for(const p of ps){
   if(p.done||p.frozen>0||p.role!=='field'||p.kickHeld||G.phase==='pens'||G.phase==='kickoff'&&p.ctrl==='ai')continue;
@@ -318,7 +318,7 @@ function physics(){
   const nx=p.vx/sp,ny=p.vy/sp,lat=dx*(-ny)+dy*nx;b.vx-=(-ny)*lat*.012*(drF(p));b.vy-=nx*lat*.012*(drF(p));
  }
  hsTackle(ps,b);
- for(const k of POSTS){const ps0=Math.hypot(b.vx,b.vy);if(collide(k,b,.5)&&ps0>1.5){sfx.post();buzz(20);if(ps0>3.2&&G.phase==='play')callout(k.x,k.y+(k.y<CY?-14:14),'DİREK!','','')}for(const p of ps)collide(k,p,.3)}
+ for(const k of POSTS){const ps0=Math.hypot(b.vx,b.vy);if(collide(k,b,.5)&&ps0>1.5){sfx.post();buzz(20);if(ps0>3.2&&G.phase==='play')callout(k.x,k.y+(k.y<CY?-14:14),'Direk','','')}for(const p of ps)collide(k,p,.3)}
  ballWalls(b);
  for(const p of ps){const m=MARGIN-p.r;p.x=clamp(p.x,-m,W+m);p.y=clamp(p.y,-m,H+m);if(p.role==='keeper')keeperZone(p);restrictKO(p)}
  for(const p of ps){if(p.kickBuf>0&&!p.done&&p.frozen<=0&&Math.hypot(b.x-p.x,b.y-p.y)<=p.r+b.r+5)doKick(p)}

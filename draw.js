@@ -91,7 +91,7 @@ function drawPlayer(p,pos){
   if(p.homing){ctx.strokeStyle='#ffcc4d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+6+Math.sin(G.frame*.2)*2,0,6.283);ctx.stroke()}
   drawTag(p,x,y,r,T);
   if(p.role==='field'&&p.ch.active&&p.cdMax<1e8){const k=p.cd>0&&p.noCd<=0?1-p.cd/p.cdMax:1;ctx.strokeStyle=p.meter>=1?'#ffcc4d':p.ch.ui;ctx.globalAlpha*=p.cd>0&&p.noCd<=0?.45:.6+.4*Math.sin(G.frame*.12);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r+8,-1.571,-1.571+6.283*k);ctx.stroke();ctx.globalAlpha=p.ghost>0?.45:1}
-  if(p.callT&&G.frame-p.callT<45){ctx.font='800 13px "HF","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const by=y-r-38;rrect(ctx,x-19,by-9,38,18,9);ctx.fillStyle='#ffcc4d';ctx.fill();ctx.fillStyle='#0d1310';ctx.fillText('PAS!',x,by+1)}
+  if(p.callT&&G.frame-p.callT<45){ctx.font='800 13px "HF","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const by=y-r-38;rrect(ctx,x-19,by-9,38,18,9);ctx.fillStyle='#ffcc4d';ctx.fill();ctx.fillStyle='#0d1310';ctx.fillText('Pas',x,by+1)}
   if(p.ctrl!=='ai'&&!G.cfg.lineups){const t=p.ctrl==='p2'?'P2':'P1';ctx.font='700 13px "HF","Arial Narrow",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const ty=y-r-18;rrect(ctx,x-15,ty-9,30,18,9);ctx.fillStyle='rgba(6,10,18,.8)';ctx.fill();ctx.fillStyle=T.light;ctx.fillText(t,x,ty+1)}
  }
  ctx.restore();
@@ -144,9 +144,9 @@ function drawHUD(){
   const shown=sp&&sp.team===s&&sp.t<.12?G.score[s]-1:G.score[s];
   ctx.save();ctx.translate(s?72:-72,-2);ctx.scale(sc,sc*Math.max(.02,sy));ctx.fillStyle='#f4f8f5';ctx.font=F(700,36);ctx.textAlign='center';ctx.fillText(train&&s===1?'–':String(shown),0,1);ctx.restore()}
  ctx.textAlign='center';
- if(train){ctx.fillStyle='#8da397';ctx.font=F(600,11);ctx.fillText('ANTRENMAN',0,-11);ctx.fillStyle='#bccbc2';ctx.font=F(700,17);ctx.fillText(`Şut ${G.train.shots}`,0,6)}
- else if(G.phase==='pens'||G.penScore){ctx.fillStyle='#8da397';ctx.font=F(600,11);ctx.fillText('PENALTILAR',0,-11);ctx.fillStyle='#ffcc4d';ctx.font=F(700,17);ctx.fillText(G.penScore?`${G.penScore[0]} – ${G.penScore[1]}`:'0 – 0',0,6)}
- else{ctx.fillStyle='#8da397';ctx.font=F(600,11);ctx.fillText(['1. YARI','2. YARI','UZATMA 1','UZATMA 2'][G.period-1],0,-11);ctx.fillStyle='#bccbc2';ctx.font=F(700,17);const m=Math.min(Math.floor(G.t/60),LIMITS[G.period-1]/60);ctx.fillText(m+"'",0,6)}
+ if(train){ctx.fillStyle='#8da397';ctx.font=F(600,11);ctx.fillText('Antrenman',0,-11);ctx.fillStyle='#bccbc2';ctx.font=F(700,17);ctx.fillText(`Şut ${G.train.shots}`,0,6)}
+ else if(G.phase==='pens'||G.penScore){ctx.fillStyle='#8da397';ctx.font=F(600,11);ctx.fillText('Penaltılar',0,-11);ctx.fillStyle='#ffcc4d';ctx.font=F(700,17);ctx.fillText(G.penScore?`${G.penScore[0]} – ${G.penScore[1]}`:'0 – 0',0,6)}
+ else{ctx.fillStyle='#8da397';ctx.font=F(600,11);ctx.fillText(['1. yarı','2. yarı','1. uzatma','2. uzatma'][G.period-1],0,-11);ctx.fillStyle='#bccbc2';ctx.font=F(700,17);const m=Math.min(Math.floor(G.t/60),LIMITS[G.period-1]/60);ctx.fillText(m+"'",0,6)}
  ctx.restore();
  if(G.pens){for(const s of[0,1]){const r=G.pens.res[s],n=Math.max(5,r.length+(G.pens.turn===s&&G.pens.state!=='result'?1:0));for(let i=0;i<n;i++){const x=s?446+i*12:354-i*12;ctx.beginPath();ctx.arc(x,64,4.2,0,6.283);ctx.fillStyle=i<r.length?(r[i]?'#46ffa0':'#ff5449'):'rgba(13,19,16,.85)';ctx.fill()}}}
  // oyuncu kartları
@@ -162,8 +162,8 @@ function drawCard(p){
  ctx.save();ctx.globalAlpha=p.cardA;ctx.translate(rx,ry);
  const hasH=!!p.ch.hyper;
  // pasif etiketi
- if(p.ch.passive){ctx.font=F(700,10);const lw=ctx.measureText('PASİF').width;ctx.font=F(600,12);const pn=PASSIVES[p.ch.passive].n,tw=ctx.measureText(pn).width;const w=14+lw+6+tw+12,x=right?Wc-10-w:10;
-  rrect(ctx,x,Hc-10,w,28,7);ctx.fillStyle='rgba(24,34,29,.95)';ctx.fill();ctx.textAlign='left';ctx.fillStyle='#8da397';ctx.font=F(700,10);ctx.fillText('PASİF',x+14,Hc+9);ctx.fillStyle='#f4f8f5';ctx.font=F(600,12);ctx.fillText(pn,x+14+lw+6,Hc+9)}
+ if(p.ch.passive){ctx.font=F(700,10);const lw=ctx.measureText('Pasif').width;ctx.font=F(600,12);const pn=PASSIVES[p.ch.passive].n,tw=ctx.measureText(pn).width;const w=14+lw+6+tw+12,x=right?Wc-10-w:10;
+  rrect(ctx,x,Hc-10,w,28,7);ctx.fillStyle='rgba(24,34,29,.95)';ctx.fill();ctx.textAlign='left';ctx.fillStyle='#8da397';ctx.font=F(700,10);ctx.fillText('Pasif',x+14,Hc+9);ctx.fillStyle='#f4f8f5';ctx.font=F(600,12);ctx.fillText(pn,x+14+lw+6,Hc+9)}
  rrect(ctx,0,0,Wc,Hc,8);ctx.fillStyle=hasH?'#0a0e0c':acc;ctx.fill();
  if(hasH){ctx.globalAlpha*=.3;ctx.fillStyle=acc;ctx.fill();ctx.globalAlpha=p.cardA}
  rrect(ctx,0,0,Wc,Hc-4,8);ctx.fillStyle='#0d1310';ctx.fill();ctx.fillRect(0,Hc-12,Wc,8);
@@ -177,16 +177,16 @@ function drawCard(p){
  if(!p.ch.active){rrect(ctx,x0,y0,S2,S2,7);ctx.fillStyle=acc;ctx.fill();ctx.fillStyle=lum(acc)>.42?'#14100a':'#fff';ctx.textAlign='center';ctx.font=F(800,20);ctx.fillText(p.ch.ovr??'',cx,cy-3);ctx.font=F(700,9);ctx.fillText(p.ch.pos||'',cx,cy+11)}
  else if(rd){rrect(ctx,x0,y0,S2,S2,7);ctx.fillStyle=acc;ctx.fill();const kc=lum(acc)>.42?'#14100a':'#ffffff';ctx.fillStyle=kc;
   if(p.ctrl==='ai'){ctx.beginPath();ctx.moveTo(cx+2,cy-11);ctx.lineTo(cx-6,cy+2);ctx.lineTo(cx-1,cy+2);ctx.lineTo(cx-3,cy+11);ctx.lineTo(cx+6,cy-2);ctx.lineTo(cx+1,cy-2);ctx.closePath();ctx.fill()}
-  else{const kl=TOUCH.on&&p.ctrl!=='p2'?'YET':keyLabel(S.keys[p.ctrl==='p2'?'p2':'p1'].ab);ctx.font=F(700,kl.length>2?12:20);ctx.textAlign='center';ctx.fillText(kl.length>6?kl.replace(' Shift','⇧'):kl,cx,cy+1)}
+  else{const kl=TOUCH.on&&p.ctrl!=='p2'?'Yet':keyLabel(S.keys[p.ctrl==='p2'?'p2':'p1'].ab);ctx.font=F(700,kl.length>2?12:20);ctx.textAlign='center';ctx.fillText(kl.length>6?kl.replace(' Shift','⇧'):kl,cx,cy+1)}
   if(ready){ctx.strokeStyle='#ffcc4d';ctx.lineWidth=2.5;ctx.globalAlpha=p.cardA*(.45+.55*pulse);rrect(ctx,x0-2.5,1.5,41,41,9);ctx.stroke();ctx.globalAlpha=p.cardA}}
  else{rrect(ctx,x0,y0,S2,S2,7);ctx.fillStyle='#0a0e0c';ctx.fill();const f=1-cd/p.cdMax;ctx.fillStyle=acc;ctx.globalAlpha=p.cardA*.4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,15,-Math.PI/2,-Math.PI/2+f*6.283);ctx.closePath();ctx.fill();ctx.globalAlpha=p.cardA*.5;ctx.strokeStyle=acc;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,15,0,6.283);ctx.stroke();ctx.globalAlpha=p.cardA;ctx.fillStyle='#f4f8f5';ctx.font=F(700,17);ctx.textAlign='center';ctx.fillText(String(Math.ceil(cd/60)),cx,cy+1)}
  // yazılar
  ctx.textAlign=right?'right':'left';const LU=G.cfg.lineups,nm=!LU&&G.cfg.names&&G.cfg.names[s]?G.cfg.names[s]:p.ch.name;
  ctx.fillStyle='#f4f8f5';ctx.font=F(700,19);const nf=fitText(nm,LU?130:G.cfg.names?96:Wc-52-62),rest=Wc-52-10-12-ctx.measureText(nf).width;ctx.fillText(nf,X(52),15);
- const tag=p.ctrl==='ai'?'BOT':p.ctrl==='p2'?'P2':'P1';ctx.font=F(700,12);ctx.fillStyle='#8da397';ctx.textAlign=right?'left':'right';ctx.fillText(LU?fitText(G.cfg.names[s],Math.max(20,rest-ctx.measureText(' · '+tag).width))+' · '+tag:G.cfg.names&&G.cfg.names[s]?fitText(p.ch.name,64)+' · '+tag:tag,X(Wc-10),15);
+ const tag=p.ctrl==='ai'?'Bot':p.ctrl==='p2'?'P2':'P1';ctx.font=F(700,12);ctx.fillStyle='#8da397';ctx.textAlign=right?'left':'right';ctx.fillText(LU?fitText(G.cfg.names[s],Math.max(20,rest-ctx.measureText(', '+tag).width))+', '+tag:G.cfg.names&&G.cfg.names[s]?fitText(p.ch.name,64)+', '+tag:tag,X(Wc-10),15);
  ctx.textAlign=right?'right':'left';
  const hyRun=p.hyperShow>0;ctx.font=F(700,14);ctx.fillStyle=ready||hyRun?'#ffcc4d':acc;
- ctx.fillText(ready?'HYPER HAZIR':p.ch.active?ACTIVES[p.ch.active].n:cardSub(p),X(52),33);
+ ctx.fillText(ready?'Hyper hazır':p.ch.active?ACTIVES[p.ch.active].n:cardSub(p),X(52),33);
  ctx.restore();
 }
 function drawOverlays(dtR){
@@ -201,16 +201,16 @@ function drawOverlays(dtR){
  if(G.phase==='countdown'&&!G.demo){const st=.42,i=Math.floor(G.cd/st);if(i<3){const e=(G.cd-i*st)/st;ctx.save();ctx.globalAlpha=e<.7?1:1-(e-.7)/.3;ctx.translate(400,200);const s=1.8-.8*ease.ob(Math.min(1,e*1.6));ctx.scale(s,s);ctx.font=`800 110px "HF","Arial Narrow",sans-serif`;ctx.lineWidth=8;ctx.strokeStyle='#000000';ctx.strokeText(String(3-i),0,0);ctx.fillStyle='#f4f8f5';ctx.fillText(String(3-i),0,0);ctx.restore()}}
  // hyper yazıları (oyuncu üstünde)
  for(const h of G.pops){const t=h.t/1.4;if(t>=1)continue;const x=sX(h.x)/K16,y=sY(h.y)/K16-18;let a=1,sc=1,dy=0;if(t<.15){a=t/.15;sc=.7+.38*(t/.15)}else if(t<.25)sc=1.08-.08*((t-.15)/.1);if(t>.8){a=1-(t-.8)/.2;dy=-26*(t-.8)/.2}
-  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y+dy);ctx.scale(sc,sc);ctx.font=F(800,9);ctx.fillStyle=h.lc||'#ffcc4d';ctx.fillText(h.label??'H Y P E R',0,-12);ctx.font=`800 18px "HF","Arial Narrow",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(h.name,0,2);ctx.fillStyle='#fff';ctx.fillText(h.name,0,2);ctx.restore()}
+  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y+dy);ctx.scale(sc,sc);ctx.font=F(800,9);ctx.fillStyle=h.lc||'#ffcc4d';ctx.fillText(h.label??'Hyper',0,-12);ctx.font=`800 18px "HF","Arial Narrow",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(h.name,0,2);ctx.fillStyle='#fff';ctx.fillText(h.name,0,2);ctx.restore()}
  // ilk maçlarda kontrol ipucu
  if(G.cfg.mode!=='pens'&&!tdOn()&&(G.phase==='countdown'||G.phase==='kickoff')&&G.period===1&&G.score[0]+G.score[1]===0&&G.t<1&&CAREER.matches<3){
-  const hs=[...new Set(G.cfg.ctrl.filter(c=>c!=='ai').map(c=>c==='p2'?'p2':'p1'))],k=S.keys,lines=hs.map(s=>`${hs.length>1?(s==='p1'?'P1   ':'P2   '):''}${s==='p2'&&k.p2.up==='ArrowUp'?'Oklar':keyLabel(k[s].up)+keyLabel(k[s].left)+keyLabel(k[s].down)+keyLabel(k[s].right)} hareket   ·   ${keyLabel(k[s].kick)} basılı tut: şut ${G.cfg.cm==='guc'?`   ·   ${keyLabel(k[s].ab)} yetenek`:''}`);
-  if(TOUCH.on){lines.length=0;lines.push('Sol taraf: parmağınla sürükle, hareket et   ·   ŞUT basılı tut'+(G.cfg.cm==='guc'?'   ·   YETENEK':''))}
+  const hs=[...new Set(G.cfg.ctrl.filter(c=>c!=='ai').map(c=>c==='p2'?'p2':'p1'))],k=S.keys,lines=hs.map(s=>`${hs.length>1?(s==='p1'?'P1   ':'P2   '):''}${s==='p2'&&k.p2.up==='ArrowUp'?'Oklar':keyLabel(k[s].up)+keyLabel(k[s].left)+keyLabel(k[s].down)+keyLabel(k[s].right)} hareket,   ${keyLabel(k[s].kick)} basılı tut: şut${G.cfg.cm==='guc'?`,   ${keyLabel(k[s].ab)} yetenek`:''}`);
+  if(TOUCH.on){lines.length=0;lines.push('Sol taraf: parmağınla sürükle, hareket et,   Şut: basılı tut'+(G.cfg.cm==='guc'?',   Yetenek':''))}
   const hh=26+lines.length*20;ctx.save();const bw=lines.length>1||TOUCH.on?540:460;rrect(ctx,400-bw/2,428-hh,bw,hh,10);ctx.fillStyle='rgba(4,8,6,.86)';ctx.fill();ctx.font=F(600,15);ctx.fillStyle='#f4f8f5';lines.forEach((l,i)=>ctx.fillText(l,400,428-hh+20+i*20));ctx.font=F(500,11);ctx.fillStyle='#8da397';ctx.fillText(G.cfg.lineups&&G.cfg.sw==='auto'?'Topa en yakın oyuncuya otomatik geçersin'+(TOUCH.on?'':' · C: kamera'):'Topa yakınken koşarak sür'+(G.cfg.cm==='guc'?' · Hyper barı dolunca yetenek Hyper olur':'')+' · Kol da takabilirsin',400,428-9);ctx.restore()}
  // mesajlar
  const m=G.msg;if(m&&!G.demo){
-  if(m.type==='break'){ctx.fillStyle='rgba(5,8,15,.82)';ctx.fillRect(0,cy-62,800,124);ctx.font=`800 46px "HF","Arial Narrow",sans-serif`;ctx.fillStyle='#fff';ctx.fillText(m.text,400,cy-18);ctx.font=F(600,16);ctx.fillStyle='#ffcc4d';ctx.fillText(`${G.score[0]} - ${G.score[1]}${m.sub?'   ·   '+m.sub:''}`,400,cy+16);if(G.timer<3.4){ctx.fillStyle='#8da397';ctx.font=F(600,12);ctx.fillText('Devam için şut tuşuna bas',400,cy+40)}}
-  else if(m.life){const a=m.t<10?m.t/10:m.t>m.life-20?(m.life-m.t)/20:1;ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.font=`800 40px "HF","Arial Narrow",sans-serif`;ctx.lineWidth=6;ctx.strokeStyle='rgba(5,8,15,.7)';const col=m.text==='KAÇTI!'?'#ff5449':'#fff';ctx.strokeText(m.text,400,118);ctx.fillStyle=col;ctx.fillText(m.text,400,118);if(m.sub){ctx.font=F(600,15);ctx.fillStyle='#ffcc4d';ctx.strokeText(m.sub,400,146);ctx.fillText(m.sub,400,146)}ctx.restore()}}
+  if(m.type==='break'){ctx.fillStyle='rgba(5,8,15,.82)';ctx.fillRect(0,cy-62,800,124);ctx.font=`800 46px "HF","Arial Narrow",sans-serif`;ctx.fillStyle='#fff';ctx.fillText(m.text,400,cy-18);ctx.font=F(600,16);ctx.fillStyle='#ffcc4d';ctx.fillText(`${G.score[0]} - ${G.score[1]}${m.sub?',  '+m.sub:''}`,400,cy+16);if(G.timer<3.4){ctx.fillStyle='#8da397';ctx.font=F(600,12);ctx.fillText('Devam için şut tuşuna bas',400,cy+40)}}
+  else if(m.life){const a=m.t<10?m.t/10:m.t>m.life-20?(m.life-m.t)/20:1;ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.font=`800 40px "HF","Arial Narrow",sans-serif`;ctx.lineWidth=6;ctx.strokeStyle='rgba(5,8,15,.7)';const col=m.text==='Kaçtı'?'#ff5449':'#fff';ctx.strokeText(m.text,400,118);ctx.fillStyle=col;ctx.fillText(m.text,400,118);if(m.sub){ctx.font=F(600,15);ctx.fillStyle='#ffcc4d';ctx.strokeText(m.sub,400,146);ctx.fillText(m.sub,400,146)}ctx.restore()}}
  // tekrar katmanı
  if(G.phase==='replay'){ctx.fillStyle='#000';ctx.fillRect(0,0,800,34);ctx.fillRect(0,416,800,34);rrect(ctx,16,6,110,22,5);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();ctx.fillStyle=Math.sin(performance.now()*.006)>0?'#ff5449':'rgba(255,84,73,.25)';ctx.beginPath();ctx.arc(30,17,5,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.font=F(700,15);ctx.textAlign='left';ctx.fillText('Tekrar 0.5x',42,17);ctx.textAlign='center';ctx.fillStyle='#bccbc2';ctx.font=F(500,14);ctx.fillText(`Atlamak için ${keyLabel(S.keys.p1.kick)} tuşuna bas`,400,433);if(G.replay.kmh){ctx.textAlign='right';ctx.fillStyle='#ffcc4d';ctx.font=F(700,17);ctx.fillText(`Şut ${G.replay.kmh} km/sa`,784,17)}}
  ctx.restore();
@@ -267,7 +267,7 @@ function crowdLevel(){
  const b=G.ball,dg=Math.min(Math.hypot(b.x,b.y-CY),Math.hypot(W-b.x,b.y-CY)),danger=clamp(1-dg/380,0,1);
  return (.045+.13*danger*danger+(G.phase==='pens'?.03:0))*k;
 }
-function afterGoal(team){G.rec=[];G.replay=null;if(G.cfg.golden&&G.period>2&&!G.demo){G.phase='over';G.msg={type:'info',text:'ALTIN GOL!',sub:'',t:0,life:200};endMatch();return}if(G.cfg.mode==='train'){resetPositions(0);G.phase='kickoff';sfx.spawn();return}resetPositions(1-team);G.phase='countdown';G.cd=0;G.goalTxt=null}
+function afterGoal(team){G.rec=[];G.replay=null;if(G.cfg.golden&&G.period>2&&!G.demo){G.phase='over';G.msg={type:'info',text:'Altın gol',sub:'',t:0,life:200};endMatch();return}if(G.cfg.mode==='train'){resetPositions(0);G.phase='kickoff';sfx.spawn();return}resetPositions(1-team);G.phase='countdown';G.cd=0;G.goalTxt=null}
 function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.showFps){fpsN++;fpsT+=dt;if(fpsT>=.5){$('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0}}

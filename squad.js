@@ -58,7 +58,7 @@ function squadPositions(team){
  const f=G.players.filter(p=>p.team===team&&p.role==='field'),k=G.cfg.sw==='fix'&&f.find(p=>p.main&&p.ctrl!=='ai')||f.sort((a,b)=>slotOf(b).x-slotOf(a).x||Math.abs(slotOf(a).y-.5)-Math.abs(slotOf(b).y-.5))[0];
  k.x=CX+(team?36:-36);k.y=CY;G.kicker=k;if(G.cfg.sw!=='fix')setCtrl(team,k);
 }
-function noteShot(p,gx){if(!G.xg)return;const b=G.ball,d=Math.hypot(gx-b.x,CY-b.y),a=Math.abs(CY-b.y)/(Math.abs(gx-b.x)+30),x=clamp(.66*Math.exp(-d/(205*FS))*(1-a*.25),.01,.7);G.xg[p.team]+=x;p.st.xg=(p.st.xg||0)+x;if(d<420)say(`${p.ch.name} vurdu!`,p.team)}
+function noteShot(p,gx){if(!G.xg)return;const b=G.ball,d=Math.hypot(gx-b.x,CY-b.y),a=Math.abs(CY-b.y)/(Math.abs(gx-b.x)+30),x=clamp(.66*Math.exp(-d/(205*FS))*(1-a*.25),.01,.7);G.xg[p.team]+=x;p.st.xg=(p.st.xg||0)+x;if(d<420)say(`${p.ch.name} vurdu`,p.team)}
 function say(t,team){if(!G.log||G.demo)return;G.log.push({t,team,m:Math.min(120,Math.ceil(G.t/60))||1});if(G.log.length>40)G.log.shift()}
 function rate(p){const s=p.st,w=G.score[p.team]-G.score[1-p.team];let r=6.3+s.g*1.1+s.a*.7+s.on*.15+s.sv*.25+s.tk*.08+clamp(w,-3,3)*.15;if(p.role==='keeper')r-=G.score[1-p.team]*.25;return clamp(r,3,10)}
 /* ======================= TAKIM YAPAY ZEKASI ======================= */
@@ -98,9 +98,9 @@ function drawTag(p,x,y,r,T){
  if(p.ctrl!=='ai'){ctx.fillStyle=p.ctrl==='p2'?'#5ee0ff':'#ffcc4d';ctx.strokeStyle='#06101a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-8,-ry-19);ctx.lineTo(8,-ry-19);ctx.lineTo(0,-ry-8);ctx.closePath();ctx.stroke();ctx.fill()}
  ctx.restore();
 }
-function cardSub(p){if(G.cfg.cm==='hyper'&&p.ch.hl){const k=CHARS[p.ci].hs.slice(0,2).map(([a,l])=>HS[a].n+' '+'I'.repeat(l)).join(' · ');return k||'HyperStyle yok'}return TEAMS[CHARS[p.ci].team].name}
+function cardSub(p){if(G.cfg.cm==='hyper'&&p.ch.hl){const k=CHARS[p.ci].hs.slice(0,2).map(([a,l])=>HS[a].n+' '+'I'.repeat(l)).join(', ');return k||'HyperStyle yok'}return TEAMS[CHARS[p.ci].team].name}
 function drawTeamHeads(){
  for(const t of[0,1]){const T=TEAM[t],r=t===1,x=r?800-12-246:12,c=G.cfg,X=v=>x+(r?246-v:v);rrect(ctx,x,8,246,44,8);ctx.fillStyle='#0d1310';ctx.fill();ctx.fillStyle=T.ui;ctx.fillRect(r?x+242:x,14,4,32);
-  ctx.textAlign=r?'right':'left';ctx.fillStyle='#f4f8f5';ctx.font=F(700,20);ctx.fillText(fitText(c.names[t],160),X(14),23);ctx.fillStyle='#bccbc2';ctx.font=F(600,12.5);ctx.fillText(`${c.tac[t].f}  ·  ${TACS[0][2][c.tac[t].ment]}`,X(14),41);
-  ctx.textAlign=r?'left':'right';ctx.fillStyle='#8da397';ctx.font=F(700,11);ctx.fillText(c.ctrl[t]==='ai'?'BOT':c.join?'TD + P1':c.td[1]?'TD '+(t+1):'TD',X(236),23);ctx.fillText('xG '+G.xg[t].toFixed(2),X(236),41)}
+  ctx.textAlign=r?'right':'left';ctx.fillStyle='#f4f8f5';ctx.font=F(700,20);ctx.fillText(fitText(c.names[t],160),X(14),23);ctx.fillStyle='#bccbc2';ctx.font=F(600,12.5);ctx.fillText(`${c.tac[t].f}, ${TACS[0][2][c.tac[t].ment]}`,X(14),41);
+  ctx.textAlign=r?'left':'right';ctx.fillStyle='#8da397';ctx.font=F(700,11);ctx.fillText(c.ctrl[t]==='ai'?'Bot':c.join?'TD + P1':c.td[1]?'TD '+(t+1):'TD',X(236),23);ctx.fillText('xG '+G.xg[t].toFixed(2),X(236),41)}
 }
