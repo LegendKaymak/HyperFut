@@ -276,3 +276,8 @@ body.inMenu::before{background:#000 url("data:image/svg+xml,%3Csvg xmlns='http:/
 .wgl{position:absolute;inset:-70px;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 60%,transparent),transparent);opacity:.7}
 .w3{z-index:2}.w3.pre .kc>*{opacity:0}
 @media (prefers-reduced-motion:reduce){.wsi>svg,.wsi>span,.wlg,.war{animation:none}}
+/* 3B walkout: yazılar oyuncunun karşı tarafında durur, film jeneriği gibi */
+.g3 .w1{width:350px;margin-top:96px;translate:-168px 0;text-align:left;font-size:68px;line-height:.95;letter-spacing:-2.6px}
+.g3 .w2{width:330px;margin-top:20px;translate:178px 0;flex-direction:column;align-items:flex-start;gap:16px;text-align:left}.g3 .w2 .crest{filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}.g3 .w2 span{font-size:46px;line-height:.98;letter-spacing:-1.5px}
+.g3 .w4{translate:172px 14px}.g3 .w4 b{font-size:216px;letter-spacing:-15px}
+.g3 .wfl{background:none}.g3 .wfs{color:rgba(255,255,255,.13)}

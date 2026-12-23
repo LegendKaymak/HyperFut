@@ -34,7 +34,8 @@ const CRP=['M32 3C42 8 50 9 57 9c1 24-3 40-25 52C10 49 6 33 7 9c7 0 15-1 25-6z',
 function crestIn(ti){const T=TEAMS[ti],id='cr'+(++HSID),P=CRP[ti%4],fg=inkOn(T.c1),fs=T.code.length>3?15:19;
  return`<defs><clipPath id="${id}"><path d="${P}"/></clipPath><linearGradient id="${id}g" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".38"/></linearGradient></defs><path d="${P}" fill="#fff"/><g clip-path="url(#${id})"><g transform="translate(32 32) scale(.9) translate(-32 -32)"><g clip-path="url(#${id})">${kitShapes(ti,64,64)}<path d="M0 21h64v21H0z" fill="${T.c1}"/><path d="M0 20.3h64M0 42.7h64" stroke="${T.c2}" stroke-width="1.4"/><path fill="url(#${id}g)" d="M0 0h64v64H0z"/></g></g></g><text x="32" y="${31.5+fs*.36}" text-anchor="middle" font-family="HF,Arial Narrow" font-weight="850" font-size="${fs}" fill="${fg}">${T.code}</text>`.replace(/(\.\d)00/g,'$1')}
 const crest=(ti,s=44)=>`<svg class="crest" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${crestIn(ti)}</svg>`;
-const pShirt=(ci,size,lite)=>shirt(CHARS[ci].team,{num:CHARS[ci].num,name:(n=>TEAMS[CHARS[ci].team].lig.id==='tr'||CHARS[ci].cc==='tr'?n:n.toUpperCase())(CHARS[ci].name.split(' ').pop()),size,lite});
+const backName=ci=>(n=>TEAMS[CHARS[ci].team].lig.id==='tr'||CHARS[ci].cc==='tr'?n:n.toUpperCase())(CHARS[ci].name.split(' ').pop());
+const pShirt=(ci,size,lite)=>shirt(CHARS[ci].team,{num:CHARS[ci].num,name:backName(ci),size,lite});
 /* takımın ışık rengi: siyah/beyaz formalar soğuk beyaz ışık verir */
 function glow(ti){const T=TEAMS[ti],sat=h=>{const r=hexRgb(h);return Math.max(...r)-Math.min(...r)};if(sat(T.c1)>60)return lum(T.c1)<.12?shade(T.c1,.25):T.c1;if(sat(T.c2)>60&&T.code!=='JUV')return T.c2;return'#9fb0d0'}
 /* ülke bayrakları: ikon kartlarında arma yerine */
