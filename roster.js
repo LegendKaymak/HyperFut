@@ -42,12 +42,18 @@ const HSLOGO=(s=34)=>{const id='hl'+(++HSID);return`<svg class="hslogo" height="
 const PWR={ST:[['gucSutu','lav'],['roketSut','siuuu'],['nisanci','kaptan'],['sokDalgasi','goktasi'],['karaDelik','supernova'],['sisme','devTunc']],W:[['atilma','pike'],['turbo','isikHizi'],['hayalet','aynalar'],['isinlanma','golgeAdimi'],['solo','kecimodu'],['ruzgar','kasirga']],AM:[['falso','buyuluKivrim'],['miknatis','superMiknatis'],['boslukBul','tikitaka'],['frikik','uzakSut'],['ruzgar','kontraAtak'],['yavasZaman','zamanDurdur']],CM:[['boslukBul','tikitaka'],['frikik','uzakSut'],['dondur','buzDevri'],['kokSal','derinKok'],['mudahale','kaya'],['sasirt','kabus']],CB:[['kalkan','kaleDuvari'],['mudahale','kaya'],['sisme','devTunc'],['kokSal','derinKok'],['sokDalgasi','goktasi']],FB:[['turbo','isikHizi'],['hayalet','aynalar'],['kalkan','kaleDuvari'],['atilma','pike'],['mudahale','kaya']]};
 const PWG={SNT:'ST',SLK:'W',SĞK:'W',SLO:'W',SĞO:'W',OOS:'AM',MO:'CM',DOS:'CM',STP:'CB',SLB:'FB',SĞB:'FB'};
 const NUMS={KL:[1,12,25],STP:[4,5,3,15,14,33],SLB:[3,21,33],SĞB:[2,22,24],DOS:[6,16,26],MO:[8,18,28],OOS:[10,20,23],SLO:[11,17,77],SĞO:[7,27,70],SLK:[11,7,17,77],SĞK:[7,11,70],SNT:[9,19,99,29]};
-const LIGS=[],TEAMS=[],CHARS=[];
+const LIGS=[],TEAMS=[],CHARS=[],RAWID=new Map();
+// takım reytingi: ilk 6 (1 kaleci + 5)
+const rateTeam=T=>{const P=T.p.map(i=>CHARS[i]),av=(g,n)=>{const x=P.filter(c=>c.g===g).sort((a,b)=>b.ovr-a.ovr).slice(0,n);return x.length?x.reduce((a,c)=>a+c.ovr,0)/x.length:70};
+   T.att=Math.round(av('F',2)*.65+Math.max(av('M',1),av('F',1))*.35);T.mid=Math.round(av('M',3));T.def=Math.round(av('D',3)*.7+av('K',1)*.3);
+   const all=P.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11);T.ovr=Math.round(all.reduce((a,c)=>a+c.ovr,0)/all.length);
+   T.stars=clamp(Math.round((T.ovr-64)/2.3)/2,.5,5)};
+let SHN=0;
 {const hash=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))%99991;return h};
 for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
- for(const[name,code,c1,c2,ps]of ts){const T={i:TEAMS.length,id:code,name,code,c1,c2,lig:L,p:[]};TEAMS.push(T);L.t.push(T.i);const nums=new Set();
-  const pre=ps.map(q=>q.split('|')).map(q=>{const f=FAMOUS[code+':'+q[0]]||FAMOUS[q[0]];if(f){const[id,nm]=f.split(':');q.fid=id;if(nm)q[0]=nm;nums.add(LEGACY[id][0])}return q});
-  for(const q of pre){const[nm,pos,ov,st,hs,alt,ex]=q,s=st.split(' ').map(Number);let ovr=+ov;const lg=q.fid?LEGACY[q.fid]:null,gk=pos==='KL';
+ for(const[name,code,c1,c2,ps,sh]of ts){const T={i:TEAMS.length,sh:sh??SHN++%4,id:code,name,code,c1,c2,lig:L,p:[]};TEAMS.push(T);L.t.push(T.i);const nums=new Set();
+  const pre=ps.map(q=>q.split('|')).map(q=>{q.raw=q[0];const f=FAMOUS[code+':'+q[0]]||FAMOUS[q[0]];if(f){const[id,nm]=f.split(':');q.fid=id;if(nm)q[0]=nm;nums.add(LEGACY[id][0])}return q});
+  for(const q of pre){const[nm,pos,ov,st,hs,alt,ex]=q;RAWID.set(code+':'+q.raw,CHARS.length);const s=st.split(' ').map(Number);let ovr=+ov;const lg=q.fid?LEGACY[q.fid]:null,gk=pos==='KL';
    // Beşiktaş biraz daha güçlü; Kökçü yıldız, Onuachu oyunun en kötüsü
    if(code==='BJK'){ovr=Math.min(99,ovr+3);for(let i=0;i<6;i++)s[i]=Math.min(99,s[i]+3)}
    if(q.fid==='kokcu'){ovr+=3;for(let i=0;i<6;i++)s[i]=Math.min(99,s[i]+4)}
@@ -66,11 +72,8 @@ for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
     if(q.fid==='kokcu')Object.assign(c,{spd:1.06,kick:1.1,cdMul:.75,star:true});
     if(q.fid==='onuachu')Object.assign(c,{spd:.84,kick:.8,cdMul:1.35,weak:true,drb:.5})}
    T.p.push(c.i);CHARS.push(c)}
-  // takım reytingi: ilk 6 (1 kaleci + 5)
-  const P=T.p.map(i=>CHARS[i]),av=(g,n)=>{const x=P.filter(c=>c.g===g).sort((a,b)=>b.ovr-a.ovr).slice(0,n);return x.length?x.reduce((a,c)=>a+c.ovr,0)/x.length:70};
-  T.att=Math.round(av('F',2)*.65+Math.max(av('M',1),av('F',1))*.35);T.mid=Math.round(av('M',3));T.def=Math.round(av('D',3)*.7+av('K',1)*.3);
-  const all=P.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11);T.ovr=Math.round(all.reduce((a,c)=>a+c.ovr,0)/all.length);
-  T.stars=clamp(Math.round((T.ovr-64)/2.3)/2,.5,5)}}}
+  rateTeam(T)}}}
+for(const k in NAT){const[name,code,cc,c1,c2]=k.split('|'),L=LIGS.find(l=>l.id==='mil')||(LIGS.splice(-1,0,{id:'mil',n:'Milli Takımlar',t:[]}),LIGS.at(-2)),T={i:TEAMS.length,sh:2,id:code,name,code,cc,c1,c2,lig:L,p:NAT[k].split(',').map(q=>RAWID.get(q))};TEAMS.push(T);L.t.push(T.i);rateTeam(T)}
 const charById=id=>{const i=CHARS.findIndex(c=>c.id===id);return i<0?null:i};
 const fieldOf=t=>TEAMS[t].p.filter(i=>CHARS[i].g!=='K'),gksOf=t=>TEAMS[t].p.filter(i=>CHARS[i].g==='K');
 const TOPS=CHARS.filter(c=>c.g!=='K'&&c.ovr>=82&&!c.icon&&!c.sp).map(c=>c.i);

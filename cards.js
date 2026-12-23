@@ -9,10 +9,17 @@ const isIcon=ci=>!!CHARS[ci].icon,ser=ci=>SER[CHARS[ci].sp],ICOL=['#f6d98b','#ff
 const tier=ci=>{if(CHARS[ci].sp)return 3;const o=CHARS[ci].ovr;return o>=86?3:o>=80?2:o>=72?1:0};
 const KP=[[],[],[],[]],KPK=[[],[],[],[]];CHARS.forEach(c=>c.icon||c.sp||(c.g==='K'?KPK:KP)[tier(c.i)].push(c.i));
 /* w = bronz, gümüş, altın, hyper ihtimali (%); min = paketteki en iyi kartın alt sınırı; ik ve sp ikon ve özel seri ihtimali */
-const PKS={bronz:{n:'Bronz',k:4,w:[62,34,4,0],min:0,ik:0,sp:0},gumus:{n:'Gümüş',k:5,w:[14,70,15,1],min:76,ik:2,sp:6},altin:{n:'Altın',k:5,w:[0,68,29,3],min:81,ik:9,sp:22},hyper:{n:'Hyper',k:5,w:[0,36,51,13],min:85,ik:26,sp:46}};
+const PKS={bronz:{n:'Bronz',k:4,w:[62,34,4,0],min:0,ik:0,sp:0},gumus:{n:'Gümüş',k:5,w:[14,70,15,1],min:76,ik:2,sp:6},altin:{n:'Altın',k:5,w:[0,68,29,3],min:81,ik:9,sp:22},hyper:{n:'Hyper',k:5,w:[0,36,51,13],min:85,ik:27,sp:50,oz:60,wk:35}};
+/* walkout alan kart: 90 ve üstü. wk = pakette walkout çıkma ihtimali (%) */
+const star=x=>CHARS[x].ovr>=90;
 const KSET={3:['gumus','altin','hyper'],4:['bronz','gumus','altin','hyper'],5:['bronz','gumus','altin','altin','hyper']};
 /* bir paketin kartları, en iyisi sonda. İlk paketten mutlaka kaleci çıkar, bir tarafa en çok iki kaleci gelir */
 function kDraw(D,p,t){
+ const w=PKS[t].wk;if(w==null)return kPull(D,p,t);
+ const want=rnd()*100<w,u=[...D.used];let L;
+ for(let i=0;i<60;i++){D.used.clear();for(const x of u)D.used.add(x);L=kPull(D,p,t);if(L.some(star)===want)break}
+ return L}
+function kPull(D,p,t){
  const P=PKS[t],me=D.sq[p],out=[],gk=()=>me.concat(out).filter(i=>CHARS[i].g==='K').length,roll=()=>{let r=rnd()*100,k=0;while(k<3&&(r-=P.w[k])>=0)k++;return k};
  const take=src=>{const a=src.filter(i=>!D.used.has(i));const c=pick(a);for(const i of KIN(c))D.used.add(i);out.push(c)};
  if(!gk())take(KPK[t==='bronz'?rnd()<.5?0:1:rnd()<.7?1:2]);
@@ -81,13 +88,13 @@ function kartTurn(D){
   unlock('paket');if(D.sq[0].some(isIcon))setTimeout(()=>unlock('ikon'),3400);if(D.sq[0].some(i=>tier(i)===3))setTimeout(()=>unlock('efsane'),2600);
   const v=[0,1].map(q=>kBest(D.sq[q],D.n));M.innerHTML=`<h2>Paketler bitti</h2><div class="kdV"><b>${v[0]}</b><span>en iyi kadro</span><b>${v[1]}</b></div><p>Çıkan oyunculardan ${D.n} kişilik kadronu kur.</p><button data-nav class="btn primary" data-act="go">Kadronu kur</button><button data-nav class="btn text" data-act="quit">Ana menü</button>`;
   bind({go:()=>kartSquads(D),quit:()=>showMain()});M.querySelector('[data-act="go"]').focus({preventScroll:true});return}
- M.innerHTML=`<h2>${D.names[p]}${ai?' açıyor':''}<small>${(D.k>>1)+1}. paket, ${PKS[t].n}${PKS[t].ik?`, %${Math.round(PKS[t].ik+(100-PKS[t].ik)*PKS[t].sp/100)} ikon ya da özel kart`:''}</small></h2><button data-nav class="pbig" aria-label="Paketi aç" ${ai?'tabindex="-1"':''}>${pack(t,17.5)}</button><p class="phint">${ai?'&nbsp;':'Açmak için pakete dokun'}</p>`;
+ M.innerHTML=`<h2>${D.names[p]}${ai?' açıyor':''}<small>${(D.k>>1)+1}. paket, ${PKS[t].n}${PKS[t].ik?`, %${PKS[t].oz||Math.round(PKS[t].ik+(100-PKS[t].ik)*PKS[t].sp/100)} ikon ya da özel kart`:''}</small></h2><button data-nav class="pbig" aria-label="Paketi aç" ${ai?'tabindex="-1"':''}>${pack(t,17.5)}</button><p class="phint">${ai?'&nbsp;':'Açmak için pakete dokun'}</p>`;
  const B=M.querySelector('.pbig'),next=()=>{if(!live())return;D.k++;sfx.ui();kartTurn(D)};
  B.addEventListener('pointerenter',()=>{if(!opened&&!ai)sfx.packTouch()});
  const foot=()=>{const F=M.querySelector('.pbtn');if(!F)return;F.innerHTML=ai?(left?'':'<button data-nav class="btn secondary" data-b="next">Devam</button>'):left?'<button data-nav class="btn secondary" data-b="all">Hepsini çevir</button>':`<button data-nav class="btn primary" data-b="next">${D.k+1>=D.ord.length?'Bitir':'Sıra '+(D.two?D.names[1-p]+"'de":'rakipte')}</button>`;
   F.querySelector('[data-b="all"]')?.addEventListener('click',all);const N=F.querySelector('[data-b="next"]');if(N){N.addEventListener('click',next);N.focus({preventScroll:true})}};
  const fx=new PFx(R);
- const PC=TCOL[{bronz:0,gumus:1,altin:2,hyper:3}[t]],star=x=>CHARS[x].ovr>=85;
+ const PC=TCOL[{bronz:0,gumus:1,altin:2,hyper:3}[t]];
  const flip=async b=>{if(!live()||busy||b.dataset.on)return;const x=L[+b.dataset.i],T=tier(x);b.dataset.on=1;busy=true;
   const put=()=>{b.innerHTML=kCard(x,+b.dataset.px);b.classList.add('t'+T)};
   if(calm())put();else{const up=[1.060,1.080,1.130,1.200][T];await b.animate([{transform:'none'},{transform:`translateY(-8px) scale(${up}) rotateY(90deg)`}],{duration:130+T*25,easing:'ease-in'}).finished;if(!live())return;put();sfx.cardFlip(T);b.animate([{transform:`translateY(-8px) scale(${up}) rotateY(-90deg)`},{transform:`translateY(-6px) scale(${up}) rotateY(0)`,offset:.5},{transform:'none'}],{duration:380+T*70,easing:'cubic-bezier(.22,1,.36,1)'});
