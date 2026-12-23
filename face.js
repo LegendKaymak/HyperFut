@@ -43,7 +43,7 @@ function faceSet(k){const cyc=(a,v)=>a[(a.indexOf(v)+1)%a.length];if(k==='cm')S.
 function faceMove(p,d){const s=FC.st[p],T=TEAMS[s.team],W2=(a,v)=>a[(a.indexOf(v)+d+a.length)%a.length];
  if(s.row===0){s.team=LIGS[(LIGS.indexOf(T.lig)+d+LIGS.length)%LIGS.length].t[0]}else if(s.row===1){s.team=W2(T.lig.t,s.team)}else s.ci=W2(byOvr(s.team),s.ci);
  if(FC.mode==='player'&&s.row<2)s.ci=byOvr(s.team)[0];sfx.selectMove();faceDraw(p,d,s.row)}
-function faceRnd(p){if(!faceMay(p))return;const s=FC.st[p];if(FC.mode==='player'){s.ci=pick(TOPS);s.team=CHARS[s.ci].team}else s.team=pick(TEAMS).i;sfx.selectMove();faceDraw(p,1,1)}
+function faceRnd(p){if(!faceMay(p))return;const s=FC.st[p];if(FC.mode==='player'){s.ci=pick(TOPS);s.team=CHARS[s.ci].team}else s.team=pick(RTEAMS).i;sfx.selectMove();faceDraw(p,1,1)}
 function faceOk(p){const s=FC.st[p];if(FC.done||!faceMay(p))return;const o=FC.st[1-p];if(FC.mode==='player'&&!FC.solo&&o.ready&&o.ci===s.ci){toast('Bu oyuncu rakipte');sfx.uiMove();return}
  s.ready=true;sfx.selectConfirm();if(FC.solo||FC.st.every(x=>x.ready)){FC.done=true;const F1=FC;faceDraw(0);faceDraw(1);VS_T=setTimeout(()=>F1.onDone(F1.st.map(x=>F1.mode==='player'?x.ci:x.team)),520)}else{faceDraw(0);faceDraw(1)}}
 function faceBack(p){if(FC.done)return;const r=p!=null?FC.st[p]:FC.st[1].ready?FC.st[1]:FC.st[0];if(r.ready){r.ready=false;sfx.uiMove();faceDraw(0);faceDraw(1)}else FC.onBack()}

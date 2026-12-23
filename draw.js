@@ -26,14 +26,14 @@ function jersey(c,num,x,y,r,col,dark){
 }
 function drawDisc(c,x,y,r,ch,col,opts={}){
  if(c!==MAIN)return paintDisc(c,x,y,r,ch,col,opts);
- const T=col||ch,q=VIEW.k*VP.z*(G&&G.cam.zoom>1?1.1:1),R=Math.round(r*4)/4,s=R*2.9,k=[T.color,T.c2,T.pat,ch.num,opts.ring||'',opts.kick?1:0,R,q.toFixed(2)].join('|'),im=sprite(k,s*q,s*q,g=>{g.scale(q,q);paintDisc(g,s/2,s/2,R,ch,col,opts)});c.drawImage(im,x-s/2,y-s/2,s,s)}
+ const T=col||ch,q=VIEW.k*VP.z*(G&&G.cam.zoom>1?1.1:1),R=Math.round(r*4)/4,s=R*2.9,k=[ch.icon?1:0,T.color,T.c2,T.pat,ch.num,opts.ring||'',opts.kick?1:0,R,q.toFixed(2)].join('|'),im=sprite(k,s*q,s*q,g=>{g.scale(q,q);paintDisc(g,s/2,s/2,R,ch,col,opts)});c.drawImage(im,x-s/2,y-s/2,s,s)}
 function paintDisc(c,x,y,r,ch,col,opts={}){
  const T=col||ch;c.save();
  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x+r*.2,y+r*.33,r,r*.85,0,0,6.283);c.fill();
  const g=c.createRadialGradient(x-r*.4,y-r*.45,r*.1,x,y,r);g.addColorStop(0,shade(T.color,.22));g.addColorStop(.6,T.color);g.addColorStop(1,shade(T.color,-.22));
  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();
  if(T.pat&&!opts.ring){c.save();c.clip();kitPaint(c,T.pat,x-r,y-r,r*2,T.c2);c.restore()}
- c.beginPath();c.arc(x,y,r+r*.03,0,6.283);c.lineWidth=r*.12;c.strokeStyle='rgba(4,8,6,.62)';c.stroke();c.beginPath();c.arc(x,y,r-r*.05,0,6.283);c.lineWidth=opts.kick?r*.22:r*.12;c.strokeStyle=opts.kick?'#ffffff':'rgba(255,255,255,.82)';c.stroke();
+ c.beginPath();c.arc(x,y,r+r*.03,0,6.283);c.lineWidth=r*.12;c.strokeStyle='rgba(4,8,6,.62)';c.stroke();c.beginPath();c.arc(x,y,r-r*.05,0,6.283);c.lineWidth=opts.kick?r*.22:r*.12;c.strokeStyle=opts.kick?'#ffffff':ch.icon?'#f0cf7e':'rgba(255,255,255,.82)';c.stroke();
  if(opts.ring){c.strokeStyle=opts.ring;c.lineWidth=r*.12;c.beginPath();c.arc(x,y,r*.8,0,6.283);c.stroke()}
  const lt=lum(T.color)>.62;jersey(c,ch.num??'',x,y,r,lt?'#151a24':'#ffffff',T.pat?T.color:lt?'rgba(255,255,255,.55)':'rgba(0,0,0,.45)');
  c.restore();
@@ -55,15 +55,23 @@ function drawPitch(){
  for(const s of[0,1]){const nh=G&&G.netHit&&G.netHit.s===s?G.netHit:null,nt=nh?(performance.now()-nh.t)/1000:9,bx=s?W+GD:-GD;if(nt<1.3){const q=22*Math.exp(-3*nt)*Math.cos(nt*15);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx,GY1);ctx.quadraticCurveTo(bx+(s?1:-1)*q,nh.y,bx,GY2);ctx.stroke()}
   if(G&&G.phase!=='pens'&&(G.wall[s]>0||G.shield[s]>0)){const k=G.wall[s]>0;ctx.save();ctx.globalAlpha=.5+.3*Math.sin(G.frame*.25);ctx.strokeStyle=k?'#ffcc4d':TEAM[s].light;for(const[lw,al]of[[k?18:14,.25],[k?11:8,.45],[k?6:4,1]]){ctx.globalAlpha=al*(.7+.3*Math.sin(G.frame*.25));ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(s?W:0,GY1);ctx.lineTo(s?W:0,GY2);ctx.stroke()}ctx.restore()}}
 }
+// çim dokusu: bir kez üretilir, desen olarak döşenir
+let TURF=null;
+function turf(){if(TURF)return TURF;const c=mkCv(256,256),x=c.getContext('2d');let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;x.lineWidth=1;for(let i=0;i<5200;i++){const a=r()*256,b=r()*256,l=2+r()*4;x.strokeStyle=r()<.5?`rgba(255,255,220,${(.03+r()*.07).toFixed(3)})`:`rgba(0,20,0,${(.05+r()*.12).toFixed(3)})`;x.beginPath();x.moveTo(a,b);x.lineTo(a+(r()-.5)*2,b-l);x.stroke()}return TURF=c}
 function paintPitch(){
  const A=arena(),x0=-MARGIN,y0=-MARGIN,w=W+MARGIN*2,h=H+MARGIN*2;
  ctx.save();rrect(ctx,x0,y0,w,h,22);ctx.fillStyle=A.grass[1];ctx.fill();ctx.clip();
  if(A.wood){for(let i=0;i<26;i++){ctx.fillStyle=i%2?'#d29d63':'#dca86f';ctx.fillRect(x0,y0+i*h/26,w,h/26+.5)}}
  else for(let i=0;i<12;i++){ctx.fillStyle=i%2?A.grass[0]:A.grass[1];ctx.fillRect(i*W/12,-MARGIN,W/12+.5,h)}
+ if(!A.wood){for(let i=0;i<8;i+=2){ctx.fillStyle='rgba(255,255,255,.022)';ctx.fillRect(x0,i*H/8,w,H/8)}ctx.fillStyle=ctx.createPattern(turf(),'repeat');ctx.fillRect(x0,y0,w,h);
+  // kale önü ve orta nokta: aşınmış çim
+  for(const[a,b,q]of[[0,CY,80],[W,CY,80],[CX,CY,46]]){const g=ctx.createRadialGradient(a,b,4,a,b,q);g.addColorStop(0,'rgba(200,190,120,.13)');g.addColorStop(1,'rgba(200,190,120,0)');ctx.fillStyle=g;ctx.fillRect(a-q,b-q,q*2,q*2)}}
+ // dört köşedeki projektörlerin sahaya düşen ışığı
+ if(A.crowd)for(const[a,b]of[[0,0],[W,0],[0,H],[W,H]]){const q=W*.42,g=ctx.createRadialGradient(a,b,0,a,b,q);g.addColorStop(0,'rgba(235,255,240,.15)');g.addColorStop(1,'rgba(235,255,240,0)');ctx.fillStyle=g;ctx.fillRect(x0,y0,w,h)}
  const lg=ctx.createRadialGradient(CX,CY,60,CX,CY,640*FS);lg.addColorStop(0,A.light);lg.addColorStop(1,'rgba(0,0,0,.3)');ctx.fillStyle=lg;ctx.fillRect(x0,y0,w,h);
  ctx.restore();
  ctx.strokeStyle=A.line;ctx.lineWidth=2.5;ctx.strokeRect(0,0,W,H);
- ctx.beginPath();ctx.moveTo(CX,0);ctx.lineTo(CX,H);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(CX,0);ctx.lineTo(CX,H);for(const[a,b,t]of[[0,0,0],[W,0,1.571],[W,H,3.142],[0,H,4.712]]){ctx.moveTo(a+Math.cos(t)*15,b+Math.sin(t)*15);ctx.arc(a,b,15,t,t+1.571)}ctx.stroke();
   ctx.beginPath();ctx.arc(CX,CY,CIRC,0,6.283);ctx.stroke();
  ctx.fillStyle=A.line;ctx.beginPath();ctx.arc(CX,CY,3.5,0,6.283);ctx.fill();const pk=PBOX/160;
  for(const s of[0,1]){const x=s?W:0,o=s?-1:1;ctx.strokeRect(Math.min(x,x+o*PBOX),CY-150*pk,PBOX,300*pk);ctx.strokeRect(Math.min(x,x+o*58*pk),CY-100*pk,58*pk,200*pk);

@@ -40,7 +40,7 @@ function drawPick(){
  upd();
  UI.querySelectorAll('[data-lig]').forEach(b=>b.addEventListener('click',()=>{sfx.uiMove();goLig(+b.dataset.lig)}));
  UI.querySelectorAll('.ttile,.ptile').forEach(b=>b.addEventListener('click',e=>{sfx.unlock();const same=b.classList.contains('cur');if(same&&(e.detail===0||e.detail>0)){ok();return}sfx.selectMove();PK.setCur(b)}));
- bind({back:()=>BACK(),teams:()=>{k.stage='team';drawPick()},ok:()=>ok(),rnd:()=>{const t=pick(TEAMS).i;k.team=t;k.lig=LIGS.indexOf(TEAMS[t].lig);if(k.mode==='player'){let c;do{c=pick(TOPS)}while(c===k.exclude);k.ci=c;k.team=CHARS[c].team;k.lig=LIGS.indexOf(TEAMS[k.team].lig);k.stage='player'}drawPick()}});
+ bind({back:()=>BACK(),teams:()=>{k.stage='team';drawPick()},ok:()=>ok(),rnd:()=>{const t=pick(RTEAMS).i;k.team=t;k.lig=LIGS.indexOf(TEAMS[t].lig);if(k.mode==='player'){let c;do{c=pick(TOPS)}while(c===k.exclude);k.ci=c;k.team=CHARS[c].team;k.lig=LIGS.indexOf(TEAMS[k.team].lig);k.stage='player'}drawPick()}});
  (UI.querySelector('.ttile.cur,.ptile.cur'))?.focus({preventScroll:true});UI.querySelector('.cur')?.scrollIntoView({block:'nearest'});
 }
 /* iki taraf için oyuncu seçtir → picks [ci,ci] (küçük saha modları) */
@@ -128,13 +128,13 @@ function draftStart(){
 /* eski PES usulü: havuz seç → rastgele kadro → 3 tur takas */
 function draftPools(D,p){
  D.pool=D.pool||[[],[]];const P=D.pool[p]=[];BACK=()=>p?draftPools(D,0):showOptionsStep();
- const T=[...LIGS.map((l,i)=>[i,l.n]),[-1,'Dünya yıldızları']];
+ const T=[...LIGS.slice(0,-1).map((l,i)=>[i,l.n]),[-1,'Dünya yıldızları']];
  const next=()=>{if(!p&&D.two)draftPools(D,1);else{if(!D.two)D.pool[1]=T.map(t=>t[0]).sort(()=>rnd()-.5).slice(0,3);draftDeal(D)}};
  mount('draft',`<div class="df"><div class="pkTop"><span class="kp k${p+1}">${p+1}</span><b>${D.names[p]}</b><i>Kadron hangi 3 havuzdan gelsin?</i><em>${D.n} kişilik</em></div><div class="dpools">${T.map(([i,n])=>`<button data-nav data-pl="${i}"><span>${i<0?icon('trophy',34):LIGS[i].t.slice(0,3).map(t=>crest(t,34)).join('')}</span><b>${n}</b></button>`).join('')}</div><div class="pkF"><button data-nav class="btn text" data-act="back">Geri</button><button data-nav class="btn primary" data-act="ok" disabled>3 havuz seç</button></div></div>`);
  UI.querySelectorAll('[data-pl]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pl,k=P.indexOf(i);if(k>=0)P.splice(k,1);else if(P.length<3)P.push(i);else{sfx.uiMove();return}b.classList.toggle('on',P.includes(i));sfx.selectMove();const ok=UI.querySelector('[data-act="ok"]');ok.disabled=P.length<3;ok.textContent=P.length<3?`${3-P.length} havuz daha`:'Kadroyu çek'}));
  bind({back:()=>BACK(),ok:()=>next()});focusFirst();
 }
-function poolPick(pl,gk,used){const src=pl.flatMap(i=>i<0?(gk?CHARS.filter(c=>c.g==='K'&&c.ovr>=82).map(c=>c.i):TOPS):LIGS[i].t.flatMap(t=>gk?gksOf(t):fieldOf(t).slice(0,13))).filter(i=>!used.has(i));let b=null;for(let k=0;k<2;k++){const c=pick(src);if(b==null||CHARS[c].ovr>CHARS[b].ovr)b=c}used.add(b);return b}
+function poolPick(pl,gk,used){const src=pl.flatMap(i=>i<0?(gk?CHARS.filter(c=>c.g==='K'&&c.ovr>=82&&!c.icon).map(c=>c.i):TOPS):LIGS[i].t.flatMap(t=>gk?gksOf(t):fieldOf(t).slice(0,13))).filter(i=>!used.has(i));const ic=!gk&&pl.includes(-1)&&rnd()<.05&&ICONS.filter(i=>!used.has(i)&&CHARS[i].g!=='K');if(ic&&ic.length){const c=pick(ic);used.add(c);return c}let b=null;for(let k=0;k<2;k++){const c=pick(src);if(b==null||CHARS[c].ovr>CHARS[b].ovr)b=c}used.add(b);return b}
 function draftDeal(D){const used=new Set();D.used=used;for(let i=0;i<D.n;i++)for(const p of[0,1])D.sq[p].push(poolPick([pick(D.pool[p])],i===0,used));D.round=1;draftShow(D,'Kadrolar çekildi',null,()=>draftTrade(D,0,[]))}
 function draftShow(D,title,notes,go,btn='Takasa geç'){
  BACK=()=>showMain();const line=p=>`<div class="dline"><div class="dn"><b style="color:${DEFTEAMS[p].ui}">${D.names[p]}</b>${dTeam(D.sq[p])}</div><div class="dcards">${D.sq[p].map((c,i)=>kTile(c,9.4,`tabindex="-1" style="animation-delay:${i*90+p*60}ms"`,'deal')).join('')}</div></div>`;
@@ -160,7 +160,7 @@ function resolve(D,ch){const N=[],moved=new Set();for(const p of rnd()<.5?[0,1]:
  D.round++;const more=D.round<=3;draftShow(D,more?`Takas sonucu`:'Takaslar bitti',N.join(' · '),()=>more?draftTrade(D,0,[]):draftGo(D),more?`${D.round}. tur`:'Maça çık')}
 /* sırayla seçmeli draft */
 function draftSnake(D){
- const used=new Set(),gk=[0,1,2,3].map(()=>poolPick([-1],true,used)),fl=[];while(fl.length<(D.n-1)*2+6)fl.push(poolPick(rnd()<.6?[-1]:[rnd()*LIGS.length|0],false,used));
+ const used=new Set(),gk=[0,1,2,3].map(()=>poolPick([-1],true,used)),fl=[];while(fl.length<(D.n-1)*2+6)fl.push(poolPick(rnd()<.6?[-1]:[rnd()*(LIGS.length-1)|0],false,used));
  const T=[...fl.sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr),...gk.sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr)],ord=[];for(let i=0;i<D.n;i++)ord.push(...(i%2?[1,0]:[0,1]));let k=0;BACK=()=>showMain();
  const can=(p,c)=>{const g=CHARS[c].g==='K',has=D.sq[p].some(i=>CHARS[i].g==='K');return g?!has:has||D.sq[p].length<D.n-1};
  const take=(p,c)=>{D.sq[p].push(c);T.splice(T.indexOf(c),1);k++;sfx.selectConfirm();draw()};

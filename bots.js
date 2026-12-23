@@ -13,6 +13,7 @@ const IC={t:0,x:0,y:0};
 function meet(p,P,out){const v=Math.max(.3,paceOf(p)),rc=p.r+BR,n=P.length/2,fz=p.frozen||0;for(let t=0;t<n;t+=2){const dx=P[t*2]-p.x,dy=P[t*2+1]-p.y,d=Math.hypot(dx,dy),al=d>1?(dx*p.vx+dy*p.vy)/d:0;if(Math.max(0,d-rc)/v+(d>rc+6?(v-al)*2.2:0)+fz<=t){out.t=t;out.x=P[t*2];out.y=P[t*2+1];return out}}out.x=P[n*2-2];out.y=P[n*2-1];out.t=n+Math.max(0,Math.hypot(out.x-p.x,out.y-p.y)-rc)/v;return out}
 const eta=(p,x,y)=>{const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),v=Math.max(.3,paceOf(p));return Math.max(0,d-p.r-BR)/v+(d>1?(v-(dx*p.vx+dy*p.vy)/d)*2:0)};
 /* takım başına: topa ilk ve ikinci varacak oyuncular (3 karede bir) */
+const IDL={g:null,n:0,f:0};
 const RACE=[{f:-9},{f:-9}];
 function race(t){const R=RACE[t];if(R.g===G&&G.frame-R.f<3&&G.frame>=R.f)return R;const P=predict(0);let a=null,b=null,ta=1e9,tb=1e9;for(const p of plist()){if(p.team!==t||p.role!=='field')continue;let e=meet(p,P,IC).t;if(p===R.a)e-=4;if(e<ta){b=a;tb=ta;a=p;ta=e}else if(e<tb){b=p;tb=e}}R.f=G.frame;R.g=G;R.a=a;R.b=b;R.ta=ta;R.tb=tb;return R}
 /* insan takım arkadaşı ne yapıyor? own: top onda, go: topa gidiyor, eta: varış süresi */
@@ -126,6 +127,9 @@ function brain(p){
    const dh=Math.hypot(p.x-rb.x,p.y-rb.y);if(dh<78){tx+=(p.x-rb.x)/(dh||1)*60;ty+=(p.y-rb.y)/(dh||1)*60}}
   // önüne düşen topu kaçırma
   if(reach&&!(hh&&hh.own)){const a=(rb.x-p.x)*p.dir;if(a>0&&!poss){kick=true;p.aim='pass'}}}
+ // kilitlenme: top uzun süre kıpırdamadıysa her takımın en yakını dolanmayı bırakır, topa dümdüz girer
+ if(G.phase==='play'){if(IDL.g!==G||G.frame<IDL.f){IDL.g=G;IDL.n=0;IDL.f=G.frame}if(G.frame!==IDL.f){IDL.f=G.frame;IDL.n=Math.abs(rb.vx)+Math.abs(rb.vy)<.16?IDL.n+1:0}
+  if(IDL.n>70&&(me.a===p&&!hum)){const dx=rb.x-p.x,dy=rb.y-p.y,l=Math.hypot(dx,dy)||1,bad=dx*p.dir<0&&u<.4;p.passT=null;tx=rb.x+dx/l*30+(bad?-dy/l*16:0);ty=rb.y+dy/l*30+(bad?dx/l*16:0);kick=reach&&!bad;p.aim='';p.ai.dT=0}}
  steer(p,tx,ty);if(kick)p.kickBuf=6;
  if(G.phase==='play'&&p.ch.active)aiAbility(p,ctx);
 }

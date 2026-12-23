@@ -47,12 +47,12 @@ const LIGS=[],TEAMS=[],CHARS=[];
 for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
  for(const[name,code,c1,c2,ps]of ts){const T={i:TEAMS.length,id:code,name,code,c1,c2,lig:L,p:[]};TEAMS.push(T);L.t.push(T.i);const nums=new Set();
   const pre=ps.map(q=>q.split('|')).map(q=>{const f=FAMOUS[code+':'+q[0]]||FAMOUS[q[0]];if(f){const[id,nm]=f.split(':');q.fid=id;if(nm)q[0]=nm;nums.add(LEGACY[id][0])}return q});
-  for(const q of pre){const[nm,pos,ov,st,hs,alt]=q,s=st.split(' ').map(Number);let ovr=+ov;const lg=q.fid?LEGACY[q.fid]:null,gk=pos==='KL';
+  for(const q of pre){const[nm,pos,ov,st,hs,alt,ex]=q,s=st.split(' ').map(Number);let ovr=+ov;const lg=q.fid?LEGACY[q.fid]:null,gk=pos==='KL';
    // Beşiktaş biraz daha güçlü; Kökçü yıldız, Onuachu oyunun en kötüsü
    if(code==='BJK'){ovr=Math.min(99,ovr+3);for(let i=0;i<6;i++)s[i]=Math.min(99,s[i]+3)}
    if(q.fid==='kokcu'){ovr+=3;for(let i=0;i<6;i++)s[i]=Math.min(99,s[i]+4)}
    if(q.fid==='onuachu'){ovr=41;s.splice(0,6,24,31,28,22,19,52)}
-   let num=lg?lg[0]:0;if(!num){for(const n of NUMS[pos])if(!nums.has(n)){num=n;break}if(!num){num=13;while(nums.has(num))num++}nums.add(num)}
+   let num=lg?lg[0]:ex?parseInt(ex):0;if(!num){for(const n of NUMS[pos])if(!nums.has(n)){num=n;break}if(!num){num=13;while(nums.has(num))num++}nums.add(num)}
    const styles=[];for(let i=0;i<hs.length;i+=3)styles.push([hs.slice(i,i+2),+hs[i+2]]);
    if(!styles.length){const b=s.indexOf(Math.max(...s));styles.push([gk?'pa':['si','ro','la','ca','av','ta'][b],1])}
    if(ovr>=86)styles[0][1]=Math.min(3,styles[0][1]+1);styles.sort((a,b)=>b[1]-a[1]);
@@ -60,7 +60,7 @@ for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
    const h=hash(code+nm),pw=gk?null:lg?[lg[2],lg[3]]:PWR[PWG[pos]][h%PWR[PWG[pos]].length];
    const top=s.indexOf(Math.max(s[0],s[1],s[3],s[5]));
    const c={i:CHARS.length,id:q.fid||code+'-'+nm,name:nm,num,pos,alt:alt?alt.split(' '):[],g:POSG[pos],ovr,s,hs:styles,team:T.i,color:c1,dark:shade(c1,-.5),light:shade(c1,.6),style:name+' · '+POSN[pos],passive:gk?null:lg?lg[1]:{0:'hizli',1:'sert',3:h%2?'yapiskan':'cevik',5:'dev'}[top]||'cevik',active:pw&&pw[0],hyper:pw&&pw[1]};
-   c.ui=uiCol(c1);
+   c.ui=uiCol(c1);if(ex){c.icon=true;c.cc=ex.split(' ')[1];c.ui='#f0cf7e'}
    if(gk){c.kick=1;c.spd=1;c.mass=1;c.drb=1}
    else{c.spd=1+(s[0]-78)*.0045;c.kick=1+(s[1]-76)*.0042;c.drb=1+(s[3]-77)*.022;c.mass=1+(s[5]-73)*.009;
     if(q.fid==='kokcu')Object.assign(c,{spd:1.06,kick:1.1,cdMul:.75,star:true});
@@ -73,7 +73,9 @@ for(const[lid,ln,ts]of RAW){const L={id:lid,n:ln,t:[]};LIGS.push(L);
   T.stars=clamp(Math.round((T.ovr-64)/2.3)/2,.5,5)}}}
 const charById=id=>{const i=CHARS.findIndex(c=>c.id===id);return i<0?null:i};
 const fieldOf=t=>TEAMS[t].p.filter(i=>CHARS[i].g!=='K'),gksOf=t=>TEAMS[t].p.filter(i=>CHARS[i].g==='K');
-const TOPS=CHARS.filter(c=>c.g!=='K'&&c.ovr>=82).map(c=>c.i);
+const TOPS=CHARS.filter(c=>c.g!=='K'&&c.ovr>=82&&!c.icon).map(c=>c.i);
+// ikonlar rastgele seçimlere girmez; paketten çıkar ya da elle seçilir
+const ICONS=CHARS.filter(c=>c.icon).map(c=>c.i),RTEAMS=TEAMS.filter(t=>t.id!=='İKO');
 // karakter modu: klasik (özelliksiz), guc (özel güçler), hyper (HyperStyle)
 const CMODES=[['klasik','Klasik','Özelliksiz; sadece FC 27 değerleri'],['guc','Özel Güç','Yetenek + Hyper'],['hyper','HyperStyle','Her futbolcunun kendi stilleri']];
 const CMN=Object.fromEntries(CMODES.map(m=>[m[0],m[1]]));

@@ -13,7 +13,7 @@ function homeChrome(step){const steps=['Mod','Oyuncu','Ayarlar','Kadro'];
  <div class="homeIcons"><button data-nav data-act="stats" class="iconBtn" title="İstatistikler" aria-label="İstatistikler">${icon('stats',20)}</button><button data-nav data-act="settings" class="iconBtn" title="Ayarlar" aria-label="Ayarlar">${icon('settings',20)}</button></div>`}
 /* menü kareleri: her modun kendi sahnesi */
 function modeArt(id){
- if(id==='kart')return`<div class="art aK"><span>${kCard(charById('yamal'),8.4)}</span><span>${kCard(charById('kokcu'),8.4)}</span>${pack('hyper',10.2)}</div>`;
+ if(id==='kart')return`<div class="art aK"><span>${kCard(charById('İKO-Zidane'),8.4)}</span><span>${kCard(charById('kokcu'),8.4)}</span>${pack('hyper',10.2)}</div>`;
  const s=i=>{const v=S.sel[i]?charById(S.sel[i]):null;return v!=null&&CHARS[v].g!=='K'?v:charById(i?'osimhen':'kokcu')},a=s(0),b=s(1);
  if(id==='match')return`<div class="art aM" style="--x:${glow(CHARS[a].team)};--y:${glow(CHARS[b].team)}"><span>${pShirt(a,218)}</span><span>${pShirt(b,218)}</span></div>`;
  if(id==='big'){const P=[[11,50,0],[30,34,0],[33,68,0],[45,48,0],[89,50,1],[70,33,1],[66,70,1],[57,52,1]],t=[KTI.get('BJK'),KTI.get('GS')];return`<div class="art aB">${miniPitch(ARENAS[0])}${P.map(([x,y,k])=>`<i style="left:${x}%;top:${y}%">${shirt(t[k],{size:28,lite:true})}</i>`).join('')}</div>`}
@@ -332,7 +332,7 @@ function pollPads(){
 /* ----- dokunmatik kontroller ----- */
 function touchSkip(){if(!G||G.demo||SCREEN!=='match')return false;if(G.phase==='replay'){afterGoal(G.replay.team);return true}if(G.phase==='break'&&G.timer<3.4){G.timer=0;return true}return false}
 function updTouchVis(){const on=TOUCH.on&&SCREEN==='match'&&G&&!G.demo&&!G.paused&&G.phase!=='over'&&(G.phase==='pens'||G.players.some(q=>q.ctrl!=='ai'));document.body.classList.toggle('touchOn',!!on);
- if(on){const p=G.players.find(q=>q.main&&q.ctrl!=='ai');const ab=$('tAb');if(ab)ab.style.display=p&&p.ch.active?'':'none';if(p&&ab){const c=p.cd>0&&p.noCd<=0;ab.classList.toggle('cd',c);const t=c?String(Math.ceil(p.cd/60)):p.meter>=1?'HYPER':'Yetenek';if(ab.textContent!==t)ab.textContent=t}}
+ if(on){const p=G.players.find(q=>q.main&&q.ctrl!=='ai');const ab=$('tAb');if(ab)ab.style.display=p&&p.ch.active?'':'none';if(p&&ab){const c=p.cd>0&&p.noCd<=0;ab.classList.toggle('cd',c);const t=c?String(Math.ceil(p.cd/60)):p.meter>=1?'Hyper':'Yetenek';if(ab.textContent!==t)ab.textContent=t}}
  if(!on&&(TOUCH.mx||TOUCH.my||TOUCH.kick)){TOUCH.mx=TOUCH.my=0;TOUCH.kick=false;TOUCH.id=null;$('joyBase').style.display='none'}}
 {const zone=$('tZone'),base=$('joyBase'),knob=$('joyKnob');
  const end=e=>{if(e.pointerId!==TOUCH.id)return;TOUCH.id=null;TOUCH.mx=TOUCH.my=0;base.style.display='none'};
