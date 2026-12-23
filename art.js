@@ -36,7 +36,7 @@ function crestIn(ti){const T=TEAMS[ti];if(T.cc)return natIn(T);const id='cr'+(++
 /* milli takım: bayrak arma kalıbına oturur */
 const natIn=T=>{const id='cr'+(++HSID),P=CRP[2];return`<defs><clipPath id="${id}"><path d="${P}"/></clipPath></defs><path d="${P}" fill="#fff"/><g transform="translate(32 32) scale(.9) translate(-32 -32)"><g clip-path="url(#${id})"><g transform="translate(-14 4) scale(3.060)">${FLG[T.cc]}</g></g></g>`};
 const crest=(ti,s=44)=>`<svg class="crest" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${crestIn(ti)}</svg>`;
-const backName=ci=>CHARS[ci].id==='olaitan'?'OLAITAN':(n=>TEAMS[CHARS[ci].team].lig.id==='tr'||CHARS[ci].cc==='tr'?n:n.toUpperCase())(CHARS[ci].name.split(' ').pop());
+const backName=ci=>CHARS[ci].id.startsWith('olaitan')?'OLAITAN':(n=>TEAMS[CHARS[ci].team].lig.id==='tr'||CHARS[ci].cc==='tr'?n:n.toUpperCase())(CHARS[ci].name.split(' ').pop());
 const pShirt=(ci,size,lite)=>shirt(CHARS[ci].team,{num:CHARS[ci].num,name:backName(ci),size,lite});
 /* takımın ışık rengi: siyah/beyaz formalar soğuk beyaz ışık verir */
 function glow(ti){const T=TEAMS[ti],sat=h=>{const r=hexRgb(h);return Math.max(...r)-Math.min(...r)};if(sat(T.c1)>60)return lum(T.c1)<.12?shade(T.c1,.25):T.c1;if(sat(T.c2)>60&&T.code!=='JUV')return T.c2;return'#9fb0d0'}
