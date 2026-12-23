@@ -187,7 +187,7 @@ void main(){float mk=texture2D(s3,v).a;vec3 c=texture2D(s,v).rgb*rg*mix(.30,1.,m
  // duvar panelleri: solda logo (takım belli olmadan), sağda takım arması
  panels(o){const c=this.pc||(this.pc=document.createElement('canvas'));c.width=1024;c.height=256;const x=c.getContext('2d'),up=()=>{const g=this.gl;if(!g||this.bad)return;g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.tex);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)};
   x.fillStyle='#000';x.fillRect(0,0,1024,256);x.save();x.fillStyle='#fff';
-  if(o.crown){x.translate(166,62);x.scale(1.5,1.5);x.fill(new Path2D('M8 60 2 18l26 18L60 4l32 32 26-18-6 42zM10 66h100v8H10z'))}else{x.translate(145,31);x.scale(3,3);x.fill(new Path2D(HPATH))}x.restore();
+  if(o.crown){x.translate(166,62);x.scale(1.5,1.5);x.fill(new Path2D('M8 60 2 18l26 18L60 4l32 32 26-18-6 42zM10 66h100v8H10z'))}else if(o.em){x.translate(152,24);x.scale(3.25,3.25);x.fill(new Path2D(o.em))}else{x.translate(145,31);x.scale(3,3);x.fill(new Path2D(HPATH))}x.restore();
   const id=this.pid=(this.pid||0)+1;up();
   const im=new Image();im.onload=()=>{if(id!==this.pid)return;const k=o.flag?250:212,v=o.flag?167:212;x.drawImage(im,768-k/2,128-v/2,k,v);up()};im.src='data:image/svg+xml,'+encodeURIComponent(o.svg.replace(/font-family="[^"]*"/g,'font-family="Arial,Roboto,sans-serif"').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="[^"]*"/,'width="280"').replace(/height="[^"]*"/,`height="${o.flag?186:280}"`))},
  // sırt baskısı: kırmızı kanal yazı, yeşil kanal çevresindeki ışıma
