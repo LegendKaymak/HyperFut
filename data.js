@@ -128,7 +128,7 @@ const DEFKEYS={p1:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',kick:'Space',a
 const ACTN=[['up','Yukarı'],['down','Aşağı'],['left','Sol'],['right','Sağ'],['kick','Şut'],['ab','Yetenek / Depar']];
 
 /* ======================= AYARLAR / KAYIT ======================= */
-let S={format:'keeper',diff:1,dur:3,et:true,golden:false,pens:true,kq:[1,1],arena:'gece',lowFx:false,replay:true,showFps:false,quality:'auto',sfxVol:.8,ambVol:.5,muted:false,vibe:true,keys:clone(DEFKEYS),c:[0,1],cm:'hyper',v:2,sel:[null,null],big:{role:'td',join:false,n:6,sw:'fix',t:[null,null]},dr:{type:'pes',n:5},kt:{n:5,p:3}};
+let S={format:'keeper',diff:1,dur:3,et:true,golden:false,pens:true,kq:[1,1],arena:'gece',lowFx:false,replay:true,showFps:false,quality:'auto',sfxVol:.8,ambVol:.5,muted:false,vibe:true,keys:clone(DEFKEYS),c:[0,1],cm:'hyper',v:2,aim:true,sel:[null,null],big:{role:'td',join:false,n:6,sw:'fix',t:[null,null]},dr:{type:'pes',n:5},kt:{n:5,p:3}};
 try{const s=JSON.parse(localStorage.getItem('hf_settings')||'null');if(s&&typeof s==='object'){const v0=s.v||1;Object.assign(S,s);S.v=2;if(!s.keys||!s.keys.p1||!s.keys.p2)S.keys=clone(DEFKEYS);if(!S.big||!S.big.t)S.big={role:'td',join:false,n:6,sw:'fix',t:[null,null]};if(v0<2){S.cm='hyper';S.big.sw='fix'} /* yeni varsayılan: HyperStyle ve tek oyuncu */if(!S.dr)S.dr={type:'pes',n:5};if(!S.kt||!S.kt.n)S.kt={n:5,p:3};if(!Array.isArray(S.sel))S.sel=[null,null];if(!['klasik','guc','hyper'].includes(S.cm))S.cm='hyper'}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('hf_settings',JSON.stringify(S))}catch(e){}};
 let CAREER={matches:0,goals:0,shots:0,wins:0,streak:0,best:0,seconds:0,ai:[{w:0,l:0},{w:0,l:0},{w:0,l:0}]};

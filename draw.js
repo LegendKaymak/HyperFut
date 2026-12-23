@@ -268,7 +268,7 @@ function render(dtR){
  if(c.zoom!==1){ctx.translate(c.fx,c.fy);ctx.scale(c.zoom,c.zoom);ctx.translate(-c.fx,-c.fy)}
  drawPitch();
  for(const r of G.rings){if(r.t<0)continue;const k=Math.min(1,r.t/r.dur);ctx.strokeStyle=r.col;ctx.globalAlpha=1-k;ctx.lineWidth=r.w*(1-k)+.5;ctx.beginPath();ctx.arc(r.x,r.y,r.r*(.2+.8*ease.oc(k)),0,6.283);ctx.stroke()}ctx.globalAlpha=1;
- if(G.phase==='replay'&&G.replay){const fr=G.rec[Math.min(G.rec.length-1,Math.floor(G.replay.i))];if(fr){const ps=plist();ps.forEach((p,i)=>{if(fr.p[i]&&p.role==='keeper')drawPlayer(p,fr.p[i])});drawBallAt(fr.b[0],fr.b[1],G.replay.i*.3,fr.b[2]);ps.forEach((p,i)=>{if(fr.p[i]&&p.role!=='keeper')drawPlayer(p,fr.p[i])})}}
+ if(G.phase==='replay'&&G.replay){const fr=recAt(G.replay.i);if(fr){const ps=plist();ps.forEach((p,i)=>{if(fr.p[i]&&p.role==='keeper')drawPlayer(p,fr.p[i])});drawBallAt(fr.b[0],fr.b[1],G.replay.i*.3,fr.b[2]);ps.forEach((p,i)=>{if(fr.p[i]&&p.role!=='keeper')drawPlayer(p,fr.p[i])})}}
  else{const ps=plist();drawShadows(ps);for(const p of ps)if(p.role==='keeper')drawPlayer(p);for(const d of G.decoys)drawBallAt(d.x,d.y,G.frame*.2,false,.85);drawBallAt(G.ball.x,G.ball.y,G.ball.rot,G.ball.fire>0,1,true);for(const p of ps)if(p.role!=='keeper')drawPlayer(p)}
  drawParts(G.parts);
  ctx.restore();
@@ -305,6 +305,13 @@ function updateReal(dt){
  else if(G.phase==='replay'){G.replay.i+=dt*60*.5;if(G.replay.i>=G.rec.length-1)afterGoal(G.replay.team)}
  else if(G.phase==='break'){G.timer-=dt;if(G.timer<=0){G.msg=null;const f=G.after;G.after=null;f&&f()}}
 }
+// ara kareler: fizik saniyede 60 adım; 90/120 Hz ekranda ve ağır çekimde konumlar iki adımın arasından çizilir
+const LERP=[];
+function keepPos(){LERP.length=0;for(const p of plist()){p.ox=p.x;p.oy=p.y;LERP.push(p)}const b=G.ball;b.ox=b.x;b.oy=b.y;LERP.push(b);LERP.g=G}
+function lerpPos(k){if(LERP.g!==G){LERP.length=0;return}for(const p of LERP){p.rx=p.x;p.ry=p.y;if(Math.abs(p.x-p.ox)+Math.abs(p.y-p.oy)<46){p.x=p.ox+(p.x-p.ox)*k;p.y=p.oy+(p.y-p.oy)*k}}}
+function backPos(){for(const p of LERP){p.x=p.rx;p.y=p.ry}}
+// tekrar da 0,5x hızda ara karelerle oynar
+function recAt(i){const n=G.rec.length-1,a=G.rec[Math.min(n,Math.floor(i))],b=G.rec[Math.min(n,Math.floor(i)+1)],k=i%1;if(!a||!b||a===b)return a;const m=(u,v)=>Math.abs(v[0]-u[0])+Math.abs(v[1]-u[1])>46?u:[u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k,...u.slice(2)];return{b:m(a.b,b.b),p:a.p.map((q,j)=>b.p[j]?m(q,b.p[j]):q)}}
 function crowdLevel(){
  if(!G||G.demo||G.paused||SCREEN!=='match')return 0;const A=arena(),k=A.crowd?1:.45;
  if(G.phase==='goal'||G.phase==='replay')return .22*k;if(G.phase==='break'||G.phase==='over')return .05*k;
@@ -323,9 +330,9 @@ function loop(now){
  if(G.paused&&++PSK%12&&LAY===PLAY){requestAnimationFrame(loop);return}PLAY=LAY;
  if(G&&!G.paused){
   updateReal(dt);
-  const sp=G.ts===1&&G.phase!=='pens'&&G.speed||1,mx=6*sp;acc+=dt*G.ts*sp;let n=0;while(acc>=1/60&&n<mx){step();updateFx();acc-=1/60;n++}if(n>=mx)acc=0;
+  const sp=G.ts===1&&G.phase!=='pens'&&G.speed||1,mx=6*sp;acc+=dt*G.ts*sp;let n=0;while(acc>=1/60&&n<mx){keepPos();step();updateFx();acc-=1/60;n++}if(n>=mx)acc=0;
  }
- render(dt);requestAnimationFrame(loop);
+ const bl=!G.paused&&G.phase!=='replay'&&LERP.length;if(bl)lerpPos(clamp(acc*60,0,1));render(dt);if(bl)backPos();requestAnimationFrame(loop);
 }
 
 /* ======================= MAÇ SONU ======================= */

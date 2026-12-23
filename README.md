@@ -49,7 +49,7 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyunculara 3B tünelden yürüyüş, 27 efsaneye ayrı ikon kartı |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyuncu 3B tünelden yürür, forması kartına uçar, 27 efsaneye ayrı ikon kartı |
 | 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
 | ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
@@ -116,6 +116,7 @@ python3 -m http.server 8000
 ├── data.js                # yetenekler, sahalar, ayarlar
 ├── teams.js               # ligler, takımlar, oyuncu değerleri
 ├── roster.js              # reytingler, HyperStyle, güç dağılımı
+├── player3d.js            # yürüyen oyuncunun iskeleti ve modeli
 ├── tunnel.js              # walkout tüneli (WebGL)
 ├── cards.js              # HyperKart: paketler, kartlar, sıralı açılış
 ├── bots.js                # bot beyni: top tahmini, şut/pas/çalım kararı

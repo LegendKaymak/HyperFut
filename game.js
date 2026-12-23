@@ -236,15 +236,23 @@ function useAbility(p){
 }
 function addMeter(p,v){if(p.role!=='field'||!p.ch.hyper||G.demo&&false)return;const was=p.meter>=1;p.meter=Math.min(1,p.meter+v);if(!was&&p.meter>=1&&(p.ctrl!=='ai'))sfx.spawn()}
 
+const TURNF=.045;
+// nişan yardımı: insanın vuruşu kaleye ya da boştaki arkadaşına az farkla gidiyorsa hafifçe oraya döner
+function aimHelp(p,dx,dy){if(S.aim===false||p.ctrl==='ai'||p.curve>0||G.phase!=='play'||G.cfg.cm==='klasik')return[dx,dy];const b=G.ball,gx=p.dir===1?W:0,C=[];
+ if(Math.abs(gx-b.x)<W*.55){const kp=plist().find(q=>q.role==='keeper'&&q.team!==p.team),t=(gx-b.x)/(dx||1e-6),y=b.y+dy*t;if(dx*p.dir>0){const lo=GY1+BR+5,hi=GY2-BR-5;if(y<lo||y>hi)C.push([gx,y<lo?lo:hi,.15,.75]);else if(kp&&Math.abs(y-kp.y)<22)C.push([gx,clamp(y+(y>=kp.y?1:-1)*16,lo,hi),.12,.55])}}
+ for(const m of G.players)if(m!==p&&m.team===p.team&&m.role==='field'){const d=Math.hypot(m.x-b.x,m.y-b.y);if(d>70&&d<560)C.push([m.x+m.vx*d*.13,m.y+m.vy*d*.13,.2,.6])}
+ let best=null,bd=9;for(const[x,y,mx,k]of C){const a=Math.atan2(dx*(y-b.y)-dy*(x-b.x),dx*(x-b.x)+dy*(y-b.y));if(Math.abs(a)<mx&&Math.abs(a)/mx<bd){bd=Math.abs(a)/mx;best=a*k}}
+ if(best==null)return[dx,dy];const c=Math.cos(best),n=Math.sin(best);return[dx*c-dy*n,dx*n+dy*c]}
 // şut tuşu basılı tutuldukça güç dolar (tutarken yavaş koşulur)
 const charge=p=>clamp(((p.chg||0)-9)/36,0,1);
 function doKick(p){
  const b=G.ball;let dx=b.x-p.x,dy=b.y-p.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
- let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FS-1)*.42),big=false;p.kPow=1;const chg=charge(p);p.chg=0;s*=1+.26*chg;if(chg>=1){big=true;b.fire=Math.max(b.fire,26);G.cam.trauma=Math.max(G.cam.trauma,.26)}
+ let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FS-1)*.42),big=false;p.kPow=1;const chg=charge(p);p.chg=0;s*=1+.26*chg;if(chg>=1){big=true;b.fire=Math.max(b.fire,26);G.cam.trauma=Math.max(G.cam.trauma,.26);if(!G.hs)G.hs={t:0,freeze:.05,slow:.05,scale:.45,rec:.08}}
  // ayak içi pas: topun o anki hızını da hesaba katıp hedefe çevirir
  if(p.passT){const q=p.passT;p.passT=null;if((p.aim==='pass'||q.shot)&&G.frame-q.f<9){const ax=q.x-b.x,ay=q.y-b.y,al=Math.hypot(ax,ay)||1,ux=ax/al,uy=ay/al,vp=clamp(-(b.vy*ux-b.vx*uy)/s,-.8,.8),vc=Math.sqrt(1-vp*vp),wx=ux*vc-uy*vp,wy=uy*vc+ux*vp,a=clamp(Math.atan2(dx*wy-dy*wx,dx*wx+dy*wy),-q.mx,q.mx),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c];const f=b.vx*dx+b.vy*dy;if(!q.shot)s=clamp(s-f*.7,s*.45,s*1.5)}}
  if(G.cfg.lineups&&p.ctrl==='ai'&&p.role==='field'&&G.phase!=='pens'){const st=p.ch.s[p.aim==='pass'?2:1],a=(rnd()+rnd()-1)*clamp((97-st)*(p.aim==='pass'?.0042:.0042),.015,.3),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c]}
  if(p.power>0){s*=p.powerMul;p.power=0;b.fire=80;big=true;G.cam.trauma=Math.max(G.cam.trauma,.35);if(p.lava){b.lava=120;p.lava=false}}
+ [dx,dy]=aimHelp(p,dx,dy);
  b.vx+=dx*s;b.vy+=dy*s;
  if(p.curve>0){let side=dx*p.my-dy*p.mx;if(Math.abs(side)<.2){const gx=p.dir===1?W:0,cx=gx-b.x,cy=CY-b.y;side=dx*cy-dy*cx>0?1:-1}b.spin=Math.sign(side)*p.curveMag*clamp(Math.abs((p.dir===1?W:0)-b.x)/600,.35,1);p.curve=0;b.curveFx=70}
  if(p.homing){b.homingT=80;b.homingY=null;b.homR=0;b.homingDir=p.dir;p.homing=false}
@@ -302,6 +310,8 @@ function physics(){
   if(p.boost>0){p.boost--;a*=1.55}if(p.ghost>0){p.ghost--;a*=1.15}if(p.turbo>0){p.turbo--;a*=p.turboMul}if(p.slow>0){p.slow--;a*=p.slowMul}
   const damp=(AR.pdamp||DAMP)-(p.ps.acc?.006:0);
   if(p.done){p.mx*=.3;p.my*=.3}
+  // dönüşte çeviklik: gidilen yöne dik ve ters hız daha çabuk söner (kaygan zeminde yok)
+  if(!AR.pdamp||AR.pdamp<DAMP){const m=Math.hypot(p.mx,p.my);if(m>.2){const ux=p.mx/m,uy=p.my/m,al=p.vx*ux+p.vy*uy,lx=p.vx-al*ux,ly=p.vy-al*uy;p.vx-=lx*TURNF*m;p.vy-=ly*TURNF*m;if(al<0){p.vx-=al*ux*TURNF*1.4*m;p.vy-=al*uy*TURNF*1.4*m}}}
   p.vx=(p.vx+p.mx*a)*damp;p.vy=(p.vy+p.my*a)*damp;p.x+=p.vx;p.y+=p.vy;
   if(p.cd>0)p.cd--;if(p.noCd>0)p.noCd--;if(p.power>0)p.power--;if(p.curve>0)p.curve--;if(p.diveCd>0)p.diveCd--;if(p.dive>0)p.dive--;if(p.kickBuf>0)p.kickBuf--;if(p.grow>0)p.grow--;if(p.kickBoost>0)p.kickBoost--;if(p.touchCd>0)p.touchCd--;if(p.hyperShow>0)p.hyperShow--;
   if(p.magnet>0){p.magnet--;const gx=(p.dir===1?W:0)-p.x,gy=CY-p.y,gl=Math.hypot(gx,gy)||1,tx=p.x+gx/gl*(p.r+BR+3),ty=p.y+gy/gl*(p.r+BR+3);const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy),dp=Math.hypot(p.x-b.x,p.y-b.y);if(dp<170&&d>1){const f=Math.min(d*.08,p.magnetF*(1.2-dp/170));b.vx+=dx/d*f;b.vy+=dy/d*f;b.vx=b.vx*.9+p.vx*.1;b.vy=b.vy*.9+p.vy*.1}}
@@ -316,7 +326,7 @@ function physics(){
  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const p=ps[i],q=ps[j];if(p.ghost>0||q.ghost>0||p.done||q.done)continue;collide(p,q,.4)}
  const bsp=Math.hypot(b.vx,b.vy);
  for(const p of ps){if(p.done)continue;let onT=false;if(p.role==='keeper'&&bsp>3){const gl=p.side<0?0:W;if((gl-b.x)*b.vx>0){const t=(gl-b.x)/b.vx;const yy=b.y+b.vy*t;onT=t<70&&yy>GY1-3&&yy<GY2+3}}
-  if(collide(p,b,p.kickHeld?.5:.25)){if(onT){const o=-p.side;if(b.vx*o<1.5&&rnd()<(PARRY[clamp(p.kq,0,4)]+hl(p,'el')*.08)*(G.phase==='pens'?.6:1)){b.vx=o*(1.6+Math.abs(b.vx)*.35);b.vy=b.vy*.8+(b.y<p.y?-1:1)*1.2}}
+  if(collide(p,b,p.kickHeld?.5:p.role==='field'?.12:.25)){if(onT){const o=-p.side;if(b.vx*o<1.5&&rnd()<(PARRY[clamp(p.kq,0,4)]+hl(p,'el')*.08)*(G.phase==='pens'?.6:1)){b.vx=o*(1.6+Math.abs(b.vx)*.35);b.vy=b.vy*.8+(b.y<p.y?-1:1)*1.2}}
    if(onT&&G.phase==='play'){G.stats.saves[p.team]++;p.st.sv++;callout(p.x,p.y,'Kurtarış','Kaleci','#9fd8ff');sfx.cheer()}touchBall(p);if(p.touchCd<=0){addMeter(p,.03);p.touchCd=20;if(!p.kickBuf)sfx.touch()}}}
  // Haxball sürme: topun önündeyken hareket eden oyuncu topu kontrol eder
  for(const p of ps){
