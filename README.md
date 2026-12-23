@@ -13,7 +13,7 @@
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-yok-ffffff?style=flat-square&labelColor=0c1626)
 
 **Haxball tarzı, hızlı ve kaotik tarayıcı futbolu.**<br>
-65 takım, 1.170 futbolcu. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
+65 takım, 1.170 futbolcu ve 27 ikon. Sırayla paket açın, kadronuzu kurun; ister yönet ister sahaya çık.
 
 </div>
 
@@ -49,10 +49,10 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyunculara özel sahne |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 85+ oyunculara özel sahne, 27 efsaneye ayrı ikon kartı |
 | 🃏 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
-| ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak |
+| ⭐ **Reytingler** | 8 lig, 65 takım, 1.170 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
 | 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye) |
 | 👥 **3 format** | Düello (1v1), Kale Savaşı (2v2), Tam Kadro (3v3) |
 | 🏟️ **6 saha** | Gece, Gündüz, Kar, Yağmur, Plaj, Futsal; her zeminin fiziği farklı |
