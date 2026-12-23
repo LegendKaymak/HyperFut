@@ -32,12 +32,24 @@ function bestShot(p,x,y,foes,s){
   for(const o of foes){const ux=(gx-x)/L,uy=(ay-y)/L,ox=o.x-x,oy=o.y-y,al=ox*ux+oy*uy;if(al<-6||al>L+14)continue;const la=Math.abs(ox*uy-oy*ux),tt=-Math.log(Math.max(.05,1-Math.max(0,al)*dm/v0))/dm,rc=o.r+BR+(o.role==='keeper'?1.15:.7)*Math.max(0,tt-(o.role==='keeper'?6:12));q*=la>rc?1:Math.max(.03,la/rc*.72)}
   const an=Math.abs(gx-x)/L;q*=(.35+.65*an)*clamp((va-.8)/2.6,nk?.8:.25,1)*(1-.45*turnC(p,x,y,gx,ay));if(q>bq){bq=q;best=ay}}
  return best==null?null:{q:bq*(.55+.45*s),y:best}}
-/* pas: arkadaşın ayağına ya da önündeki boşluğa */
-function bestPass(p,x,y,mates,foes,T,press){
- const v0=fieldVal(x,y,p.dir),mx=[360,520,760][T.pass],me=eta;let best=null,bs=-1e9;
- for(const m of mates){if(m===p||m.frozen>20)continue;for(const k of[0,70,140]){const hu=m.ctrl!=='ai',ld=hu?Math.min(22,Math.hypot(m.x-x,m.y-y)/8):12,call=hu&&m.callT&&G.frame-m.callT<60,px=clamp(m.x+m.vx*ld+p.dir*(hu?k*.6:k),26,W-26),py=clamp(m.y+m.vy*ld+(k?(CY-m.y)*.12:0),24,H-24),L=Math.hypot(px-x,py-y);if(L<80||L>mx)continue;
-  const tb=L/4.4,tm=me(m,px,py);if(tm>tb+26)continue;let safe=1;for(const o of foes){const d=segDist(o,{x,y},{x:px,y:py}),al=Math.hypot(o.x-x,o.y-y),rc=o.r+BR+3+Math.min(al,L)*.075;if(d<rc){safe*=d/rc*.55;if(safe<.12)break}const te=me(o,px,py);if(te<Math.max(tb,tm)+4)safe*=.42}
-  if(safe<(call?.1:.3))continue;const g=fieldVal(px,py,p.dir)-v0;let sc=g*[.8,1,1.2][T.pass]+safe*.34-L*[.00055,.0003,.00012][T.pass]+(press?.16:0)+(hu?.13+safe*.1:0);if(call)sc+=1.2;if(px*p.dir<x*p.dir-60&&!press)sc-=.12;sc-=turnC(p,x,y,px,py)*(press?.42:.2);if(sc>bs){bs=sc;best={m,x:px,y:py,L,sc}}}}
+/* pas: arkadaşın ayağına ya da önündeki boşluğa; usta botlar duvardan da oynar */
+const TURN=[.4,.62,.85,1.05]; // ayak içiyle topu yana ne kadar çevirebilir (radyan)
+const STURN=[0,.14,.26,.36];
+const called=m=>m.ctrl!=='ai'&&m.callT&&G.frame-m.callT<100;
+function lane(foes,x,y,px,py,off,L,tb,tm,me){let s=1;for(const o of foes){const d=segDist(o,{x,y},{x:px,y:py}),al=off+Math.hypot(o.x-x,o.y-y),rc=o.r+BR+2+Math.max(0,Math.min(al,L)-24)*.24;if(d<rc){const q=d/rc;s*=q*Math.sqrt(q)*.9;if(s<.03)break}if(me&&me(o,px,py)<Math.max(tb,tm)+4)s*=.42}return s}
+/* duvar pası: topun duvara vuracağı nokta (sekmede dikey hız %55'e iner) */
+function wallPt(x,y,px,py,top){const w=top?BR:H-BR,a=Math.abs(y-w),b=Math.abs(py-w);if(a<14)return null;const hx=x+(px-x)*a/(a+b/.55);if(hx<20||hx>W-20)return null;const l1=Math.hypot(hx-x,a),l2=Math.hypot(px-hx,b),sn=a/l1,r=Math.sqrt(1-sn*sn*.7);return{x:hx,y:w,l1,l2,r}}
+function bestPass(p,x,y,mates,foes,T,press,s=.6){
+ const v0=fieldVal(x,y,p.dir),mx=[360,520,760][T.pass],me=eta;const ux=p.dir===1?x/W:1-x/W,rk=ux<.33?.22:0;const pl=p.ai.plan&&p.ai.plan.k==='pass'?p.ai.plan:null,same=(m,wy)=>pl&&pl.m===m&&(pl.wall?pl.y:0)===wy?.22:0;let best=null,bs=-1e9; // kendi kalesine yakınken riske girmez
+ for(const m of mates){if(m===p||m.frozen>20)continue;const hu=m.ctrl!=='ai',call=called(m),db=Math.hypot(m.x-x,m.y-y),bk=hu&&m.vx*p.dir>1&&m.x*p.dir>x*p.dir-20?.1:0;
+  for(const k of hu&&m.vx*p.dir<1.1?[0]:[0,70,140]){const ld=hu?Math.min(24,db/8):12,px=clamp(m.x+m.vx*ld+p.dir*(hu?k*.6:k),26,W-26),py=clamp(m.y+m.vy*ld+(k?(CY-m.y)*.12:0),24,H-24),L=Math.hypot(px-x,py-y);if(L<(call?48:80)||L>mx*(call?1.35:1))continue;
+   const tb=L/4.4,tm=me(m,px,py);if(tm<=tb+(call?44:26)){const safe=lane(foes,x,y,px,py,0,L,tb,tm,me);
+    if(safe>=(call?.24+rk*.5:(press?.34:.5)+rk)){const g=fieldVal(px,py,p.dir)-v0;let sc=g*[.8,1,1.2][T.pass]*(call?.6:1)+safe*(call?.6:.34)-L*[.00055,.0003,.00012][T.pass]+(press?.16:-.05)+(hu?.03+safe*.03:0)+bk;if(call)sc+=1.2;if(px*p.dir<x*p.dir-60&&!press)sc-=.12;sc-=turnC(p,x,y,px,py)*(press?.42:.2)*(call?.6:1)+same(m,0);if(sc>bs){bs=sc;best={m,x:px,y:py,L,sc}}}}
+   if(s>=.88&&k<140)for(const top of[1,0]){const w=wallPt(x,y,px,py,top);if(!w)continue;const Lw=w.l1+w.l2/w.r;if(Lw>mx*.95||Lw<120)continue;const tw=Lw/4.2,tq=me(m,px,py);if(tq>tw+22)continue;const a=lane(foes,x,y,w.x,w.y,0,Lw,tw,tq),b=a>.3?lane(foes,w.x,w.y,px,py,w.l1,Lw,tw,tq,me):0,sf=a*b;if(sf<(call?.25:.62)+rk)continue;
+    let sc=(fieldVal(px,py,p.dir)-v0)*[.8,1,1.2][T.pass]*(call?.6:1)+sf*(call?.6:.34)-Lw*.0004+(press?.16:0)+(hu?.03+sf*.03:0)+bk-.1;if(call)sc+=1.2;sc-=turnC(p,x,y,w.x,w.y)*(press?.42:.2)*(call?.6:1)+same(m,w.y);if(sc>bs){bs=sc;best={m,x:w.x,y:w.y,L:Lw*1.08,sc,wall:1}}}}}
+ // önü kapalıysa duvarla ver-kaç: topu duvara vurup rakibin arkasından kendi alır
+ if(s>=.88&&press&&G.phase==='play'&&Math.min(y,H-y)<H*.3&&ux>.33){const top=y<CY,px=clamp(x+p.dir*165,30,W-30),py=clamp(y,40,H-40),w=wallPt(x,y,px,py,top);if(w&&(px-x)*p.dir>90){const Lw=w.l1+w.l2/w.r,tm=me(p,px,py),a=lane(foes,x,y,w.x,w.y,0,Lw,40,40),b=a>.7?lane(foes,w.x,w.y,px,py,w.l1,Lw,40,40):0;let fo=1e9;for(const o of foes)fo=Math.min(fo,me(o,px,py));
+   if(a*b>.7&&fo>tm+5){const sc=(fieldVal(px,py,p.dir)-v0)*1.1+.2-turnC(p,x,y,w.x,w.y)*.4;if(sc>bs){bs=sc;best={m:p,x:w.x,y:w.y,L:Lw*.8,sc,wall:1}}}}}
  return best}
 /* çalım: 9 yön arasından boş ve ileri olan */
 function bestRun(p,x,y,foes){let bx=x+p.dir*120,by=y,bs=-1e9;const v0=fieldVal(x,y,p.dir);for(let i=-4;i<=4;i++){const a=i*.36,px=x+Math.cos(a)*p.dir*125,py=y+Math.sin(a)*125;if(py<30||py>H-30)continue;let fr=1e9;for(const o of foes){if(o.role==='keeper'&&Math.abs(o.x-x)>220)continue;fr=Math.min(fr,segDist(o,{x,y},{x:px,y:py})+Math.max(0,(Math.hypot(o.x-x,o.y-y)-110)*.35))}
@@ -46,18 +58,20 @@ const TAC0={ment:2,press:1,pass:1,width:1};
 // küçük sahada görev sabit değil: insan gerideyse arkadaşı ileri çıkar, insan ilerideyse arkayı toplar
 function slotB(p){if(G.cfg.tac)return slotOf(p);const H1=human(p.team);let f=p.main;if(H1&&H1.h!==p){const u=(H1.h.x-(p.dir===1?0:W))*p.dir/W,v=(p.x-(p.dir===1?0:W))*p.dir/W;f=p.ai.fw=p.ai.fw?u<v+.12:u<v-.06}return f?{x:.8,y:.5,r:'F'}:{x:.24,y:.5,r:'D'}}
 function decide(p,x,y,mates,foes,q,T,s,pre){
- const A=p.ai;if(G.frame<(A.dT||0)&&A.plan&&Math.hypot(A.px-x,A.py-y)<46&&(A.plan.k!=='pass'||A.plan.m.frozen<=0))return A.plan;
- A.dT=G.frame+(pre<62?7:12);A.px=x;A.py=y;const nz=()=>(rnd()-.5)*(1-s)*.5,sh=bestShot(p,x,y,foes,s),pa=mates.length>1?bestPass(p,x,y,mates,foes,T,pre<62):null,ru=bestRun(p,x,y,foes);
+ const A=p.ai,cl=mates.find(m=>m!==p&&called(m));if(cl&&A.cT!==cl.callT){A.cT=cl.callT;A.dT=0}if(G.frame<(A.dT||0)&&A.plan&&Math.hypot(A.px-x,A.py-y)<46&&(A.plan.k!=='pass'||A.plan.m.frozen<=0))return A.plan;
+ A.dT=G.frame+(cl?5:pre<62?7:12);A.px=x;A.py=y;const nz=()=>(rnd()-.5)*(1-s)*.5,sh=bestShot(p,x,y,foes,s),pa=mates.length>1||s>=.88?bestPass(p,x,y,mates,foes,T,pre<62,s):null,ru=bestRun(p,x,y,foes);
  let k={k:'run',x:ru.x,y:ru.y},v=ru.sc*.62+(pre>110?.12:pre<50?-.16:0)+nz();if(G.cfg.lineups)v+=(p.ch.s[3]-76)*.004;
- if(pa){const w=pa.sc+nz()+(G.cfg.lineups?(p.ch.s[2]-76)*.004:0);if(w>v){v=w;k={k:'pass',m:pa.m,x:pa.x,y:pa.y,L:pa.L}}}
- if(sh){const w=sh.q*[1,1.08,1.18,1.3,1.42][T.ment]+nz()*.6-.16;if(w>v||(sh.q>.5&&pre<60)){v=w;k={k:'shot',x:p.dir===1?W+8:-8,y:sh.y+(rnd()-.5)*q.err*420}}}
+ if(pa){const w=pa.sc+nz()+(G.cfg.lineups?(p.ch.s[2]-76)*.004:0);if(w>v){v=w;k={k:'pass',m:pa.m,x:pa.x,y:pa.y,L:pa.L,wall:pa.wall,call:cl===pa.m&&!!cl}}}
+ // pas istendi ama yol kapalı: topu yolun açıldığı yere sür
+ if(cl&&k.k!=='pass'){let bs2=-1e9;for(let i=0;i<12;i++){const a=i*.5236,px=x+Math.cos(a)*85,py=y+Math.sin(a)*85;if(px<36||px>W-36||py<30||py>H-30)continue;const L=Math.hypot(cl.x-px,cl.y-py),sf=lane(foes,px,py,cl.x,cl.y,0,L,L/4.4,0);let fr=1e9;for(const o of foes)fr=Math.min(fr,segDist(o,{x,y},{x:px,y:py}));const sc=sf+Math.min(fr,70)*.009+(fieldVal(px,py,p.dir)-fieldVal(x,y,p.dir))*.5-turnC(p,x,y,px,py)*.35;if(sc>bs2){bs2=sc;k={k:'run',x:px,y:py}}}v=Math.max(v,ru.sc*.62)}
+ if(sh){const w=sh.q*[1,1.08,1.18,1.3,1.42][T.ment]+nz()*.6-.16;if(w>v||(sh.q>.5&&pre<60&&!k.call)){v=w;k={k:'shot',x:p.dir===1?W+8:-8,y:sh.y+(rnd()-.5)*q.err*420}}}
  // yanında pas verecek kimse yokken baskı altında topu kaleye doğru vur
  if(mates.length===1&&k.k==='run'&&(pre<(foes.some(o=>o.role==='keeper')?50:92)||G.phase==='kickoff')){const gx=p.dir===1?W:0,ax=x-p.x,ly=ax*p.dir>3?y+(y-p.y)*(gx-x)/ax:CY;k={k:'shot',hard:1,x:gx+p.dir*8,y:G.phase==='kickoff'&&sh?sh.y:clamp(ly,GY1+16,GY2-16)}}
  // kendi kalesi önünde sıkışınca uzaklaştır
  const u=p.dir===1?x/W:1-x/W;if(u<.24&&pre<48&&k.k!=='pass')k={k:'clear',x:x+p.dir*300,y:y<CY?y-150:y+150};
  return A.plan=k}
 function brain(p){
- const q=p.q||DIFF[p.diff]||DIFF[1],T=G.cfg.tac?G.cfg.tac[p.team]:TAC0,s=SKILL[p.diff??1]??.62,t=p.team,rb=G.ball;p.aiSpd=q.spd;p.aim='';
+ const q=p.q||DIFF[p.diff]||DIFF[1],T=G.cfg.tac?G.cfg.tac[p.team]:TAC0,s=SKILL[p.diff??1]??.62,t=p.team,rb=G.ball;p.aiSpd=q.spd;p.aim='';if(p.passT){p.passT=null;p.kickBuf=0}
  if(G.phase==='countdown'){steer(p,p.x,p.y);return}
  if(G.phase==='kickoff'&&(t!==G.kickTeam||(G.kicker&&G.cfg.lineups?p!==G.kicker:!p.main)||G.koT<38)){steer(p,p.x,p.y);return}
  if(G.phase==='kickoff'&&G.koM&&G.koM.team===t){const m=G.koM,r=attackBall(p,{x:rb.x,y:rb.y},m.x,m.y,true),a=aimTo(p,rb,m.x,m.y,26);steer(p,r.tx,r.ty);if(Math.hypot(rb.x-p.x,rb.y-p.y)<=p.r+BR+6&&(a.ok||G.koT>150)){p.aim='pass';p.kPow=clamp((a.ad*.0092+(m.ctrl!=='ai'?2.1:2.6))/KICK,.4,1.1);p.kickBuf=6;p.ai.rn=G.frame+95}return}
@@ -73,7 +87,16 @@ function brain(p){
  if(first){
   if(win||G.phase==='kickoff'){
    const k=decide(p,x,y,mates,foes,q,T,s,Math.min(pre,foeT<10?40:999)),bp={x,y},r=attackBall(p,bp,k.x,k.y,true);tx=r.tx;ty=r.ty;ctx.align=r.align;ctx.rl=r.rl;
-   if(reach&&k.k!=='run'){const a=aimTo(p,rb,k.x,k.y,k.k==='shot'?(k.hard?GW*.42:pre<60?GW*.27:Math.max(13,GW*.15))+(1-s)*20:k.k==='pass'?30+(1-s)*18:120);p.aim=k.k==='shot'?'shot':'pass';if(a.ok){kick=true;if(k.k==='pass'){p.kPow=clamp((a.ad*.0092+(k.m&&k.m.ctrl!=='ai'?2.1:2.7))/KICK,.4,1.15);p.ai.rn=G.frame+95}p.ai.dT=0}
+   // gelen pası karşıla: topun yoluna gir, etrafından dolanma
+   const bs=Math.hypot(rb.vx,rb.vy),cx=p.x-rb.x,cy=p.y-rb.y,cd=Math.hypot(cx,cy)||1,lt=G.lastTouch,rcv=bs>1.9&&lt&&lt.team===t&&lt!==p&&G.phase==='play'&&cd>p.r+BR+4&&(rb.vx*cx+rb.vy*cy)/(bs*cd)>.35;
+   if(rcv&&r.align<.8){tx=x;ty=y}
+   if(k.k==='pass'){ // ayak içi pas: topun tam arkasına geçmeyi bekleme, açı yetiyorsa direkt topa git ve ver
+    const mxT=k.call?Math.min(1.65,TURN[p.diff??1]+.85):TURN[p.diff??1],near=aimTo(p,rb,k.x,k.y,30),al=((x-p.x)*(k.x-x)+(y-p.y)*(k.y-y))/((Math.hypot(x-p.x,y-p.y)||1)*(Math.hypot(k.x-x,k.y-y)||1));
+    if(al>Math.cos(mxT*.9)){const d=Math.hypot(x-p.x,y-p.y)||1;tx=x+(x-p.x)/d*22;ty=y+(y-p.y)/d*22}
+    else if(!rcv){const f=Math.atan2(p.y-y,p.x-x),w=Math.atan2(y-k.y,x-k.x),df=Math.atan2(Math.sin(w-f),Math.cos(w-f)),n=Math.abs(df)>2.5&&p.ai.od?p.ai.od:Math.sign(df)||1,R=p.r+BR+9;p.ai.od=n;const go=f+n*Math.min(.95,Math.max(.25,Math.abs(df)-mxT*.8));tx=x+Math.cos(go)*R;ty=y+Math.sin(go)*R}
+    if(reach){p.aim='pass';if(near.al>Math.cos(mxT)){kick=true;p.kPow=clamp((k.L*.0095+(k.m===p?1.4:k.m.ctrl!=='ai'?2.8:3.1))/KICK,.45,1.3);p.passT={x:k.x,y:k.y,mx:mxT,f:G.frame};if(k.m!==p)p.ai.rn=G.frame+95;if(k.wall&&k.m)G.wallPass={f:G.frame,p,m:k.m};p.ai.dT=0}
+     else if(pre<34&&near.al>.2){kick=true;p.kPow=.8;p.ai.dT=0}}}
+   else if(reach&&k.k!=='run'){const a=aimTo(p,rb,k.x,k.y,k.k==='shot'?(k.hard?GW*.42:pre<60?GW*.27:Math.max(13,GW*.15))+(1-s)*20:120);p.aim=k.k==='shot'?'shot':'pass';const mS=k.k==='shot'&&G.phase==='play'?STURN[p.diff??1]:0;if(a.ok||(mS&&a.al>Math.cos(mS))){kick=true;p.ai.dT=0;if(mS)p.passT={x:k.x,y:k.y,mx:mS,f:G.frame,shot:1}}
     else if(pre<(mates.length===1?48:34)&&a.al>.55){kick=true;p.kPow=.8;p.ai.dT=0}}
   }else{ // rakip önce varıyor: kale tarafında kal, menzilde topu çel
    const dx=own-rb.x,dy=CY-rb.y,l=Math.hypot(dx,dy)||1,near=Math.hypot(rb.x-p.x,rb.y-p.y),side=((p.x-rb.x)*dx+(p.y-rb.y)*dy)/l,fast=near<(mates.length===1?150:74)*s+14;
@@ -110,5 +133,5 @@ function brain(p){
 function keeperPlay(p){
  const b=G.ball;if(G.phase!=='play'||Math.hypot(b.vx,b.vy)>2.6)return false;const d=Math.hypot(b.x-p.x,b.y-p.y),gl=p.side<0?0:W,o=-p.side;if(d>70||(b.x-gl)*o>150)return false;
  const foes=foesOf(p).filter(z=>z.role==='field'),mates=plist().filter(m=>m.team===p.team);for(const f of foes)if(Math.hypot(f.x-b.x,f.y-b.y)<d+34)return false;
- if(G.frame>=(p.ai.dT||0)){p.ai.dT=G.frame+14;const pa=bestPass(p,b.x,b.y,mates,foes,TAC0,true);p.ai.kp=pa?{x:pa.x,y:pa.y,L:pa.L}:{x:gl+o*W*.55,y:b.y<CY?H*.14:H*.86,L:500}}
- const k=p.ai.kp,r=attackBall(p,b,k.x,k.y,true);p.aiSpd=Math.max(p.aiSpd,.85);steer(p,r.tx,r.ty);if(d<=p.r+BR+6&&aimTo(p,b,k.x,k.y,60).ok){p.kPow=clamp((k.L*.0092+2.8)/KICK,.6,1.2);p.aim='pass';p.kickBuf=4}return true}
+ if(G.frame>=(p.ai.dT||0)){p.ai.dT=G.frame+14;const pa=bestPass(p,b.x,b.y,mates,foes,TAC0,true,.6);p.ai.kp=pa?{x:pa.x,y:pa.y,L:pa.L}:{x:gl+o*W*.55,y:b.y<CY?H*.14:H*.86,L:500}}
+ const k=p.ai.kp,r=attackBall(p,b,k.x,k.y,true);p.aiSpd=Math.max(p.aiSpd,.85);steer(p,r.tx,r.ty);if(d<=p.r+BR+6&&aimTo(p,b,k.x,k.y,60).al>.62){p.passT={x:k.x,y:k.y,mx:.95,f:G.frame};p.kPow=clamp((k.L*.0092+2.8)/KICK,.6,1.2);p.aim='pass';p.kickBuf=4}return true}

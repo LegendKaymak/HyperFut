@@ -230,7 +230,9 @@ function addMeter(p,v){if(p.role!=='field'||!p.ch.hyper||G.demo&&false)return;co
 function doKick(p){
  const b=G.ball;let dx=b.x-p.x,dy=b.y-p.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
  let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FS-1)*.42),big=false;p.kPow=1;
- if(G.cfg.lineups&&p.ctrl==='ai'&&p.role==='field'&&G.phase!=='pens'){const st=p.ch.s[p.aim==='pass'?2:1],a=(rnd()+rnd()-1)*clamp((97-st)*(p.aim==='pass'?.0065:.0042),.02,.4),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c]}
+ // ayak içi pas: topun o anki hızını da hesaba katıp hedefe çevirir
+ if(p.passT){const q=p.passT;p.passT=null;if((p.aim==='pass'||q.shot)&&G.frame-q.f<9){const ax=q.x-b.x,ay=q.y-b.y,al=Math.hypot(ax,ay)||1,ux=ax/al,uy=ay/al,vp=clamp(-(b.vy*ux-b.vx*uy)/s,-.8,.8),vc=Math.sqrt(1-vp*vp),wx=ux*vc-uy*vp,wy=uy*vc+ux*vp,a=clamp(Math.atan2(dx*wy-dy*wx,dx*wx+dy*wy),-q.mx,q.mx),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c];const f=b.vx*dx+b.vy*dy;if(!q.shot)s=clamp(s-f*.7,s*.45,s*1.5)}}
+ if(G.cfg.lineups&&p.ctrl==='ai'&&p.role==='field'&&G.phase!=='pens'){const st=p.ch.s[p.aim==='pass'?2:1],a=(rnd()+rnd()-1)*clamp((97-st)*(p.aim==='pass'?.0042:.0042),.015,.3),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c]}
  if(p.power>0){s*=p.powerMul;p.power=0;b.fire=80;big=true;G.cam.trauma=Math.max(G.cam.trauma,.35);if(p.lava){b.lava=120;p.lava=false}}
  b.vx+=dx*s;b.vy+=dy*s;
  if(p.curve>0){let side=dx*p.my-dy*p.mx;if(Math.abs(side)<.2){const gx=p.dir===1?W:0,cx=gx-b.x,cy=CY-b.y;side=dx*cy-dy*cx>0?1:-1}b.spin=Math.sign(side)*p.curveMag*clamp(Math.abs((p.dir===1?W:0)-b.x)/600,.35,1);p.curve=0;b.curveFx=70}
