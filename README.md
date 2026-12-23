@@ -39,7 +39,12 @@
     <td align="center"><sub>Gol patlaması ve kurtarış</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="assets/kart.jpg" alt="HyperKart paket açılışı" width="70%"><br><sub>HyperKart paket açılışı</sub></td>
+    <td width="50%"><img src="assets/kartlar.jpg" alt="Kart tasarımları"></td>
+    <td width="50%"><img src="assets/walkout.jpg" alt="Walkout"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Sekiz kart tasarımı</sub></td>
+    <td align="center"><sub>Walkout</sub></td>
   </tr>
 </table>
 

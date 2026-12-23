@@ -3,7 +3,9 @@
 const cv=$('cv'),MAIN=cv.getContext('2d',{alpha:false});let ctx=MAIN; // ctx: o an çizilen yüzey (ekran ya da ara katman)
 const mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const QUAL={yuksek:{res:3,parts:1,cap:900},orta:{res:2,parts:.6,cap:500},dusuk:{res:1.25,parts:.35,cap:300}};
-let autoQ='yuksek';const qName=()=>S.quality==='auto'?autoQ:S.quality;
+// otomatik kalite: çözünürlük kademeleri. Yenileme hızı menüde ölçülür, maçta yetişilemezse oyun durunca bir kademe iner
+const RESL=[3,2.5,2.1,1.75,1.4,1.15];let resL=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?1:0,resMin=0;
+const qName=()=>S.quality==='auto'?resL<3?'yuksek':resL<5?'orta':'dusuk':S.quality,resNow=()=>S.quality==='auto'?RESL[resL]:QUAL[S.quality].res;
 const VIEW={s:1,k:1};
 // saha → ekran dönüşümü (1280x720 içinde)
 const VP={z:1,x:FX,y:FY};const sX=x=>VP.x+x*VP.z,sY=y=>VP.y+y*VP.z;
@@ -12,9 +14,10 @@ const rain=[];for(let i=0;i<220;i++)rain.push({x:rnd()*(VW+200),y:rnd()*VH,v:rr(
 // ara katmanlar: zemin, saha ve skor tabelası her karede yeniden çizilmez
 const LAYR={p:{k:''},h:{k:'',n:0}},SPR=new Map();
 function sprite(key,w,h,paint){let c=SPR.get(key);if(!c){if(SPR.size>260)SPR.clear();c=mkCv(w,h);paint(c.getContext('2d'));SPR.set(key,c)}return c}
-let LAY='',LDW=0,LDH=0,LDQ='',LDR=0;function layout(){
- const w=innerWidth,h=innerHeight,q0=qName(),dr=devicePixelRatio||1;if(w===LDW&&h===LDH&&q0===LDQ&&dr===LDR&&LAY)return;LDW=w;LDH=h;LDQ=q0;LDR=dr;const s=Math.min(w/VW,h/VH);LAY=w+'x'+h+q0+dr;$('game').style.transform=`translate(-50%,-50%) scale(${s})`;VIEW.s=s;
- const dpr=Math.min(QUAL[qName()].res,devicePixelRatio||1,2560/(VW*s));const cw=Math.max(320,Math.round(VW*s*dpr)),ch=Math.max(180,Math.round(VH*s*dpr));
+let LAY='',LDT=0,LDQ='';addEventListener('resize',()=>{LDT=0});function layout(){
+ // ekran boyutu yalnız değişince ya da saniyede birkaç kez okunur
+ const q0=qName()+resNow();if(LAY&&q0===LDQ&&--LDT>0)return;LDT=24;LDQ=q0;const w=innerWidth,h=innerHeight,k0=w+'x'+h+q0+(devicePixelRatio||1);if(k0===LAY)return;const s=Math.min(w/VW,h/VH);LAY=k0;$('game').style.transform=`translate(-50%,-50%) scale(${s})`;VIEW.s=s;
+ const dpr=Math.min(resNow(),devicePixelRatio||1,2560/(VW*s));const cw=Math.max(320,Math.round(VW*s*dpr)),ch=Math.max(180,Math.round(VH*s*dpr));
  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}VIEW.k=cw/VW;SPR.clear();LAYR.p.k=LAYR.p.k0=LAYR.h.k='';if(UI.querySelector)paintDiscs();
 }
 addEventListener('resize',layout);
@@ -281,7 +284,7 @@ function render(dtR){
 }
 
 /* ======================= DÖNGÜ ======================= */
-let MENU=null,PSK=0,PLAY='',last=performance.now(),acc=0,fpsN=0,fpsT=0,perfAcc=0,perfN=0,perfSlow=0,ambT=0;
+let MENU=null,PSK=0,PLAY='',last=performance.now(),acc=0,fpsN=0,fpsT=0,ambT=0;
 function updateReal(dt){
  if(!G)return;
  // hit-stop → ağır çekim → dönüş
@@ -319,14 +322,19 @@ function crowdLevel(){
  return (.045+(lastPhase()&&Math.abs(G.score[0]-G.score[1])<2?.05:0)+.13*danger*danger+(G.phase==='pens'?.03:0))*k;
 }
 function afterGoal(team){G.rec=[];G.replay=null;if(G.cfg.golden&&G.period>2&&!G.demo){G.phase='over';G.msg={type:'info',text:'Altın gol',sub:'',t:0,life:200};endMatch();return}if(G.cfg.mode==='train'){resetPositions(0);G.phase='kickoff';sfx.spawn();return}resetPositions(1-team);G.phase='countdown';G.cd=0;G.goalTxt=null}
+let RI=1/60,riA=0,riN=0,pA=0,pN=0,slowN=0,fastN=0,PADON=false,arG=null;addEventListener('gamepadconnected',()=>{PADON=true});
+function autoRes(dt){if(S.quality!=='auto'||dt>.2||!G||G.paused)return;if(G!==arG){arG=G;resMin=Math.max(0,resL-1);pA=pN=slowN=fastN=0}pA+=dt;pN++;if(pA<1.5)return;const a=pA/pN;pA=pN=0;if(a>RI*1.3){slowN++;fastN=0}else{slowN=0;fastN=a<RI*1.06?fastN+1:0}
+ const calm=G.phase!=='play'&&G.phase!=='kickoff';if(slowN>=2&&resL<RESL.length-1&&(calm||a>RI*1.9||slowN>=6)){resL++;resMin=resL;slowN=0}else if(fastN>=20&&resL>resMin&&calm){resL--;fastN=0}}
 function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now;
  if(S.showFps){fpsN++;fpsT+=dt;if(fpsT>=.5){$('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0}}
  ambT+=dt;if(ambT>.12){ambT=0;sfx.amb(crowdLevel())}
  pollPads();updTouchVis();tdBarTick(dt);
- if(S.quality==='auto'&&dt<.25&&G&&!G.demo&&!G.paused){perfAcc+=dt;perfN++;if(perfAcc>2){const avg=perfAcc/perfN;perfAcc=0;perfN=0;perfSlow=avg>.022?perfSlow+1:0;if(perfSlow>=2&&autoQ!=='dusuk'){perfSlow=0;autoQ=autoQ==='yuksek'?'orta':'dusuk'}}}
  const menu=!G||(G.demo&&SCREEN!=='champion');if(menu!==MENU){MENU=menu;document.body.classList.toggle('inMenu',menu)}
- if(menu){acc=0;requestAnimationFrame(loop);return}
+ if(menu){acc=0;if(dt<.05&&riN<90){riA+=dt;if(++riN===90)RI=riA/90}
+  // menüde sahne çizilmez: ölçüm bitince döngü seyrekleşir, pil harcamaz
+  if(riN<90||PADON)requestAnimationFrame(loop);else setTimeout(()=>requestAnimationFrame(loop),50);return}
+ autoRes(dt);
  if(G.paused&&++PSK%12&&LAY===PLAY){requestAnimationFrame(loop);return}PLAY=LAY;
  if(G&&!G.paused){
   updateReal(dt);
