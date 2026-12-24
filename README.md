@@ -54,7 +54,7 @@
 |---|---|
 | ⚽ **Haxball fiziği** | Topu sürmek, basılı tutup vurmak, direkten dönen toplar |
 | 🧠 **Büyük Saha 6v6** | Teknik direktör ol (diziliş, anlayış, pres, pas, değişiklik, xG) ya da 4v4, 5v5, 6v6 sahaya çık |
-| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 90+ oyuncu film gibi bir 3B walkout ile gelir, forması kartına uçar |
+| 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 88+ oyuncu film gibi bir 3B walkout ile gelir, forması kartına uçar |
 | 🃏 **Kartlar** | Blender'da işlenmiş 8 tasarım: bronz, gümüş, altın, hyper, ikon ve üç özel seri (Kış Yıldızı, Yılın 11'i, Kahraman). Her kartta oyuncunun kendi forması, ismi ve numarası |
 | 🔀 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
 | 🏆 **8 mod** | Maç, HyperKart, Büyük Saha, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |

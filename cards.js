@@ -9,9 +9,9 @@ const isIcon=ci=>!!CHARS[ci].icon,ser=ci=>SER[CHARS[ci].sp],ICOL=['#f6d98b','#ff
 const tier=ci=>{if(CHARS[ci].sp)return 3;const o=CHARS[ci].ovr;return o>=86?3:o>=80?2:o>=72?1:0};
 const KP=[[],[],[],[]],KPK=[[],[],[],[]];CHARS.forEach(c=>c.icon||c.sp||(c.g==='K'?KPK:KP)[tier(c.i)].push(c.i));
 /* w = bronz, gümüş, altın, hyper ihtimali (%); min = paketteki en iyi kartın alt sınırı; ik ve sp ikon ve özel seri ihtimali */
-const PKS={bronz:{n:'Bronz',k:4,w:[62,34,4,0],min:0,ik:0,sp:0},gumus:{n:'Gümüş',k:5,w:[14,70,15,1],min:76,ik:2,sp:6},altin:{n:'Altın',k:5,w:[0,68,29,3],min:81,ik:9,sp:22},hyper:{n:'Hyper',k:5,w:[0,36,51,13],min:85,ik:27,sp:50,oz:60,wk:35}};
-/* walkout alan kart: 90 ve üstü. wk = pakette walkout çıkma ihtimali (%) */
-const star=x=>CHARS[x].ovr>=90;
+const PKS={bronz:{n:'Bronz',k:4,w:[62,34,4,0],min:0,ik:0,sp:0},gumus:{n:'Gümüş',k:5,w:[14,70,15,1],min:76,ik:2,sp:6},altin:{n:'Altın',k:5,w:[0,68,29,3],min:81,ik:9,sp:22},hyper:{n:'Hyper',k:5,w:[0,36,51,13],min:85,ik:27,sp:50,oz:83,wk:100}};
+/* walkout alan kart: 88 ve üstü. wk = pakette walkout çıkma ihtimali (%) */
+const star=x=>CHARS[x].ovr>=88;
 const KSET={3:['gumus','altin','hyper'],4:['bronz','gumus','altin','hyper'],5:['bronz','gumus','altin','altin','hyper']};
 /* bir paketin kartları, en iyisi sonda. İlk paketten mutlaka kaleci çıkar, bir tarafa en çok iki kaleci gelir */
 function kDraw(D,p,t){
