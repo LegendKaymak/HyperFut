@@ -75,18 +75,18 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const kFull=(ps,n)=>{const g=ps.filter(i=>CHARS[i].g==='K').length;return g>0&&ps.length-g>=n-1};
 const kBest=(ps,n)=>squadOvr(formFor(ps,n).lu);
 function kartStart(){
- const two=FLOW.players==='2',ps=KSET[S.kt.p]||KSET[3],ord=[],f=rnd()<.5?0:1;ps.forEach(t=>ord.push([f,t],[1-f,t]));
- kartTurn({n:S.kt.n,two,names:['Oyuncu 1',two?'Oyuncu 2':'Yapay zeka'],sq:[[],[]],used:new Set(),ord,k:0,tot:ps.length})}
+ const two=FLOW.players==='2',w=!!FLOW.w,ps=KSET[S.kt.p]||KSET[3],ord=[],f=rnd()<.5?0:1;ps.forEach(t=>ord.push([f,t],[1-f,t]));
+ kartTurn({n:S.kt.n,two,w,names:w?WNAMES:['Oyuncu 1',two?'Oyuncu 2':'Yapay zeka'],sq:[[],[]],used:new Set(),ord,k:0,tot:ps.length})}
 function kartTurn(D){
  // tünelin gölgelendiricisi paket açılmadan derlenir, walkout'ta takılma olmaz
  if(!S.lowFx&&!calm()&&!TGL.gl)setTimeout(()=>{if(TGL.init())setTimeout(()=>TGL.fin(),1200)},350);
- const end=D.k>=D.ord.length,[p,t]=end?[0,'hyper']:D.ord[D.k],ai=!end&&p&&!D.two;let opened=false,busy=false,L=[],left=0;BACK=()=>showOptionsStep();
+ const end=D.k>=D.ord.length,[p,t]=end?[0,'hyper']:D.ord[D.k],ai=!end&&(D.w||p&&!D.two);let opened=false,busy=false,L=[],left=0;BACK=()=>showOptionsStep();
  const list=q=>{const a=D.sq[q].slice().sort((x,y)=>CHARS[y].ovr-CHARS[x].ovr);return`<div class="kdH"><i class="kp k${q+1}">${q+1}</i><b>${D.names[q]}</b>${kFull(a,D.n)?`<em>${kBest(D.sq[q],D.n)}</em>`:''}</div><div class="kdP">${D.ord.filter(o=>o[0]===q).map(([,x],i)=>`<i class="q-${x} ${D.ord.slice(0,D.k+(opened?1:0)).filter(o=>o[0]===q).length>i?'off':''}"></i>`).join('')}</div><div class="kdL">${a.map(i=>`<p class="${L.includes(i)?'yeni':''}"><b class="${ovT(CHARS[i].ovr)}">${CHARS[i].ovr}</b><small>${CHARS[i].pos}</small><span>${esc(CHARS[i].name)}</span></p>`).join('')}</div>`};
  mount('pack',`<div class="pks kd q-${t} ${end?'end':''}"><div class="pglow"></div><section class="kdS s0 ${!end&&!p?'on':''}">${list(0)}</section><div class="kdC"></div><section class="kdS s1 ${!end&&p?'on':''}">${list(1)}</section></div>`);
  const R=UI.querySelector('.kd'),M=R.querySelector('.kdC'),live=()=>R.isConnected,side=()=>{R.querySelector('.s'+p).innerHTML=list(p)};
  if(end){
-  unlock('paket');if(D.sq[0].some(isIcon))setTimeout(()=>unlock('ikon'),3400);if(D.sq[0].some(i=>tier(i)===3))setTimeout(()=>unlock('efsane'),2600);
-  const v=[0,1].map(q=>kBest(D.sq[q],D.n));M.innerHTML=`<h2>Paketler bitti</h2><div class="kdV"><b>${v[0]}</b><span>en iyi kadro</span><b>${v[1]}</b></div><p>Çıkan oyunculardan ${D.n} kişilik kadronu kur.</p><button data-nav class="btn primary" data-act="go">Kadronu kur</button><button data-nav class="btn text" data-act="quit">Ana menü</button>`;
+  if(!D.w){unlock('paket');if(D.sq[0].some(isIcon))setTimeout(()=>unlock('ikon'),3400);if(D.sq[0].some(i=>tier(i)===3))setTimeout(()=>unlock('efsane'),2600)}
+  const v=[0,1].map(q=>kBest(D.sq[q],D.n));M.innerHTML=`<h2>Paketler bitti</h2><div class="kdV"><b>${v[0]}</b><span>en iyi kadro</span><b>${v[1]}</b></div><p>${D.w?`İki taraf da en iyi ${D.n} kişiyle çıkıyor.`:`Çıkan oyunculardan ${D.n} kişilik kadronu kur.`}</p><button data-nav class="btn primary" data-act="go">${D.w?'Maça geç':'Kadronu kur'}</button><button data-nav class="btn text" data-act="quit">Ana menü</button>`;
   bind({go:()=>kartSquads(D),quit:()=>showMain()});M.querySelector('[data-act="go"]').focus({preventScroll:true});return}
  M.innerHTML=`<h2>${D.names[p]}${ai?' açıyor':''}<small>${(D.k>>1)+1}. paket, ${PKS[t].n}${PKS[t].ik?`, %${PKS[t].oz||Math.round(PKS[t].ik+(100-PKS[t].ik)*PKS[t].sp/100)} ikon ya da özel kart`:''}</small></h2><button data-nav class="pbig" aria-label="Paketi aç" ${ai?'tabindex="-1"':''}>${pack(t,17.5)}</button><p class="phint">${ai?'&nbsp;':'Açmak için pakete dokun'}</p>`;
  const B=M.querySelector('.pbig'),next=()=>{if(!live())return;D.k++;sfx.ui();kartTurn(D)};
@@ -129,8 +129,8 @@ function kartTurn(D){
 /* herkes kendi kartlarından kadro kurar */
 function kartSquads(D){
  const mk=p=>{const f=formFor(D.sq[p],D.n);return{...f,bench:benchOf(D.sq[p],f.lu)}},sq=D.pick=D.pick||[mk(0),mk(1)];
- const go=()=>{const cfg=lineCfg({n:D.n,sq,teams:[null,null],two:D.two,names:D.names,sw:S.big.sw});cfg.kart=true;showVsTeams(cfg,()=>beginMatch(cfg))};
- const st=p=>showSquad({p,who:D.names[p],sq:sq[p],td:true,fix:S.big.sw==='fix',onBack:()=>p?st(0):kartTurn(D),onDone:()=>!p&&D.two?st(1):go()});st(0)}
+ const go=()=>{const cfg=lineCfg({n:D.n,sq,teams:[null,null],two:D.two,names:D.names,sw:S.big.sw});cfg.kart=true;if(D.w){showGuess(asWatch(cfg));return}showVsTeams(cfg,()=>beginMatch(cfg))};
+ const st=p=>showSquad({p,who:D.names[p],sq:sq[p],td:true,fix:S.big.sw==='fix',onBack:()=>p?st(0):kartTurn(D),onDone:()=>!p&&D.two?st(1):go()});D.w?go():st(0)}
 /* walkout çekimleri: kamera, kadraj ve oyuncunun yeri. s çekimin saniyesi; kamera oyuncuyla birlikte yürür */
 const SHOTS={
  // kapı açılır: ters ışıkta uzaktan gelen siluet

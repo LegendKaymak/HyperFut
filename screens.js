@@ -54,6 +54,11 @@ function bigStart(){
  pickT();
 }
 function lineCfg({n,sq,teams,two,names,sw}){const c=baseCfg('match');return Object.assign(c,{ctrl:two?['p1','p2']:['p1x','ai'],format:'squad',lineups:true,n,fs:FSN[n],lineups0:sq.map(s=>s.lu.slice()),bench0:sq.map(s=>s.bench||[]),tac0:sq.map(s=>({...s.tac})),cap:sq.map(s=>s.cap),teams,names,sw,chars:sq.map(s=>s.lu[s.lu.length-1])})}
+/* ----- izleme: iki taraf da yapay zeka ----- */
+const WNAMES=['Yapay zeka 1','Yapay zeka 2'],asWatch=c=>{c.ctrl=['ai','ai'];c.watch=true;return c};
+function watchTeams(n){const B=S.big,tid=v=>v==null?null:TEAMS.findIndex(t=>t.code===v),d=c=>TEAMS.findIndex(t=>t.code===c);
+ showFace({mode:'team',heading:`İzle, ${n}v${n}`,sides:WNAMES.map(name=>({name,ai:false})),start:[tid(B.t[0])??d('BJK'),tid(B.t[1])??d('GS')],onBack:()=>showOptionsStep(),onDone:t=>{B.t=t.map(i=>TEAMS[i].code);saveS();
+  const sq=t.map(i=>{const f=formFor(TEAMS[i].p,n);return{...f,bench:benchOf(TEAMS[i].p,f.lu)}});showGuess(asWatch(lineCfg({n,sq,teams:t,two:false,names:t.map(i=>TEAMS[i].name),sw:'fix'})))}})}
 /* ----- kadro ve taktik tahtası ----- */
 function showSquad(o){
  const s=o.sq,live=o.live;let sel=null,foc=null;
@@ -93,16 +98,19 @@ const TD={row:[0,0],t:0,k:''};
 const tdOn=()=>G&&!G.demo&&G.cfg.td&&G.cfg.td.some(Boolean)&&!(TOUCH.on&&G.cfg.join);
 function tdSet(t,k,d){const c=G.cfg,T=c.tac[t];if(k==='f'){const F1=FORMS[c.n-1];T.f=F1[(F1.indexOf(T.f)+d+F1.length)%F1.length]}else{const n=TACS.find(x=>x[0]===k)[2].length;T[k]=clamp(T[k]+d,0,n-1)}sfx.uiMove();TD.k=''}
 const TDK=['f',...TACS.map(t=>t[0])];
+// taktik panellerini gizler ya da geri getirir; saha boşalan yere yayılır
+function tdToggle(){S.tdHide=!S.tdHide;saveS();sfx.ui();tdBuild();TD.t=1}
 function tdBuild(){
  let e=$('td');if(!tdOn()){if(e)e.innerHTML='';document.body.classList.remove('tdOn');return}
- document.body.classList.add('tdOn');const c=G.cfg;
+ document.body.classList.add('tdOn');const c=G.cfg,kb=k=>TOUCH.on?'':` <kbd>${k}</kbd>`;
+ if(S.tdHide){e.innerHTML=`<button class="tdG tek" tabindex="-1">Taktikler${kb('G')}</button>`;e.firstChild.addEventListener('click',tdToggle);return}
  const pan=t=>c.td[t]?`<div class="tdP p${t}"><h5>${c.td[1-t]?'Oyuncu '+(t+1):'Taktik'}</h5>${TDK.map((k,i)=>`<div class="tdR" data-t="${t}" data-i="${i}"><small>${k==='f'?'Diziliş':TACS[i-1][1]}</small><div><button data-d="-1" tabindex="-1" aria-label="geri">‹</button><b></b><button data-d="1" tabindex="-1" aria-label="ileri">›</button></div></div>`).join('')}</div>`:`<div class="tdP p${t} ro"><h5>Rakip</h5>${TDK.map((k,i)=>`<div class="tdR" data-t="${t}" data-i="${i}"><small>${k==='f'?'Diziliş':TACS[i-1][1]}</small><div><b></b></div></div>`).join('')}</div>`;
- e.innerHTML=pan(0)+pan(1)+`<div class="tdB"><div class="spd">${[1,2,4].map(v=>`<button data-sp="${v}" tabindex="-1">${v}x</button>`).join('')}</div><div class="tdC"><div class="mom"></div><p></p></div><button class="tdT" tabindex="-1">Taktik tahtası${TOUCH.on?'':' <kbd>T</kbd>'}</button></div>`;
+ e.innerHTML=pan(0)+pan(1)+`<div class="tdB"><div class="spd">${[1,2,4].map(v=>`<button data-sp="${v}" tabindex="-1">${v}x</button>`).join('')}</div><div class="tdC"><div class="mom"></div><p></p></div><button class="tdG" tabindex="-1">Gizle${kb('G')}</button><button class="tdT" tabindex="-1">Taktik tahtası${kb('T')}</button></div>`;e.querySelector('.tdG').addEventListener('click',tdToggle);
  e.querySelectorAll('.tdR button').forEach(b=>b.addEventListener('click',()=>{const r=b.closest('.tdR');tdSet(+r.dataset.t,TDK[+r.dataset.i],+b.dataset.d);b.blur()}));
  e.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{G.speed=+b.dataset.sp;TD.k='';sfx.ui();b.blur()}));e.querySelector('.tdT').addEventListener('click',()=>openBoard(0));TD.k='';
 }
 function tdBarTick(dt){
- const e=$('td');if(!e)return;const on=tdOn()&&SCREEN==='match'&&G.phase!=='pens'&&!G.pens;e.hidden=!on;if(!on)return;TD.t+=dt;if(TD.t<.2)return;TD.t=0;if(!e.firstChild)tdBuild();
+ const e=$('td');if(!e)return;const on=tdOn()&&SCREEN==='match'&&G.phase!=='pens'&&G.phase!=='replay'&&!G.pens;e.hidden=!on;if(!on)return;TD.t+=dt;if(TD.t<.2)return;TD.t=0;if(!e.firstChild)tdBuild();if(S.tdHide)return;
  const c=G.cfg,L=G.log[G.log.length-1],k=JSON.stringify([c.tac,TD.row,G.speed,G.log.length,L&&L.t,G.mom.length]);if(k===TD.k)return;TD.k=k;
  const solo=c.td[0]&&!c.td[1];
  e.querySelectorAll('.tdR').forEach(r=>{const t=+r.dataset.t,i=+r.dataset.i,K=TDK[i];r.querySelector('b').textContent=K==='f'?c.tac[t].f:TACS[i-1][2][c.tac[t][K]];r.classList.toggle('on',!c.join&&c.td[t]&&TD.row[t]===i)});
@@ -111,24 +119,25 @@ function tdBarTick(dt){
  e.querySelector('p').innerHTML=L?`<b>${L.m}'</b> ${esc(L.t)}`:'Maç başlıyor';
 }
 function tdKey(code){ // sahaya çıkmayan TD: hareket tuşları taktiği yönetir
- const c=G.cfg;if(!tdOn())return false;if(code==='KeyT'){openBoard(0);return true}if(/^Digit[124]$/.test(code)){G.speed=+code.slice(5);TD.k='';return true}
- if(c.join)return false;for(const s of['p1','p2']){const t=s==='p2'&&c.td[1]?1:0,k=S.keys[s];if(!c.td[t])continue;const R=TD.row;
+ const c=G.cfg;if(!tdOn())return false;if(code==='KeyG'&&!['p1','p2'].some(p=>Object.values(S.keys[p]).includes('KeyG'))){tdToggle();return true}if(code==='KeyT'){openBoard(0);return true}if(/^Digit[124]$/.test(code)){G.speed=+code.slice(5);TD.k='';return true}
+ if(c.join||S.tdHide&&code!==S.keys.p1.kick&&code!==S.keys.p2.kick)return false;for(const s of['p1','p2']){const t=s==='p2'&&c.td[1]?1:0,k=S.keys[s];if(!c.td[t])continue;const R=TD.row;
   if(code===k.up||code===k.down){R[t]=(R[t]+(code===k.up?-1:1)+TDK.length)%TDK.length;sfx.uiMove();return true}
   if(code===k.left||code===k.right){tdSet(t,TDK[R[t]],code===k.left?-1:1);return true}
   if(code===k.kick&&G.phase==='play'){openBoard(t);return true}}
  return false}
 /* ======================= DRAFT ======================= */
 const formFor=(ps,n)=>{let b=null,bs=-1e9;for(const f of FORMS[n-1]){const lu=autoPick(ps,f),SL=slotsOf(f),v=-SL.reduce((a,s,i)=>a+slotFit(CHARS[lu[i+1]],s),0);if(v>bs){bs=v;b={tac:{...newTac(n),f},lu,bench:[]}}}return b};
-function draftGo(D){const sq=D.sq.map(p=>formFor(p,D.n));const cfg=lineCfg({n:D.n,sq,teams:[null,null],two:D.two,names:D.names,sw:S.big.sw});cfg.draft=true;if(sq.every(Boolean))showVsTeams(cfg,()=>beginMatch(cfg))}
+function draftGo(D){const sq=D.sq.map(p=>formFor(p,D.n));const cfg=lineCfg({n:D.n,sq,teams:[null,null],two:D.two,names:D.names,sw:S.big.sw});cfg.draft=true;if(D.w){showGuess(asWatch(cfg));return}if(sq.every(Boolean))showVsTeams(cfg,()=>beginMatch(cfg))}
 const dTeam=ps=>`<b class="dO">${squadOvr(ps)}</b>`;
 function draftStart(){
- const two=FLOW.players==='2',D={n:S.dr.n,two,names:['Oyuncu 1',two?'Oyuncu 2':'Yapay zeka'],sq:[[],[]],round:0};
+ const two=FLOW.players==='2',w=!!FLOW.w,D={n:S.dr.n,two,w,names:w?WNAMES:['Oyuncu 1',two?'Oyuncu 2':'Yapay zeka'],sq:[[],[]],round:0};
  S.dr.type==='sira'?draftSnake(D):draftPools(D,0);
 }
 /* eski PES usulü: havuz seç → rastgele kadro → 3 tur takas */
 function draftPools(D,p){
  D.pool=D.pool||[[],[]];const P=D.pool[p]=[];BACK=()=>p?draftPools(D,0):showOptionsStep();
  const T=[...LIGS.slice(0,-1).map((l,i)=>[i,l.n]),[-1,'Dünya yıldızları']];
+ if(D.w){D.pool=[0,1].map(()=>T.map(t=>t[0]).sort(()=>rnd()-.5).slice(0,3));draftDeal(D);return}
  const next=()=>{if(!p&&D.two)draftPools(D,1);else{if(!D.two)D.pool[1]=T.map(t=>t[0]).sort(()=>rnd()-.5).slice(0,3);draftDeal(D)}};
  mount('draft',`<div class="df"><div class="pkTop"><span class="kp k${p+1}">${p+1}</span><b>${D.names[p]}</b><i>Kadron hangi 3 havuzdan gelsin?</i><em>${D.n} kişilik</em></div><div class="dpools">${T.map(([i,n])=>`<button data-nav data-pl="${i}"><span>${i<0?icon('trophy',34):LIGS[i].t.slice(0,3).map(t=>crest(t,34)).join('')}</span><b>${n}</b></button>`).join('')}</div><div class="pkF"><button data-nav class="btn text" data-act="back">Geri</button><button data-nav class="btn primary" data-act="ok" disabled>3 havuz seç</button></div></div>`);
  UI.querySelectorAll('[data-pl]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.pl,k=P.indexOf(i);if(k>=0)P.splice(k,1);else if(P.length<3)P.push(i);else{sfx.uiMove();return}b.classList.toggle('on',P.includes(i));sfx.selectMove();const ok=UI.querySelector('[data-act="ok"]');ok.disabled=P.length<3;ok.textContent=P.length<3?`${3-P.length} havuz daha`:'Kadroyu çek'}));
@@ -138,10 +147,11 @@ function poolPick(pl,gk,used){const src=pl.flatMap(i=>i<0?(gk?CHARS.filter(c=>c.
 function draftDeal(D){const used=new Set();D.used=used;for(let i=0;i<D.n;i++)for(const p of[0,1])D.sq[p].push(poolPick([pick(D.pool[p])],i===0,used));D.round=1;draftShow(D,'Kadrolar çekildi',null,()=>draftTrade(D,0,[]))}
 function draftShow(D,title,notes,go,btn='Takasa geç'){
  BACK=()=>showMain();const line=p=>`<div class="dline"><div class="dn"><b style="color:${DEFTEAMS[p].ui}">${D.names[p]}</b>${dTeam(D.sq[p])}</div><div class="dcards">${D.sq[p].map((c,i)=>kTile(c,9.4,`tabindex="-1" style="animation-delay:${i*90+p*60}ms"`,'deal')).join('')}</div></div>`;
- mount('draft',`<div class="df"><div class="pkTop"><b>${title}</b><i>${notes||''}</i></div>${line(0)}${line(1)}<div class="pkF"><button data-nav class="btn text" data-act="quit">Ana menü</button>${D.round<=3?'<button data-nav class="btn secondary" data-act="play">'+(D.round>1?'Takası bitir':'Takassız oyna')+'</button>':''}<button data-nav class="btn primary" data-act="go">${btn}</button></div></div>`);
+ mount('draft',`<div class="df"><div class="pkTop"><b>${title}</b><i>${notes||''}</i></div>${line(0)}${line(1)}<div class="pkF"><button data-nav class="btn text" data-act="quit">Ana menü</button>${D.round<=3?'<button data-nav class="btn secondary" data-act="play">'+(D.round>1?'Takası bitir':D.w?'Takassız geç':'Takassız oyna')+'</button>':''}<button data-nav class="btn primary" data-act="go">${D.w?btn.replace('Maça çık','Maça geç'):btn}</button></div></div>`);
  UI.querySelectorAll('.kt').forEach(b=>b.removeAttribute('data-nav'));bind({go:()=>go(),play:()=>draftGo(D),quit:()=>showMain()});UI.querySelector('[data-act="go"]').focus({preventScroll:true});
 }
 function draftTrade(D,p,ch){
+ if(D.w){resolve(D,[aiTrade(D,0),aiTrade(D,1)]);return}
  const me=D.sq[p],op=D.sq[1-p],C=ch[p]={want:null,give:null,keep:null};BACK=()=>showMain();
  const ST=[['want','Rakipten istediğin oyuncu',1],['give','Karşılığında vereceğin',0],['keep','Rakipten koruduğun',0]];
  const done=()=>{if(!p&&D.two){hand();return}if(!D.two)ch[1]=aiTrade(D);resolve(D,ch)};
@@ -154,7 +164,7 @@ function draftTrade(D,p,ch){
   (UI.querySelector('.act [data-c]:not(:disabled)')||UI.querySelector('[data-act="ok"]'))?.focus({preventScroll:true})};
  draw();
 }
-function aiTrade(D){const me=D.sq[1],op=D.sq[0],by=a=>a.slice().sort((x,y)=>CHARS[y].ovr-CHARS[x].ovr),w=by(op)[rnd()<.6?0:rnd()<.7?1:2]??op[0],gk=CHARS[w].g==='K',gv=by(me.filter(c=>(CHARS[c].g==='K')===gk)).pop();const kp=by(me).filter(c=>c!==gv);return{want:w,give:gv,keep:kp[rnd()<.7?0:1]??kp[0]}}
+function aiTrade(D,p=1){const me=D.sq[p],op=D.sq[1-p],by=a=>a.slice().sort((x,y)=>CHARS[y].ovr-CHARS[x].ovr),w=by(op)[rnd()<.6?0:rnd()<.7?1:2]??op[0],gk=CHARS[w].g==='K',gv=by(me.filter(c=>(CHARS[c].g==='K')===gk)).pop();const kp=by(me).filter(c=>c!==gv);return{want:w,give:gv,keep:kp[rnd()<.7?0:1]??kp[0]}}
 function resolve(D,ch){const N=[],moved=new Set();for(const p of rnd()<.5?[0,1]:[1,0]){const c=ch[p],o=ch[1-p],nm=CHARS[c.want].name;if(o.keep===c.want){N.push(`${nm} korundu`);continue}if(moved.has(c.want)||moved.has(c.give)||!D.sq[1-p].includes(c.want)||!D.sq[p].includes(c.give)){N.push(`${nm} için takas düştü`);continue}
   D.sq[p][D.sq[p].indexOf(c.give)]=c.want;D.sq[1-p][D.sq[1-p].indexOf(c.want)]=c.give;moved.add(c.want);moved.add(c.give);N.push(`${D.names[p]} ${nm} transferini yaptı`)}
  D.round++;const more=D.round<=3;draftShow(D,more?`Takas sonucu`:'Takaslar bitti',N.join(' · '),()=>more?draftTrade(D,0,[]):draftGo(D),more?`${D.round}. tur`:'Maça çık')}
@@ -165,9 +175,9 @@ function draftSnake(D){
  const can=(p,c)=>{const g=CHARS[c].g==='K',has=D.sq[p].some(i=>CHARS[i].g==='K');return g?!has:has||D.sq[p].length<D.n-1};
  const take=(p,c)=>{D.sq[p].push(c);T.splice(T.indexOf(c),1);k++;sfx.selectConfirm();draw()};
  const draw=()=>{if(k>=ord.length){for(const s of D.sq)s.sort((a,b)=>(CHARS[b].g==='K')-(CHARS[a].g==='K'));D.round=9;draftShow(D,'Kadrolar tamam','',()=>draftGo(D),'Maça çık');return}
-  const p=ord[k],ai=p&&!D.two;
+  const p=ord[k],ai=D.w||p&&!D.two;
   mount('draft',`<div class="df"><div class="pkTop"><span class="kp k${p+1}">${p+1}</span><b>${D.names[p]}</b><i>${ai?'düşünüyor…':'seçiyor'}</i><em>Seçim ${k+1}/${ord.length}</em></div><div class="dgrid">${T.map(c=>kTile(c,7.2,`data-c="${c}" ${ai||!can(p,c)?'disabled':''}`)).join('')}</div><div class="dmini">${[0,1].map(t=>`<div><b style="color:${DEFTEAMS[t].ui}">${D.names[t]}</b> ${D.sq[t].map(c=>`<span>${CHARS[c].ovr} ${esc(CHARS[c].name)}</span>`).join('')||'<span>boş</span>'}</div>`).join('')}</div><div class="pkF"><button data-nav class="btn text" data-act="quit">Ana menü</button></div></div>`);
   bind({quit:()=>showMain()});UI.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>take(p,+b.dataset.c)));UI.querySelector('[data-c]:not(:disabled)')?.focus({preventScroll:true});
-  if(ai)VS_T=setTimeout(()=>{const o=T.filter(c=>can(p,c)).sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr);take(p,o[Math.min(o.length-1,rnd()<.7?0:1)])},900)};
+  if(ai)VS_T=setTimeout(()=>{const o=T.filter(c=>can(p,c)).sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr);take(p,o[Math.min(o.length-1,rnd()<.7?0:1)])},D.w?600:900)};
  draw();
 }

@@ -58,7 +58,8 @@
 | 🎴 **HyperKart** | İki taraf sırayla kart paketi açar, çıkan oyuncularla kadro kurar ve kapışır (1 ya da 2 oyuncu); 88+ oyuncu film gibi bir 3B walkout ile gelir, forması kartına uçar |
 | 🃏 **Kartlar** | Blender'da işlenmiş 8 tasarım: bronz, gümüş, altın, hyper, ikon ve üç özel seri (Kış Yıldızı, Yılın 11'i, Kahraman). Her kartta oyuncunun kendi forması, ismi ve numarası |
 | 🔀 **Draft** | 3–6 kişilik takımlar: rastgele kadro + 3 tur takas ya da sırayla seçme |
-| 🏆 **9 mod** | Maç, HyperKart, Büyük Saha, 11v11, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle |
+| 🏆 **9 mod** | Maç, HyperKart, Büyük Saha, 11v11, Draft, Turnuva (2–8 kişi), Penaltı atışı, Antrenman, İzle (yapay zekalar her modda karşılıklı) |
+| 🎬 **Maç özeti** | Maç bitince goller, öncesindeki atakla birlikte; araya en iyi kurtarışlar |
 | ⭐ **Reytingler** | 8 lig, 71 kulüp, 14 milli takım, 1.279 futbolcu; değerler EA SPORTS FC 27 baz alınarak. İkonların değerleri oyuna özel |
 | 🎭 **3 karakter modu** | Klasik (özelliksiz), Özel Güç (yetenek + Hyper), HyperStyle (15 stil, 3 seviye, depar) |
 | ⚡ **Güç şutu** | Şut tuşunu tuttukça dolar; son dakikalarda kaleye giden top ağır çekime girer |

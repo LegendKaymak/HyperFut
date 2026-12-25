@@ -59,7 +59,7 @@ function faceKey(code){
 /* küçük saha modları: iki tarafa birer oyuncu */
 function showSelect({sides,solo=false,onDone,onBack,title}){
  const pv=(p,d)=>{const i=S.sel[p]?charById(S.sel[p]):null;return i!=null&&CHARS[i].g!=='K'?i:charById(d)};
- showFace({mode:'player',heading:title||(solo?'Antrenman':FLOW.pick==='pens'?'Penaltı atışı':FLOW.pick==='watch'?'İzle':'Maç'),noDur:solo||FLOW.pick==='pens',sides,solo,start:[pv(0,'kokcu'),pv(1,'osimhen')],onBack:()=>onBack&&onBack(),
+ showFace({mode:'player',heading:title||(solo?'Antrenman':FLOW.pick==='pens'?'Penaltı atışı':FLOW.pick==='watch'?'İzle':'Maç'),noDur:solo||FLOW.pick==='pens'||FLOW.w==='pens',sides,solo,start:[pv(0,'kokcu'),pv(1,'osimhen')],onBack:()=>onBack&&onBack(),
   onDone:v=>{if(solo)v[1]=pick(TOPS.filter(i=>i!==v[0]));S.sel=v.map(i=>CHARS[i].id);saveS();onDone(v)}});
 }
 /* ======================= KARŞILAŞMA: orta çizgi iki formayı ayırır ======================= */

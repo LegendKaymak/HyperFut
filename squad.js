@@ -87,18 +87,20 @@ const camMode=()=>S.cam||(TOUCH.on||FS>2?'takip':'genis');
 function bigCam(td){
  const b=G.ball,fr=G.phase==='replay'&&G.replay?recAt(G.replay.i):null,P=[fr?fr.b:[b.x,b.y]];if((!td||G.cfg.join)&&!fr)for(const p of G.players)if(p.ctrl!=='ai')P.push([p.x,p.y]);
  const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),L=td?216:0,R=td?VW-216:VW,T=td?116:132,B=td?VH-76:VH;
- const z=clamp(Math.min((R-L)/(x1-x0+520),(B-T)/(y1-y0+330)),(td?.75:1.04)/FS,td?.56:.82),fx=P.length===2?P[0][0]*.62+P[1][0]*.38:(x0+x1)/2,fy=P.length===2?P[0][1]*.62+P[1][1]*.38:(y0+y1)/2,q=z<.6?.5:1;
+ const z=clamp(Math.min((R-L)/(x1-x0+520),(B-T)/(y1-y0+330)),(td?.75:1.04)/FS,td?.56:tdOn()&&!hlOn()&&!G.cfg.join?.62:.82),fx=P.length===2?P[0][0]*.62+P[1][0]*.38:(x0+x1)/2,fy=P.length===2?P[0][1]*.62+P[1][1]*.38:(y0+y1)/2,q=z<.6?.5:1;
  // uzaklaşınca ikisi de kadrajda kalsın diye tam ortaya bakılır
  const cx=q<1?(x0+x1)/2:fx,cy=q<1?(y0+y1)/2:fy,pad=70*z,ax=R-(W+(TOUCH.on&&!td?176:70))*z,bx=L+pad,ay=B-(H+56)*z,by=T+10;
  return[z,ax>bx?(L+R-W*z)/2:clamp((L+R)/2-cx*z,ax,bx),ay>by?(T+B-H*z)/2:clamp((T+B)/2-cy*z,ay,by)]}
+// taktik panelleri açıkken saha aralarına sığar
+const tdView=()=>tdOn()&&!S.tdHide&&G.phase!=='replay';
 function updVP(dt){
  let z=1/FS,x=FX,y=FY;if(FS>1&&(G.pens||G.phase==='pens')){VP.z=VP.tz=1;VP.x=VW-W-140;VP.y=410-CY;VP.f=0;return}
- const td=G.cfg.td&&G.cfg.td.some(Boolean)&&!(TOUCH.on&&G.cfg.join);
+ const td=tdView(),hl=hlOn();
  if(td&&!G.demo){z=.86/FS;x=210;y=124}
- else if(FS>1&&!G.demo&&camMode()==='takip'&&G.cfg.ctrl.filter(c=>c!=='ai').length===1){
+ else if(FS>1&&!G.demo&&(hl||camMode()==='takip'&&!tdOn()&&G.cfg.ctrl.filter(c=>c!=='ai').length===1)){
   z=.98;let b=G.ball;const u=G.players.find(p=>p.main&&p.ctrl!=='ai');let fx=b.x,fy=b.y;if(G.phase==='replay'&&G.replay){const fr=recAt(G.replay.i);if(fr)[fx,fy]=fr.b}else if(u){fx=fx*.65+u.x*.35;fy=fy*.65+u.y*.35}
   x=clamp(VW/2-fx*z,VW-(W+70)*z,70*z);y=clamp(VH*.54-fy*z,VH-(H+46)*z,132)}
- if(FS>2&&!G.demo&&(td||camMode()==='takip')){[z,x,y]=bigCam(td);const n=VP.f!==FS||VP.g!==G,d=Math.min(.05,dt||.016),k=n?1:1-Math.pow(.04,d);VP.f=FS;VP.g=G;VP.z+=(z-VP.z)*k;VP.tz=VP.z;VP.x+=(x-VP.x)*k;VP.y+=(y-VP.y)*k;return}
+ if(FS>2&&!G.demo&&(td||hl||tdOn()||camMode()==='takip')){[z,x,y]=bigCam(td);const n=VP.f!==FS||VP.g!==G,d=Math.min(.05,dt||.016),k=n?1:1-Math.pow(.04,d);VP.f=FS;VP.g=G;VP.z+=(z-VP.z)*k;VP.tz=VP.z;VP.x+=(x-VP.x)*k;VP.y+=(y-VP.y)*k;return}
  VP.tz=z;const k=VP.f===FS&&VP.g===G?1-Math.pow(.002,Math.min(.05,dt||.016)):1;VP.f=FS;VP.g=G;VP.z=Math.abs(z-VP.z)<.002?z:VP.z+(z-VP.z)*k;VP.x+=(x-VP.x)*k;VP.y+=(y-VP.y)*k;
 }
 function drawTag(p,x,y,r,T){
