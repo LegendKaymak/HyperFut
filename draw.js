@@ -8,7 +8,9 @@ const RESL=[3,2.5,2.1,1.75,1.4,1.15];let resL=typeof matchMedia==='function'&&ma
 const qName=()=>S.quality==='auto'?resL<3?'yuksek':resL<5?'orta':'dusuk':S.quality,resNow=()=>S.quality==='auto'?RESL[resL]:QUAL[S.quality].res;
 const VIEW={s:1,k:1};
 // saha → ekran dönüşümü (1280x720 içinde)
-const VP={z:1,x:FX,y:FY};const sX=x=>VP.x+x*VP.z,sY=y=>VP.y+y*VP.z;
+const VP={z:1,x:FX,y:FY};
+// dev sahada kamera sürekli uzaklaşıp yaklaşır: ara çizimler tek çözünürlükte tutulur
+const zQ=()=>FS>2&&G&&!G.demo&&!G.pens&&G.phase!=='pens'&&(tdOn()||camMode()==='takip')?.82:VP.z;const sX=x=>VP.x+x*VP.z,sY=y=>VP.y+y*VP.z;
 const snow=[];for(let i=0;i<120;i++)snow.push({x:rnd()*VW,y:rnd()*VH,v:rr(.4,1.2),s:rr(1,2.6)});
 const rain=[];for(let i=0;i<220;i++)rain.push({x:rnd()*(VW+200),y:rnd()*VH,v:rr(9,15)});
 // ara katmanlar: zemin, saha ve skor tabelası her karede yeniden çizilmez
@@ -27,7 +29,7 @@ function jersey(c,num,x,y,r,col,dark){
 }
 function drawDisc(c,x,y,r,ch,col,opts={}){
  if(c!==MAIN)return paintDisc(c,x,y,r,ch,col,opts);
- const T=col||ch,q=VIEW.k*VP.z*(G&&G.cam.zoom>1?1.1:1),R=Math.round(r*4)/4,s=R*2.9,k=[ch.icon?1:0,T.color,T.c2,T.pat,ch.num,opts.ring||'',opts.kick?1:0,R,q.toFixed(2)].join('|'),im=sprite(k,s*q,s*q,g=>{g.scale(q,q);paintDisc(g,s/2,s/2,R,ch,col,opts)});c.drawImage(im,x-s/2,y-s/2,s,s)}
+ const T=col||ch,q=VIEW.k*zQ()*(G&&G.cam.zoom>1?1.1:1),R=Math.round(r*4)/4,s=R*2.9,k=[ch.icon?1:0,T.color,T.c2,T.pat,ch.num,opts.ring||'',opts.kick?1:0,R,q.toFixed(2)].join('|'),im=sprite(k,s*q,s*q,g=>{g.scale(q,q);paintDisc(g,s/2,s/2,R,ch,col,opts)});c.drawImage(im,x-s/2,y-s/2,s,s)}
 function paintDisc(c,x,y,r,ch,col,opts={}){
  const T=col||ch;c.save();
  {const z=c.createRadialGradient(x+r*.08,y+r*.16,r*.6,x+r*.08,y+r*.16,r*1.32);z.addColorStop(0,'rgba(0,0,0,.6)');z.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=z;c.beginPath();c.arc(x+r*.08,y+r*.16,r*1.32,0,6.283);c.fill()}
@@ -70,22 +72,26 @@ function paintStand(A){
 // reklam panoları: yazı şeridi bir kez çizilir, karede kaynağı kaydırılır
 const LED={k:'',c:null,w:0};
 function drawBoards(A){
- if(!A.crowd||VP.tz!==VP.z)return;const goal=G.phase==='goal'&&!G.demo,q=Math.min(3,VIEW.k*Math.max(.8,VP.z)),k=[goal?G.streakTeam:-1,TEAM[0].ui,TEAM[1].ui,TEAM[0].name,TEAM[1].name,q.toFixed(2)].join('|');
+ if(!A.crowd||VP.tz!==VP.z)return;const goal=G.phase==='goal'&&!G.demo,q=Math.min(3,VIEW.k*Math.max(.8,zQ())),k=[goal?G.streakTeam:-1,TEAM[0].ui,TEAM[1].ui,TEAM[0].name,TEAM[1].name,q.toFixed(2)].join('|');
  if(LED.k!==k){LED.k=k;const T=goal?[['GOL',TEAM[G.streakTeam].ui]]:[['HyperFut','#2fe07f'],[TEAM[0].name||'',TEAM[0].ui],['HyperStyle','#eef6f1'],[TEAM[1].name||'',TEAM[1].ui]].filter(t=>t[0]);
   const m=mkCv(8,8).getContext('2d');m.font='800 9.5px "HFw","HF",sans-serif';const ws=T.map(t=>m.measureText(t[0]).width+26),P=ws.reduce((a,b)=>a+b,0),n=Math.ceil((W+2*MARGIN)/P)+2;LED.w=P;const c=LED.c=mkCv(P*n*q,12*q),x=c.getContext('2d');x.scale(q,q);x.fillStyle='#030604';x.fillRect(0,0,P*n,12);x.font=m.font;x.textBaseline='middle';let X=0;for(let i=0;i<n;i++)T.forEach((t,j)=>{x.fillStyle=t[1];x.fillText(t[0],X+13,6.6);X+=ws[j]});x.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<12;i+=1.5)x.fillRect(0,i,P*n,.5);LED.q=q}
  const off=(performance.now()*(goal?.12:.022))%LED.w,Q=LED.q,D=MARGIN+15,put=(x,y,r,L)=>{ctx.save();ctx.translate(x,y);if(r)ctx.rotate(r);ctx.drawImage(LED.c,off*Q,0,L*Q,12*Q,0,0,L,12);ctx.restore()};
  ctx.globalAlpha=goal&&G.frame%16<6?.5:.95;const a=W+2*MARGIN-44,s1=GY1-26+MARGIN-22;
  put(-MARGIN+22,-D,0,a);put(-MARGIN+22,H+MARGIN+3,0,a);
  put(-D,GY1-26,-1.5708,s1);put(-D,H+MARGIN-22,-1.5708,s1);put(W+D,-MARGIN+22,1.5708,s1);put(W+D,GY2+26,1.5708,s1);ctx.globalAlpha=1}
+const seen=(x,y)=>{if(FS<=2)return true;const a=sX(x),b=sY(y);return a>-70&&a<VW+70&&b>-70&&b<VH+70};
 // gece maçı: dört projektörden dört gölge
 function drawShadows(ps){const A=arena();if(!A.crowd||qName()==='dusuk'||S.lowFx)return;const q=Math.min(2,VIEW.k),im=sprite('golge'+q,64*q,32*q,g=>{g.scale(q,q);const z=g.createLinearGradient(0,0,64,0);z.addColorStop(0,'rgba(0,0,0,.34)');z.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=z;g.beginPath();g.moveTo(0,3);g.lineTo(64,0);g.lineTo(64,32);g.lineTo(0,29);g.fill()});
  const n=qName()==='orta'?2:4,one=(x,y,r)=>{for(let i=0;i<n;i++){const[a,b]=SHL[i];const dx=x-a*W-(a?90:-90),dy=y-b*H-(b?90:-90),d=Math.hypot(dx,dy),l=r*(1.5+d/W*1.7);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));ctx.globalAlpha=clamp(1.1-d/W*.75,.25,.9);ctx.drawImage(im,0,-r*.92,l,r*1.84);ctx.restore()}};
- for(const p of ps)if(!p.done)one(p.x,p.y,p.r);one(G.ball.x,G.ball.y,BR*.9);ctx.globalAlpha=1}
+ for(const p of ps)if(!p.done&&seen(p.x,p.y))one(p.x,p.y,p.r);one(G.ball.x,G.ball.y,BR*.9);ctx.globalAlpha=1}
 const SHL=[[0,0],[1,0],[0,1],[1,1]];
 function drawPitch(){
- const z=VP.z*VIEW.k,pt=G&&G.phase==='pens'&&G.pens?G.pens.turn:-1,M=RIM,L=LAYR.p,k0=[arena().id,FS,pt,TEAM[0].color,TEAM[1].color,TEAM[0].light].join('|'),k=k0+z.toFixed(3),mv=Math.abs(VP.z-(VP.tz??VP.z))>.004;
+ const z=zQ()*VIEW.k,pt=G&&G.phase==='pens'&&G.pens?G.pens.turn:-1,M=RIM,L=LAYR.p,k0=[arena().id,FS,pt,TEAM[0].color,TEAM[1].color,TEAM[0].light].join('|'),k=k0+z.toFixed(3),mv=Math.abs(VP.z-(VP.tz??VP.z))>.004;
  // kamera yakınlaşırken eski katman ölçeklenir, durunca bir kez yeniden çizilir
- if(L.k!==k&&!(mv&&L.k0===k0)){L.k=k;L.k0=k0;const q=Math.min(z,Math.sqrt(7e6/((W+2*M)*(H+2*M))));L.c=mkCv((W+2*M)*q,(H+2*M)*q);ctx=L.c.getContext('2d',{alpha:false});ctx.scale(q,q);ctx.translate(M,M);paintStand(arena());paintPitch();ctx=MAIN}ctx.drawImage(L.c,-M,-M,W+2*M,H+2*M);
+ if(L.k!==k&&!(mv&&L.k0===k0)){L.k=k;L.k0=k0;const q=Math.min(z,Math.sqrt(7e6/((W+2*M)*(H+2*M))));L.c=mkCv((W+2*M)*q,(H+2*M)*q);ctx=L.c.getContext('2d',{alpha:false});ctx.scale(q,q);ctx.translate(M,M);paintStand(arena());paintPitch();ctx=MAIN}
+ if(FS>2){ // dev sahanın yalnız ekrana giren parçası basılır
+  const q=L.c.width/(W+2*M),e=60/VP.z,X0=Math.max(-M,-VP.x/VP.z-e),Y0=Math.max(-M,-VP.y/VP.z-e),w=Math.min(W+M,(VW-VP.x)/VP.z+e)-X0,h=Math.min(H+M,(VH-VP.y)/VP.z+e)-Y0;if(w>0&&h>0)ctx.drawImage(L.c,(X0+M)*q,(Y0+M)*q,w*q,h*q,X0,Y0,w,h)}
+ else ctx.drawImage(L.c,-M,-M,W+2*M,H+2*M);
  const A=arena();if(G)drawBoards(A);if(G&&G.phase==='kickoff'&&G.cfg.mode!=='train'){ctx.beginPath();ctx.arc(CX,CY,CIRC,0,6.283);ctx.fillStyle=TEAM[G.kickTeam].color+'26';ctx.fill()}
  for(const s of[0,1]){const nh=G&&G.netHit&&G.netHit.s===s?G.netHit:null,nt=nh?(performance.now()-nh.t)/1000:9,bx=s?W+GD:-GD;if(nt<1.3){const q=22*Math.exp(-3*nt)*Math.cos(nt*15);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx,GY1);ctx.quadraticCurveTo(bx+(s?1:-1)*q,nh.y,bx,GY2);ctx.stroke()}
   if(G&&G.phase!=='pens'&&(G.wall[s]>0||G.shield[s]>0)){const k=G.wall[s]>0;ctx.save();ctx.globalAlpha=.5+.3*Math.sin(G.frame*.25);ctx.strokeStyle=k?'#ffcc4d':TEAM[s].light;for(const[lw,al]of[[k?18:14,.25],[k?11:8,.45],[k?6:4,1]]){ctx.globalAlpha=al*(.7+.3*Math.sin(G.frame*.25));ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(s?W:0,GY1);ctx.lineTo(s?W:0,GY2);ctx.stroke()}ctx.restore()}}
@@ -152,7 +158,7 @@ function drawBallAt(x,y,rot,fire,alpha=1,trail){
  if(trail){const t=b.trail,n=t.length/2,sp=Math.hypot(b.vx,b.vy);if(n>2&&sp>1.2){const c=b.fire>0?(b.lava>0?'255,80,40':'255,150,50'):b.curveFx>0?'70,255,160':b.homingT>0?'255,210,63':'255,255,255',al=b.fire>0||b.curveFx>0||b.homingT>0?.6:Math.min(.4,sp*.05);
    const l=[],r=[];for(let i=0;i<n;i++){const j=Math.min(n-2,i),dx=t[j*2+2]-t[j*2],dy=t[j*2+3]-t[j*2+1],d=Math.hypot(dx,dy)||1,w=BR*.92*(i/(n-1));l.push(t[i*2]-dy/d*w,t[i*2+1]+dx/d*w);r.push(t[i*2]+dy/d*w,t[i*2+1]-dx/d*w)}
    const g=ctx.createLinearGradient(t[0],t[1],x,y);g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(1,`rgba(${c},${al})`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(l[0],l[1]);for(let i=1;i<n;i++)ctx.lineTo(l[i*2],l[i*2+1]);for(let i=n-1;i>=0;i--)ctx.lineTo(r[i*2],r[i*2+1]);ctx.fill()}}
- {const q=VIEW.k*VP.z*1.25,s=66,im=sprite('top'+(fire?1:0)+q.toFixed(2),s*q,s*q,g=>{g.scale(q,q);paintBall(g,s/2,s/2,fire)});ctx.drawImage(im,x-s/2,y-s/2,s,s)}
+ {const q=VIEW.k*zQ()*1.25,s=66,im=sprite('top'+(fire?1:0)+q.toFixed(2),s*q,s*q,g=>{g.scale(q,q);paintBall(g,s/2,s/2,fire)});ctx.drawImage(im,x-s/2,y-s/2,s,s)}
  ctx.fillStyle='#1a2233';for(let i=0;i<3;i++){const a=rot+i*2.094;ctx.beginPath();ctx.arc(x+Math.cos(a)*BR*.5,y+Math.sin(a)*BR*.5,2.1,0,6.283);ctx.fill()}
  ctx.restore();
 }
@@ -236,9 +242,18 @@ function drawCard(p){
  ctx.fillText(ready?'Hyper hazır':p.ch.active&&p.ch.active!=='depar'?ACTIVES[p.ch.active].n:cardSub(p),X(52),33);
  ctx.restore();
 }
+// dev sahada küçük harita: herkesin yeri, top ve kameranın gördüğü alan
+const hintOn=()=>G.cfg.mode!=='pens'&&!tdOn()&&(G.phase==='countdown'||G.phase==='kickoff')&&G.period===1&&G.score[0]+G.score[1]===0&&G.t<1&&CAREER.matches<3;
+function drawRadar(){
+ if(FS<=2||G.demo||G.pens||G.phase==='pens'||G.phase==='replay'||G.phase==='over'||hintOn())return;const td=tdOn();if(!td&&camMode()!=='takip')return;
+ const w=td?112:132,h=w*H/W,x=td?788-w:400-w/2,y=td?386-h:442-h,k=w/W;ctx.save();ctx.translate(x,y);ctx.globalAlpha=.86;rrect(ctx,-5,-5,w+10,h+10,7);ctx.fillStyle='#070b09';ctx.fill();ctx.globalAlpha=1;
+ ctx.strokeStyle='rgba(238,246,241,.3)';ctx.lineWidth=.8;ctx.strokeRect(0,0,w,h);ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.moveTo(w/2+CIRC*k,h/2);ctx.arc(w/2,h/2,CIRC*k,0,6.283);const a=PBOX*k,b=PBOX*k*1.875;ctx.rect(0,(h-b)/2,a,b);ctx.rect(w-a,(h-b)/2,a,b);ctx.stroke();
+ const cl=(v,m)=>clamp(v,0,m),vx=cl(-VP.x/VP.z*k,w),vy=cl(-VP.y/VP.z*k,h),vX=cl((VW-VP.x)/VP.z*k,w),vY=cl((VH-VP.y)/VP.z*k,h);ctx.fillStyle='rgba(238,246,241,.09)';ctx.fillRect(vx,vy,vX-vx,vY-vy);
+ for(const p of G.players){ctx.beginPath();ctx.arc(cl(p.x*k,w),cl(p.y*k,h),p.ctrl!=='ai'?3.1:2.1,0,6.283);ctx.fillStyle=p.ctrl==='p2'?'#5ee0ff':p.ctrl!=='ai'?'#ffcc4d':TEAM[p.team].ui;ctx.fill();if(p.ctrl!=='ai'){ctx.strokeStyle='#070b09';ctx.lineWidth=.8;ctx.stroke()}}
+ ctx.beginPath();ctx.arc(cl(G.ball.x*k,w),cl(G.ball.y*k,h),2,0,6.283);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#070b09';ctx.lineWidth=.9;ctx.stroke();ctx.restore()}
 function drawOverlays(dtR){
  ctx.save();ctx.scale(K16,K16);ctx.textAlign='center';ctx.textBaseline='middle';
- const cy=FY/K16+H/K16/2;
+ drawRadar();const cy=FS>2?225:FY/K16+H/K16/2;
  // GOL! yazısı
  const gt=G.goalTxt;if(gt&&gt.t>0){const T=TEAM[gt.team],t=gt.t;let x=400,sc=1,al=1;if(t<.38)x=-520+920*ease.ob(t/.38);const hold=1.2;if(t>.38+hold){const e=Math.min(1,(t-.38-hold)/.32);sc=1+.7*e;al=1-e}
   if(al>0){ctx.save();ctx.globalAlpha=al;ctx.translate(x,205);ctx.scale(sc,sc);ctx.font=`800 132px "HF","Arial Narrow",sans-serif`;ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle=T.color;ctx.strokeText('GOL!',0,0);ctx.fillStyle='#ffffff';ctx.fillText('GOL!',0,0);ctx.restore();
@@ -250,7 +265,7 @@ function drawOverlays(dtR){
  for(const h of G.pops){const t=h.t/1.4;if(t>=1)continue;const x=sX(h.x)/K16,y=sY(h.y)/K16-18;let a=1,sc=1,dy=0;if(t<.15){a=t/.15;sc=.7+.38*(t/.15)}else if(t<.25)sc=1.08-.08*((t-.15)/.1);if(t>.8){a=1-(t-.8)/.2;dy=-26*(t-.8)/.2}
   ctx.save();ctx.globalAlpha=a;ctx.translate(x,y+dy);ctx.scale(sc,sc);ctx.font=F(800,9);ctx.fillStyle=h.lc||'#ffcc4d';ctx.fillText(h.label??'Hyper',0,-12);ctx.font=`800 18px "HF","Arial Narrow",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(h.name,0,2);ctx.fillStyle='#fff';ctx.fillText(h.name,0,2);ctx.restore()}
  // ilk maçlarda kontrol ipucu
- if(G.cfg.mode!=='pens'&&!tdOn()&&(G.phase==='countdown'||G.phase==='kickoff')&&G.period===1&&G.score[0]+G.score[1]===0&&G.t<1&&CAREER.matches<3){
+ if(hintOn()){
   const hs=[...new Set(G.cfg.ctrl.filter(c=>c!=='ai').map(c=>c==='p2'?'p2':'p1'))],k=S.keys,lines=hs.map(s=>`${hs.length>1?(s==='p1'?'P1   ':'P2   '):''}${s==='p2'&&k.p2.up==='ArrowUp'?'Oklar':keyLabel(k[s].up)+keyLabel(k[s].left)+keyLabel(k[s].down)+keyLabel(k[s].right)} hareket,   ${keyLabel(k[s].kick)}: şut${G.cfg.cm==='klasik'?'':' (tut, güçlensin)'}${G.cfg.cm==='klasik'?'':`,   ${keyLabel(k[s].ab)}: ${G.cfg.cm==='guc'?'yetenek':'depar'}`}`);
   if(TOUCH.on){lines.length=0;lines.push('Solda sürükle: koş.   Şut: dokun ya da tutup güçlendir'+(G.cfg.cm==='klasik'?'.':G.cfg.cm==='guc'?'.   Yetenek':'.   Depar: hızlan'))}
   const hh=26+lines.length*20;ctx.save();const bw=lines.length>1||TOUCH.on?540:460;rrect(ctx,400-bw/2,428-hh,bw,hh,10);ctx.fillStyle='rgba(4,8,6,.86)';ctx.fill();ctx.font=F(600,15);ctx.fillStyle='#f4f8f5';lines.forEach((l,i)=>ctx.fillText(l,400,428-hh+20+i*20));ctx.font=F(500,11);ctx.fillStyle='#8da397';ctx.fillText(G.cfg.lineups&&G.cfg.sw==='auto'?'Topa en yakın oyuncuya otomatik geçersin'+(TOUCH.on?'':', C: kamera'):'Topa yakınken koşarak sür'+(G.cfg.cm==='guc'?', Hyper barı dolunca yetenek Hyper olur':''),400,428-9);ctx.restore()}
@@ -272,7 +287,7 @@ function render(dtR){
  drawPitch();
  for(const r of G.rings){if(r.t<0)continue;const k=Math.min(1,r.t/r.dur);ctx.strokeStyle=r.col;ctx.globalAlpha=1-k;ctx.lineWidth=r.w*(1-k)+.5;ctx.beginPath();ctx.arc(r.x,r.y,r.r*(.2+.8*ease.oc(k)),0,6.283);ctx.stroke()}ctx.globalAlpha=1;
  if(G.phase==='replay'&&G.replay){const fr=recAt(G.replay.i);if(fr){const ps=plist();ps.forEach((p,i)=>{if(fr.p[i]&&p.role==='keeper')drawPlayer(p,fr.p[i])});drawBallAt(fr.b[0],fr.b[1],G.replay.i*.3,fr.b[2]);ps.forEach((p,i)=>{if(fr.p[i]&&p.role!=='keeper')drawPlayer(p,fr.p[i])})}}
- else{const ps=plist();drawShadows(ps);for(const p of ps)if(p.role==='keeper')drawPlayer(p);for(const d of G.decoys)drawBallAt(d.x,d.y,G.frame*.2,false,.85);drawBallAt(G.ball.x,G.ball.y,G.ball.rot,G.ball.fire>0,1,true);for(const p of ps)if(p.role!=='keeper')drawPlayer(p)}
+ else{const ps=plist();drawShadows(ps);for(const p of ps)if(p.role==='keeper'&&seen(p.x,p.y))drawPlayer(p);for(const d of G.decoys)drawBallAt(d.x,d.y,G.frame*.2,false,.85);drawBallAt(G.ball.x,G.ball.y,G.ball.rot,G.ball.fire>0,1,true);for(const p of ps)if(p.role!=='keeper'&&seen(p.x,p.y))drawPlayer(p)}
  drawParts(G.parts);
  ctx.restore();
  if(arena().snow){ctx.fillStyle='rgba(255,255,255,.8)';for(const f of snow){f.y+=f.v;f.x+=Math.sin(f.y*.02)*.3;if(f.y>VH){f.y=-4;f.x=rnd()*VW}ctx.fillRect(f.x,f.y,f.s,f.s)}}

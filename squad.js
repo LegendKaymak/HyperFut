@@ -1,7 +1,7 @@
 'use strict';
 /* ======================= HYPERSTYLE ETKİLERİ ======================= */
 const hl=(p,k)=>p.ch&&p.ch.hl?HM[p.ch.hl[k]||0]:0;
-function spdF(p){let f=p.ch.spd||1;const s=hl(p,'si'),m=hl(p,'mo');if(s)f*=1+s*.045;if(m&&G.period%2===0)f*=1+m*.03;if(p.en<1)f*=1-(1-p.en)*.2;return f}
+function spdF(p){let f=(p.ch.spd||1)*PACE;const s=hl(p,'si'),m=hl(p,'mo');if(s)f*=1+s*.045;if(m&&G.period%2===0)f*=1+m*.03;if(p.en<1)f*=1-(1-p.en)*.2;return f}
 function accF(p){const k=hl(p,'ia');return k&&Math.hypot(p.vx,p.vy)<1.6?1+k*.35:1}
 const drF=p=>(p.ps.drib||1)*(p.ch.drb||1)*(1+hl(p,'ca')*.6);
 function hsR(p){const k=hl(p,'du');return k&&(p.dir===1?p.x<W*.4:p.x>W*.6)?1+k*.1:1}
@@ -14,7 +14,7 @@ function hsTackle(ps,b){
   const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d<1||d>p.r+b.r+10+16*k)continue;const f=k*.075+df;b.vx+=dx/d*f;b.vy+=dy/d*f;if(k&&G.frame%14===0)ring(p.x,p.y,p.r+14,HS.av.c,.25,0,2)}
 }
 function hsKick(p,s){
- if(p.role!=='field')return;const b=G.ball,gx=p.dir===1?W:0,sp=Math.hypot(b.vx,b.vy)||1,shot=b.vx*p.dir>1&&Math.abs(gx-b.x)<650&&p.aim!=='pass'&&Math.abs(b.y+b.vy*(gx-b.x)/b.vx-CY)<GW*1.1;
+ if(p.role!=='field')return;const b=G.ball,gx=p.dir===1?W:0,sp=Math.hypot(b.vx,b.vy)||1,shot=b.vx*p.dir>1&&Math.abs(gx-b.x)<Math.max(650,W*.3)&&p.aim!=='pass'&&Math.abs(b.y+b.vy*(gx-b.x)/b.vx-CY)<GW*1.1;
  const pop=k=>{ring(b.x,b.y,34,HS[k].c,.35,0,3);if(p.ch.hl[k]>1)burst(b.x,b.y,HS[k].c,6*p.ch.hl[k],3,true)};
  if(shot||G.phase==='pens'){let k=hl(p,'ro');if(k){b.vx*=1+k*.13;b.vy*=1+k*.13;if(k>1)b.fire=50;pop('ro')}
   k=hl(p,'pl');if(k){const kp=plist().find(q=>q.role==='keeper'&&q.team!==p.team);b.homingT=Math.round(24*k);b.homR=.012+.008*k;b.homingDir=p.dir;b.homingY=CY+(kp&&kp.y>CY?-1:1)*GW*.36;pop('pl')}
@@ -25,9 +25,10 @@ function hsKick(p,s){
  if(best){const v=sp*(1+.07*k);b.vx=best[0]*v;b.vy=best[1]*v;pop('la')}
 }
 /* ======================= DİZİLİŞ ve KADRO ======================= */
-const FORMS={1:['1'],2:['1-1','2-0'],3:['1-1-1','2-1','1-2'],4:['2-1-1','1-2-1','1-1-2','2-2'],5:['2-1-2','2-2-1','1-2-2','1-3-1','3-1-1']};
+const FORMS={1:['1'],2:['1-1','2-0'],3:['1-1-1','2-1','1-2'],4:['2-1-1','1-2-1','1-1-2','2-2'],5:['2-1-2','2-2-1','1-2-2','1-3-1','3-1-1'],10:['4-3-3','4-4-2','4-2-3-1','3-5-2','3-4-3','4-1-4-1','5-3-2']};
+const LINEY=[,[.5],[.27,.73],[.14,.5,.86],[.1,.37,.63,.9],[.08,.29,.5,.71,.92]];
 const SLOTC={};
-function slotsOf(f){if(SLOTC[f])return SLOTC[f];const L=f.split('-').map(Number),o=[],n=L.length;L.forEach((k,i)=>{const x=n===1?.5:n===2?[.24,.74][i]:[.2,.49,.8][i];for(let j=0;j<k;j++)o.push({x,y:k===1?.5:k===2?[.27,.73][j]:[.14,.5,.86][j],r:n===1?'F':n===2?['D','F'][i]:['D','M','F'][i]})});return SLOTC[f]=o}
+function slotsOf(f){if(SLOTC[f])return SLOTC[f];const L=f.split('-').map(Number),o=[],n=L.length;L.forEach((k,i)=>{const x=n===1?.5:n===2?[.24,.74][i]:n===3?[.2,.49,.8][i]:[.2,.4,.62,.84][i];for(let j=0;j<k;j++)o.push({x,y:LINEY[k][j],r:n===1?'F':n===2?['D','F'][i]:i===0?'D':i===n-1?'F':'M'})});return SLOTC[f]=o}
 const TACS=[['ment','Anlayış',['Çok savunma','Savunma','Dengeli','Hücum','Tam hücum']],['press','Pres',['Düşük','Orta','Yüksek']],['pass','Pas',['Kısa','Karışık','Uzun']],['width','Genişlik',['Dar','Normal','Geniş']]];
 const newTac=n=>({f:FORMS[n-1][0],ment:2,press:1,pass:1,width:1});
 function slotFit(c,s){let v=0;const g=c.g,r=s.r;if(g!==r)v=g==='K'||r==='K'?60:(g==='M'||r==='M')?(c.alt.some(a=>POSG[a]===r)?1.5:5):13;const l=/^SL/.test(c.pos),rr=/^SĞ/.test(c.pos);if((l&&s.y>.6)||(rr&&s.y<.4))v+=1.5;if(s.y===.5&&(l||rr))v+=1;return v}
@@ -38,11 +39,11 @@ function autoPick(pool,f){ // [kaleci, ...dizilişteki sıra]
  return[gk,...out]}
 const benchOf=(pool,lu)=>pool.filter(i=>!lu.includes(i)).sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr);
 const squadOvr=lu=>Math.round(lu.reduce((a,i)=>a+CHARS[i].ovr,0)/lu.length);
-const FSN={2:1,3:1,4:1.24,5:1.38,6:1.5};
+const FSN={2:1,3:1,4:1.24,5:1.38,6:1.5,11:2.7};
 function buildSquads(){
  const c=G.cfg;c.lineups=c.lineups0.map(l=>l.slice());c.bench=c.bench0.map(l=>l.slice());c.tac=c.tac0.map(t=>({...t}));G.speed=1;G.subs=[0,0];G.xg=[0,0];G.log=[];G.mom=[];G.off=[[],[]];
  for(const t of[0,1]){const human=c.ctrl[t]!=='ai',play=human&&!(c.td&&c.td[t]&&!c.join);
-  c.lineups[t].forEach((ci,i)=>{const p=mkP(t,'ai',i?'field':'keeper',ci,true);p.slot=i-1;p.baseR*=i?1+(FS-1)*.4:1+(FS-1)*.1;squadSkill(p);G.players.push(p)});
+  c.lineups[t].forEach((ci,i)=>{const p=mkP(t,'ai',i?'field':'keeper',ci,true);p.slot=i-1;p.baseR*=i?1+(FK-1)*.4:1+(FK-1)*.1;squadSkill(p);G.players.push(p)});
   const f=G.players.filter(p=>p.team===t&&p.role==='field');const cap=f.find(p=>p.ci===c.cap?.[t])||f.slice().sort((a,b)=>slotOf(b).x-slotOf(a).x||b.ch.ovr-a.ch.ovr)[0];cap.main=true;if(play)cap.ctrl=c.ctrl[t]}
 }
 const slotOf=p=>slotsOf(G.cfg.tac[p.team].f)[p.slot]||{x:.5,y:.5,r:'M'};
@@ -77,11 +78,19 @@ function aiManager(t){
  if(w!==T.ment){T.ment=w;say(`${TEAM[t].name}: anlayış ${TACS[0][2][w].toLocaleLowerCase('tr')}`,t)}T.press=w>2?2:w<2?0:1;
  if(m>55&&G.subs[t]<3){const p=G.players.filter(q=>q.team===t&&q.role==='field').sort((a,b)=>a.en-b.en)[0];if(p&&p.en<.66){const s=slotOf(p);let bi=-1,bv=-1e9;c.bench[t].forEach((ci,i)=>{if(CHARS[ci].g==='K')return;const v=CHARS[ci].ovr-slotFit(CHARS[ci],s);if(v>bv){bv=v;bi=i}});if(bi>=0&&bv>CHARS[p.ci].ovr-9)subIn(t,p,bi)}}
 }
-function setCh(p,ci){p.ci=ci;p.ch=chv(ci,G.cfg.cm);p.ps=p.role==='keeper'?{}:PASSIVES[p.ch.passive]||{};p.baseR=(p.role==='keeper'?KR:PR)*(p.ps.rad||1)*(1+(FS-1)*(p.role==="keeper"?.1:.4));p.baseM=2*(p.role==='keeper'?1.25:(p.ps.mass||1)*(p.ch.mass||1));p.cd=0;p.meter=0;squadSkill(p)}
+function setCh(p,ci){p.ci=ci;p.ch=chv(ci,G.cfg.cm);p.ps=p.role==='keeper'?{}:PASSIVES[p.ch.passive]||{};p.baseR=(p.role==='keeper'?KR:PR)*(p.ps.rad||1)*(1+(FK-1)*(p.role==="keeper"?.1:.4));p.baseM=2*(p.role==='keeper'?1.25:(p.ps.mass||1)*(p.ch.mass||1));p.cd=0;p.meter=0;squadSkill(p)}
 function subIn(t,p,bi){const c=G.cfg,out=p.ci,ci=c.bench[t][bi];G.off[t].push({n:p.ch.name,r:rate(p),st:p.st});c.bench[t].splice(bi,1);c.lineups[t][p.slot+1]=ci;setCh(p,ci);p.en=1;p.st={g:0,a:0,sh:0,on:0,sv:0,hy:0,tk:0};G.subs[t]++;say(`Değişiklik: ${CHARS[ci].name} girdi, ${CHARS[out].name} çıktı`,t);return out}
 function aimTo(p,b,tx,ty,wide){const rx=b.x-p.x,ry=b.y-p.y,rd=Math.hypot(rx,ry)||1,ax=tx-b.x,ay=ty-b.y,ad=Math.hypot(ax,ay)||1;return{rd,ad,ok:(rx*ax+ry*ay)/(rd*ad)>Math.cos(Math.atan(wide/Math.max(60,ad))),al:(rx*ax+ry*ay)/(rd*ad)}}
 /* ======================= KAMERA ve SAHA ÜSTÜ YAZILAR ======================= */
-const camMode=()=>S.cam||(TOUCH.on?'takip':'genis');
+const camMode=()=>S.cam||(TOUCH.on||FS>2?'takip':'genis');
+// dev sahada kamera topu ve oynayan insanları birlikte kadraja alır, açıldıkça uzaklaşır
+function bigCam(td){
+ const b=G.ball,fr=G.phase==='replay'&&G.replay?recAt(G.replay.i):null,P=[fr?fr.b:[b.x,b.y]];if((!td||G.cfg.join)&&!fr)for(const p of G.players)if(p.ctrl!=='ai')P.push([p.x,p.y]);
+ const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),L=td?216:0,R=td?VW-216:VW,T=td?116:132,B=td?VH-76:VH;
+ const z=clamp(Math.min((R-L)/(x1-x0+520),(B-T)/(y1-y0+330)),(td?.75:1.04)/FS,td?.56:.82),fx=P.length===2?P[0][0]*.62+P[1][0]*.38:(x0+x1)/2,fy=P.length===2?P[0][1]*.62+P[1][1]*.38:(y0+y1)/2,q=z<.6?.5:1;
+ // uzaklaşınca ikisi de kadrajda kalsın diye tam ortaya bakılır
+ const cx=q<1?(x0+x1)/2:fx,cy=q<1?(y0+y1)/2:fy,pad=70*z,ax=R-(W+(TOUCH.on&&!td?176:70))*z,bx=L+pad,ay=B-(H+56)*z,by=T+10;
+ return[z,ax>bx?(L+R-W*z)/2:clamp((L+R)/2-cx*z,ax,bx),ay>by?(T+B-H*z)/2:clamp((T+B)/2-cy*z,ay,by)]}
 function updVP(dt){
  let z=1/FS,x=FX,y=FY;if(FS>1&&(G.pens||G.phase==='pens')){VP.z=VP.tz=1;VP.x=VW-W-140;VP.y=410-CY;VP.f=0;return}
  const td=G.cfg.td&&G.cfg.td.some(Boolean)&&!(TOUCH.on&&G.cfg.join);
@@ -89,6 +98,7 @@ function updVP(dt){
  else if(FS>1&&!G.demo&&camMode()==='takip'&&G.cfg.ctrl.filter(c=>c!=='ai').length===1){
   z=.98;let b=G.ball;const u=G.players.find(p=>p.main&&p.ctrl!=='ai');let fx=b.x,fy=b.y;if(G.phase==='replay'&&G.replay){const fr=recAt(G.replay.i);if(fr)[fx,fy]=fr.b}else if(u){fx=fx*.65+u.x*.35;fy=fy*.65+u.y*.35}
   x=clamp(VW/2-fx*z,VW-(W+70)*z,70*z);y=clamp(VH*.54-fy*z,VH-(H+46)*z,132)}
+ if(FS>2&&!G.demo&&(td||camMode()==='takip')){[z,x,y]=bigCam(td);const n=VP.f!==FS||VP.g!==G,d=Math.min(.05,dt||.016),k=n?1:1-Math.pow(.04,d);VP.f=FS;VP.g=G;VP.z+=(z-VP.z)*k;VP.tz=VP.z;VP.x+=(x-VP.x)*k;VP.y+=(y-VP.y)*k;return}
  VP.tz=z;const k=VP.f===FS&&VP.g===G?1-Math.pow(.002,Math.min(.05,dt||.016)):1;VP.f=FS;VP.g=G;VP.z=Math.abs(z-VP.z)<.002?z:VP.z+(z-VP.z)*k;VP.x+=(x-VP.x)*k;VP.y+=(y-VP.y)*k;
 }
 function drawTag(p,x,y,r,T){

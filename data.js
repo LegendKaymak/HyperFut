@@ -3,10 +3,11 @@
 const $=id=>document.getElementById(id);
 const VW=1280,VH=720,K16=1.6;
 const FX=140,FY=150,GD=44,PR=15,KR=17,BR=10,MARGIN=36,POST=7;
-// saha ölçüleri: FS=1 küçük saha, 1.5 = 6v6 büyük saha
-let FS=1,W=1000,H=520,GW=150,GY1=185,GY2=335,CX=500,CY=260,CIRC=80,PBOX=160,PSPOT=128;
+// saha ölçüleri: FS=1 küçük saha, 1.5 = 6v6 büyük saha, 2.7 = 11v11 dev saha
+// FK: oyuncu boyu, kale ve şut gücü sahadan daha yavaş büyür. PACE: dev sahada koşu biraz hızlanır
+let FS=1,FK=1,PACE=1,W=1000,H=520,GW=150,GY1=185,GY2=335,CX=500,CY=260,CIRC=80,PBOX=160,PSPOT=128;
 const POSTS=[];
-function setField(f){FS=f;W=Math.round(1000*f);H=Math.round(520*f);GW=Math.round(150*(1+(f-1)*.7));CX=W/2;CY=H/2;GY1=CY-GW/2;GY2=CY+GW/2;const k=1+(f-1)*.6;CIRC=80*k;PBOX=160*k;PSPOT=128*k;
+function setField(f){FS=f;FK=f<=1.5?f:1.5+(f-1.5)*.4;PACE=f<=1.5?1:1+(f-1.5)*.15;W=Math.round(1000*f);H=Math.round(520*f);GW=Math.round(150*(1+(FK-1)*.7));CX=W/2;CY=H/2;GY1=CY-GW/2;GY2=CY+GW/2;const k=1+(f-1)*.6;CIRC=80*k;PBOX=160*k;PSPOT=128*k;
  POSTS.length=0;for(const[x,y]of[[0,GY1],[0,GY2],[W,GY1],[W,GY2]])POSTS.push({x,y,r:POST,fixed:true,vx:0,vy:0,m:1})}
 setField(1);
 const ACC=.12,DAMP=.955,KACC=.075,BDAMP=.991,KICK=6.4;

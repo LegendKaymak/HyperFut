@@ -247,7 +247,7 @@ function aimHelp(p,dx,dy){if(S.aim===false||p.ctrl==='ai'||p.curve>0||G.phase!==
 const charge=p=>clamp(((p.chg||0)-9)/36,0,1);
 function doKick(p){
  const b=G.ball;let dx=b.x-p.x,dy=b.y-p.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
- let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FS-1)*.42),big=false;p.kPow=1;const chg=charge(p);p.chg=0;s*=1+.26*chg;if(chg>=1){big=true;b.fire=Math.max(b.fire,26);G.cam.trauma=Math.max(G.cam.trauma,.26);if(!G.hs)G.hs={t:0,freeze:.05,slow:.05,scale:.45,rec:.08}}
+ let s=KICK*(p.ps.kick||1)*(p.ch.kick||1)*(p.kickBoost>0?1.2:1)*(G.phase==='pens'?1.25:1)*(p.kPow||1)*(p.aim==="pass"?1:1+(FK-1)*.42),big=false;p.kPow=1;const chg=charge(p);p.chg=0;s*=1+.26*chg;if(chg>=1){big=true;b.fire=Math.max(b.fire,26);G.cam.trauma=Math.max(G.cam.trauma,.26);if(!G.hs)G.hs={t:0,freeze:.05,slow:.05,scale:.45,rec:.08}}
  // ayak içi pas: topun o anki hızını da hesaba katıp hedefe çevirir
  if(p.passT){const q=p.passT;p.passT=null;if((p.aim==='pass'||q.shot)&&G.frame-q.f<9){const ax=q.x-b.x,ay=q.y-b.y,al=Math.hypot(ax,ay)||1,ux=ax/al,uy=ay/al,vp=clamp(-(b.vy*ux-b.vx*uy)/s,-.8,.8),vc=Math.sqrt(1-vp*vp),wx=ux*vc-uy*vp,wy=uy*vc+ux*vp,a=clamp(Math.atan2(dx*wy-dy*wx,dx*wx+dy*wy),-q.mx,q.mx),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c];const f=b.vx*dx+b.vy*dy;if(!q.shot)s=clamp(s-f*.7,s*.45,s*1.5)}}
  if(G.cfg.lineups&&p.ctrl==='ai'&&p.role==='field'&&G.phase!=='pens'){const st=p.ch.s[p.aim==='pass'?2:1],a=(rnd()+rnd()-1)*clamp((97-st)*(p.aim==='pass'?.0042:.0042),.015,.3),c=Math.cos(a),n=Math.sin(a);[dx,dy]=[dx*c-dy*n,dx*n+dy*c]}
@@ -259,7 +259,7 @@ function doKick(p){
  p.kickBuf=0;p.kickLock=true;hsKick(p,s);touchBall(p);addMeter(p,.05);
  const sp=Math.hypot(b.vx,b.vy);G.kick={p,x:b.x,y:b.y,f:G.frame,w:0,post:0,chg};
  if(sp>5&&G.phase!=='pens')for(let i=0,n=pn(5+sp*.6);i<n;i++)emit({x:b.x-dx*6,y:b.y-dy*6,vx:-dx*rr(.4,2)+rr(-1,1),vy:-dy*rr(.4,2)+rr(-1,1),life:rr(14,28),drag:.06,col:rnd()<.6?arena().grass[1]:'#dff0e2',s:rr(2,4),shape:'dot'});
- if(p.role==='field'&&G.phase!=='pens'){const gx=p.dir===1?W:0;if(b.vx*p.dir>1&&Math.abs(gx-b.x)<650&&(!G.cfg.lineups||p.aim!=='pass')){noteShot(p,gx);G.stats.shots[p.team]++;p.st.sh++;if(G.cfg.mode==='train')G.train.shots++;const t=(gx-b.x)/b.vx,y=b.y+b.vy*t;if(y>GY1+4&&y<GY2-4){G.stats.onT[p.team]++;p.st.on++;addMeter(p,.05)}G.stats.fast=Math.max(G.stats.fast,sp)}}
+ if(p.role==='field'&&G.phase!=='pens'){const gx=p.dir===1?W:0;if(b.vx*p.dir>1&&Math.abs(gx-b.x)<Math.max(650,W*.3)&&(!G.cfg.lineups||p.aim!=='pass')){noteShot(p,gx);G.stats.shots[p.team]++;p.st.sh++;if(G.cfg.mode==='train')G.train.shots++;const t=(gx-b.x)/b.vx,y=b.y+b.vy*t;if(y>GY1+4&&y<GY2-4){G.stats.onT[p.team]++;p.st.on++;addMeter(p,.05)}G.stats.fast=Math.max(G.stats.fast,sp)}}
  big?sfx.power():sfx.kick(sp);if(p.ctrl!=='ai')buzz(big?30:12);ring(b.x,b.y,big?50:26,big?'#ffb347':'#ffffff',.25);
  if(big)burst(b.x,b.y,'#ffb347',18,4,true);
 }
@@ -295,7 +295,7 @@ function restrictKO(p){
  else{if(!own){p.x=edgeX;p.vx=0}const d=Math.hypot(p.x-CX,p.y-CY),R=CIRC+p.r;if(d<R){const k=R/(d||1);p.x=CX+(p.x-CX)*k;p.y=CY+(p.y-CY)*k}}
 }
 function keeperZone(p){
- const gl=p.side<0?0:W,o=-p.side;const zk=1+(FS-1)*.6;let x0=gl-o*8,x1=gl+o*175*zk;
+ const gl=p.side<0?0:W,o=-p.side;const zk=1+(FK-1)*.6;let x0=gl-o*8,x1=gl+o*175*zk;
  if(G.phase==='pens'&&G.pens.state==='aim')x1=gl+o*30;
  const lo=Math.min(x0,x1),hi=Math.max(x0,x1);if(p.x<lo){p.x=lo;p.vx=0}if(p.x>hi){p.x=hi;p.vx=0}
  const yl=CY-175*zk,yh=CY+175*zk;if(p.y<yl){p.y=yl;p.vy=0}if(p.y>yh){p.y=yh;p.vy=0}

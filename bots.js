@@ -23,7 +23,7 @@ function human(t){const R=HUM[t];if(R.g===G&&R.f===G.frame)return R.h?R:null;if(
  if(db<h.r+BR+16||(G.lastTouch===h&&db<74))R.of=G.frame;if(db<h.r+BR+30||(sp>.7&&(dx*h.vx+dy*h.vy)/(d*sp)>.6))R.gf=G.frame;
  R.own=G.frame-R.of<10;R.go=R.own||G.frame-R.gf<9;return R}
 const fieldVal=(x,y,dir)=>{const u=clamp(dir===1?x/W:1-x/W,0,1),c=1-Math.abs(y-CY)/(H/2);return u*u*.9+u*.35+(u>.62?(u-.62)*c*1.5:0)};
-const kickV=p=>KICK*(p.ps.kick||1)*(p.ch.kick||1)*(1+(FS-1)*.42)*(p.power>0?p.powerMul:1);
+const kickV=p=>KICK*(p.ps.kick||1)*(p.ch.kick||1)*(1+(FK-1)*.42)*(p.power>0?p.powerMul:1);
 // topun arkasına dolanma maliyeti: 0 hazır, 1 tam ters tarafta
 const turnC=(p,x,y,tx,ty)=>{const ax=x-p.x,ay=y-p.y,bx=tx-x,by=ty-y;return(1-(ax*bx+ay*by)/((Math.hypot(ax,ay)||1)*(Math.hypot(bx,by)||1)))*.5};
 // kaleyi görme açısı: 1 karşıdan yakın, 0 köşe dibinden
@@ -64,7 +64,7 @@ function lane(foes,x,y,px,py,off,L,tb,tm,me){let s=1;for(const o of foes){const 
 /* duvar pası: topun duvara vuracağı nokta (sekmede dikey hız %55'e iner) */
 function wallPt(x,y,px,py,top){const w=top?BR:H-BR,a=Math.abs(y-w),b=Math.abs(py-w);if(a<14)return null;const hx=x+(px-x)*a/(a+b/.55);if(hx<20||hx>W-20)return null;const l1=Math.hypot(hx-x,a),l2=Math.hypot(px-hx,b),sn=a/l1,r=Math.sqrt(1-sn*sn*.7);return{x:hx,y:w,l1,l2,r}}
 function bestPass(p,x,y,mates,foes,T,press,s=.6){
- const v0=fieldVal(x,y,p.dir)+.2*angQ(x,y,p.dir),mx=[360,520,760][T.pass],me=eta;const ux=p.dir===1?x/W:1-x/W,rk=ux<.33?.22:0;const pl=p.ai.plan&&p.ai.plan.k==='pass'?p.ai.plan:null,same=(m,wy)=>pl&&pl.m===m&&(pl.wall?pl.y:0)===wy?.22:0;let best=null,bs=-1e9; // kendi kalesine yakınken riske girmez
+ const v0=fieldVal(x,y,p.dir)+.2*angQ(x,y,p.dir),mx=[360,520,760][T.pass]*(FS>2?1.25:1),me=eta;const ux=p.dir===1?x/W:1-x/W,rk=ux<.33?.22:0;const pl=p.ai.plan&&p.ai.plan.k==='pass'?p.ai.plan:null,same=(m,wy)=>pl&&pl.m===m&&(pl.wall?pl.y:0)===wy?.22:0;let best=null,bs=-1e9; // kendi kalesine yakınken riske girmez
  for(const m of mates){if(m===p||m.frozen>20)continue;const hu=m.ctrl!=='ai',call=called(m),db=Math.hypot(m.x-x,m.y-y),bk=hu&&m.vx*p.dir>1&&m.x*p.dir>x*p.dir-20?.1:0;
   for(const k of hu&&m.vx*p.dir<1.1?[0]:[0,70,140]){const ld=hu?Math.min(24,db/8):12,px=clamp(m.x+m.vx*ld+p.dir*(hu?k*.6:k),26,W-26),py=clamp(m.y+m.vy*ld+(k?(CY-m.y)*.12:0),24,H-24),L=Math.hypot(px-x,py-y);if(L<(call?48:80)||L>mx*(call?1.35:1))continue;
    const tb=L/4.4,tm=me(m,px,py);if(tm<=tb+(call?44:26)){const safe=lane(foes,x,y,px,py,0,L,tb,tm,me);

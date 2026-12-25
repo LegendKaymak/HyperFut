@@ -46,7 +46,7 @@ function drawPick(){
 /* iki taraf için oyuncu seçtir → picks [ci,ci] (küçük saha modları) */
 /* ======================= BÜYÜK SAHA AKIŞI ======================= */
 function bigStart(){
- const two=FLOW.players==='2',B=S.big,td=B.role==='td',n=td?6:B.n,names=['Oyuncu 1',two?'Oyuncu 2':`Yapay zeka (${DIFF[S.diff].n})`],teams=[],sq=[];
+ const two=FLOW.players==='2',B=S.big,td=B.role==='td',n=bigN(),names=['Oyuncu 1',two?'Oyuncu 2':`Yapay zeka (${DIFF[S.diff].n})`],teams=[],sq=[];
  const tid=v=>v==null?null:TEAMS.findIndex(t=>t.code===v),mk=ti=>{const tac=newTac(n),lu=autoPick(TEAMS[ti].p,tac.f);return{ti,tac,lu,bench:benchOf(TEAMS[ti].p,lu)}};
  const pickT=()=>showFace({mode:'team',heading:td?'Teknik direktör':n+'v'+n,sides:names.map((x,i)=>({name:x,ai:i===1&&!two})),start:[tid(B.t[0])??tid('BJK'),tid(B.t[1])??tid('GS')],onBack:()=>showOptionsStep(),onDone:t=>{t.forEach((x,i)=>{teams[i]=x;sq[i]=mk(x)});B.t=t.map(i=>TEAMS[i].code);saveS();if(!two)names[1]=`Yapay zeka (${DIFF[S.diff].n})`;squad(0)}});
  const squad=p=>showSquad({p,who:names[p],sq:sq[p],td,fix:B.sw==='fix'&&!(td&&!B.join),onBack:()=>p?squad(0):pickT(),onDone:()=>{if(!p&&two)squad(1);else{if(!two){const x=pick(FORMS[n-1]);sq[1].tac.f=x;sq[1].lu=autoPick(TEAMS[teams[1]].p,x);sq[1].bench=benchOf(TEAMS[teams[1]].p,sq[1].lu)}
