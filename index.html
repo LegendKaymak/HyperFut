@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="author" content="LegendKaymak">
-<meta name="theme-color" content="#0d1310">
+<meta name="theme-color" content="#000000">
 <title>HyperFut</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,7 +13,36 @@
 <meta name="apple-mobile-web-app-title" content="HyperFut">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/archivo-latin.woff2">
+<style>
+/* yükleme ekranı: karanlık stat. Projektörler yanar, saha çizilir, yükleme orta çizgide ilerler */
+html,body{background:#000}
+#loading{position:fixed;inset:0;z-index:50;overflow:hidden;background:#000;color:#eef6f1;--p:0;transition:opacity .5s ease-out}
+#loading svg.k{position:absolute;inset:0;width:100%;height:100%}
+#loading .l,#loading .r{opacity:0;will-change:opacity;animation:ldOn .9s .12s linear forwards}#loading .r{animation-delay:.36s}
+@keyframes ldOn{0%{opacity:0}8%{opacity:.9}14%{opacity:.1}30%{opacity:.15}36%{opacity:1}44%{opacity:.35}60%,100%{opacity:1}}
+#loading .f g{fill:none;stroke:#eef6f1;stroke-width:3;opacity:.26;transition:opacity .4s}#loading .f g *{stroke-dasharray:1;stroke-dashoffset:1;animation:ldDraw .9s .15s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes ldDraw{to{stroke-dashoffset:0}}
+#loading div{position:absolute;left:50%;top:38%;width:clamp(250px,min(76vw,80vh),620px);translate:-50% -50%}
+#loading .w{display:block;width:100%;fill:#fff;overflow:visible;animation:ldW .6s .1s cubic-bezier(.22,1,.36,1) both}
+@keyframes ldW{from{opacity:0;transform:translateY(14%)}}
+#loading b{display:block;position:relative;height:3px;margin-top:9%;border-radius:2px;background:rgba(238,246,241,.16);overflow:hidden}
+#loading b::after{content:'';position:absolute;inset:0;background:#2fe07f;border-radius:2px;transform-origin:0 0;transform:scaleX(var(--p));transition:transform .35s ease-out}
+#loading p{display:flex;gap:12px;white-space:nowrap;justify-content:space-between;margin:12px 0 0;font:500 clamp(12px,1.9vh + 4px,15px) system-ui,sans-serif;color:#8b9b92}
+#loading.bye{opacity:0;pointer-events:none}#loading.bye .f g{opacity:.085}#loading.bye .w{transform:scale(1.05);transition:transform .5s ease-out;animation:none}
+@media (orientation:portrait){#loading svg.l,#loading svg.r{width:177.8vh}#loading svg.r{left:auto;right:0}}
+@media (prefers-reduced-motion:reduce){#loading *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
 <link rel="stylesheet" href="app.css"><link rel="stylesheet" href="face.css"></head><body>
+<div id="loading" role="status"><svg class="k f" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ldA" x1=".1" y1="0" x2=".62" y2="1"><stop stop-color="#2fe07f" stop-opacity=".42"/><stop offset=".5" stop-color="#1fa35c" stop-opacity=".14"/><stop offset="1" stop-color="#1fa35c" stop-opacity="0"/></linearGradient><linearGradient id="ldG" x2="0" y2="1"><stop stop-color="#0a2616" stop-opacity="0"/><stop offset="1" stop-color="#124a2b" stop-opacity=".62"/></linearGradient><filter id="ldB" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter></defs><path fill="url(#ldG)" d="M0 560h1600v340H0z"/><g><path pathLength="1" d="M800 740h1000"/><path pathLength="1" d="M800 740H-200"/><path pathLength="1" d="M800 560v340"/><ellipse pathLength="1" cx="800" cy="740" rx="330" ry="96"/><path pathLength="1" d="M250 560-160 900"/><path pathLength="1" d="M1350 560l410 340"/></g></svg><svg class="k l" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g filter="url(#ldB)"><path fill="url(#ldA)" d="M-30-60H50L820 900H190z"/><path fill="url(#ldA)" d="M-30-60H20L360 900H-60z" opacity=".8"/></g></svg><svg class="k r" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g filter="url(#ldB)" transform="matrix(-1 0 0 1 1600 0)"><path fill="url(#ldA)" d="M-30-60H50L820 900H190z"/><path fill="url(#ldA)" d="M-30-60H20L360 900H-60z" opacity=".8"/></g></svg>
+<div><svg class="w" viewBox="30 -372 2600 490" role="img" aria-label="HyperFut"><path d="M42 0V-344H134V-213H328V-344H420V0H328V-137H134V0ZM531 100Q514 100 501 98Q488 95 479 92V41H517Q536 41 548 35Q560 30 567 21Q574 12 579 0L458 -264H549L598 -142Q602 -134 606 -121Q611 -109 616 -96Q620 -83 624 -74H628Q629 -78 632 -86Q634 -94 638 -105Q642 -115 646 -125Q649 -135 652 -143L696 -264H783L678 -20Q667 6 654 28Q642 50 626 66Q609 82 586 91Q563 100 531 100ZM812 94V-264H880L887 -224H891Q909 -249 934 -259Q959 -270 988 -270Q1027 -270 1056 -255Q1085 -240 1101 -209Q1117 -179 1117 -132Q1117 -85 1101 -54Q1085 -24 1056 -9Q1028 6 991 6Q973 6 956 2Q939 -2 924 -10Q910 -18 900 -31H896V94ZM964 -59Q987 -59 1002 -67Q1017 -75 1024 -91Q1032 -106 1032 -127V-137Q1032 -158 1024 -173Q1017 -189 1002 -197Q987 -205 964 -205Q941 -205 926 -196Q911 -188 903 -172Q895 -156 895 -135V-129Q895 -113 900 -100Q904 -87 913 -78Q921 -69 934 -64Q947 -59 964 -59ZM1318 6Q1267 6 1231 -9Q1194 -23 1174 -54Q1154 -84 1154 -132Q1154 -178 1173 -209Q1193 -239 1229 -255Q1265 -270 1315 -270Q1366 -270 1401 -255Q1437 -240 1455 -210Q1474 -180 1474 -135V-114H1241Q1242 -92 1251 -78Q1260 -64 1278 -57Q1295 -51 1319 -51Q1332 -51 1344 -54Q1356 -56 1365 -62Q1375 -67 1381 -75Q1387 -83 1388 -93H1473Q1473 -70 1462 -52Q1451 -33 1430 -20Q1410 -8 1381 -1Q1353 6 1318 6ZM1241 -162H1385Q1385 -174 1380 -184Q1375 -193 1366 -200Q1357 -206 1344 -210Q1332 -213 1317 -213Q1295 -213 1279 -207Q1262 -201 1253 -189Q1244 -178 1241 -162ZM1522 0V-264H1590L1596 -220H1600Q1607 -235 1618 -246Q1628 -257 1643 -264Q1658 -270 1675 -270Q1685 -270 1693 -268Q1702 -267 1708 -264V-195H1672Q1654 -195 1642 -190Q1629 -184 1621 -174Q1613 -165 1610 -152Q1606 -139 1606 -124V0ZM1750 0V-344H2064V-273H1842V-198H2040V-128H1842V0ZM2215 6Q2163 6 2136 -20Q2108 -46 2108 -99V-264H2192V-112Q2192 -98 2196 -88Q2200 -78 2207 -72Q2214 -65 2224 -62Q2234 -59 2247 -59Q2266 -59 2281 -67Q2297 -75 2306 -89Q2315 -103 2315 -121V-264H2399V0H2331L2325 -42H2321Q2308 -25 2291 -15Q2274 -4 2255 1Q2235 6 2215 6ZM2574 6Q2544 6 2524 -2Q2504 -10 2494 -27Q2484 -45 2484 -74V-204H2438V-264H2487L2504 -341H2568V-264H2635V-204H2568V-89Q2568 -72 2575 -63Q2582 -54 2603 -54H2635V-3Q2628 0 2617 2Q2606 4 2594 5Q2583 6 2574 6Z"/></svg><b></b><p><span id="ldT">Saha hazırlanıyor</span><span>By LegendKaymak</span></p></div></div>
+<script>
+// yükleme çubuğu gerçek dosyalarla ilerler; dosya inmezse ekran takılı kalmaz, dokununca yeniden dener
+(()=>{const e=document.getElementById('loading'),t=document.getElementById('ldT'),T={'teams.js':'Takımlar geliyor','roster.js':'Kadrolar kuruluyor','bots.js':'Botlar ısınıyor','cards.js':'Paketler hazırlanıyor','ui.js':'Işıklar yanıyor'};let n=0,ok=false,dead=false;
+ const bad=()=>{if(ok)return;t.textContent='Yüklenemedi. Yeniden denemek için dokun';t.nextSibling.hidden=true;e.onclick=()=>location.reload()};
+ const on=v=>{const s=v.target;if(s.tagName!=='SCRIPT')return;e.style.setProperty('--p',Math.min(.92,++n/19));const f=T[s.src.split('/').pop()];if(f&&!dead)t.textContent=f},er=v=>{if(v.target.tagName==='SCRIPT'){dead=true;bad()}};
+ document.addEventListener('load',on,true);document.addEventListener('error',er,true);const to=setTimeout(bad,20000);
+ window.ldDone=()=>{if(ok||dead)return;ok=true;clearTimeout(to);document.removeEventListener('load',on,true);document.removeEventListener('error',er,true);e.style.setProperty('--p',1);setTimeout(()=>{e.classList.add('bye');setTimeout(()=>e.remove(),520)},Math.max(260,1250-performance.now()))}})();
+</script>
 <div id="game">
   <canvas id="cv"></canvas>
   <div id="hudb" class="layer">
@@ -28,6 +57,5 @@
 </div>
 <div id="rotateHint">Daha rahat oynamak için telefonu yan çevir</div>
 <div id="touch"><div id="tZone"><span class="tip">Buraya dokun ve sürükle</span></div><div id="joyBase"><div id="joyKnob"></div></div><div id="tAb" class="tbtn">Yetenek</div><div id="tKick" class="tbtn">Şut</div></div>
-<div id="loading">Yükleniyor…</div>
 <script src="data.js"></script><script src="teams.js"></script><script src="roster.js"></script><script src="sfx.js"></script><script src="game.js"></script><script src="draw.js"></script><script src="ads.js"></script><script src="replay.js"></script><script src="bots.js"></script><script src="squad.js"></script><script src="art.js"></script><script src="fig.js"></script><script src="screens.js"></script><script src="face.js"></script><script src="player3d.js"></script><script src="tunnel.js"></script><script src="cards.js"></script><script src="ui.js"></script>
 </body></html>

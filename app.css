@@ -11,7 +11,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000000;color:var(--ch
 #game{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:50% 50%;transform:translate(-50%,-50%);overflow:hidden;background:#000000}
 #cv{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
 .layer{position:absolute;left:0;top:0;width:800px;height:450px;transform:scale(1.6);transform-origin:0 0}
-#loading{position:fixed;inset:0;display:grid;place-items:center;font:540 22px var(--display);color:var(--sand);background:#000000;z-index:50}
 .ic{display:block;flex:none}
 kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin:0 2px;border-radius:4px;background:var(--foam);color:var(--chalk);font:540 12px var(--display);vertical-align:1px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;margin-right:6px;vertical-align:1px}

@@ -382,7 +382,7 @@ $('cv').addEventListener('pointerdown',()=>{if(G&&!G.demo&&G.phase==='replay'){i
 /* ======================= BAŞLAT ======================= */
 paintHudBtns();$('fps').hidden=!S.showFps;layout();startDemo();showMain();
 const fontReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
-fontReady.then(()=>{$('loading').remove()});
+fontReady.then(()=>ldDone());
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&location.hostname.indexOf('claude')<0)addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&MENU&&SCREEN==='home')location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})});
 if(typeof window.__HFTEST!=='undefined')window.__HF={kDraw,kartStart,kartTurn,kartSquads,formFor2:formFor,KSET,sfx,TOUCH,step,G:()=>G,startMatch,S,render:()=>render(.016),updateReal,showMain,showOptionsStep,showSelect,showPick,showSquad,openBoard,bigStart,draftStart,lineCfg,formFor,CHARS,TEAMS,TEAM,VP,PK:()=>PK,launch,showSettings,showStats,showControls,showEnd:(w)=>showEnd(w),showTourSetup,showBracket,FLOW:()=>FLOW,setFlow:f=>Object.assign(FLOW,f),Tournament,setTour:t=>{TOUR=t},showPause,endMatch};
