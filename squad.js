@@ -89,7 +89,7 @@ function bigCam(td){
  const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),L=td?216:0,R=td&&G.cfg.td[1]?VW-216:VW,T=td?116:132,B=td?VH-76:VH;
  const z=clamp(Math.min((R-L)/(x1-x0+520),(B-T)/(y1-y0+330)),(td?.75:1.04)/FS,td?.56:tdOn()&&!hlOn()&&!G.cfg.join?.62:.82),fx=P.length===2?P[0][0]*.62+P[1][0]*.38:(x0+x1)/2,fy=P.length===2?P[0][1]*.62+P[1][1]*.38:(y0+y1)/2,q=z<.6?.5:1;
  // uzaklaşınca ikisi de kadrajda kalsın diye tam ortaya bakılır
- const cx=q<1?(x0+x1)/2:fx,cy=q<1?(y0+y1)/2:fy,pad=70*z,ax=R-(W+(TOUCH.on&&!td?176:70))*z,bx=L+pad,ay=B-(H+56)*z,by=T+10;
+ const cx=q<1?(x0+x1)/2:fx,cy=q<1?(y0+y1)/2:fy,pad=70*z,ax=R-(W+(TOUCH.on&&!td?176:70))*z,bx=L+pad,ay=B-(H+56)*z,by=T+26;
  return[z,ax>bx?(L+R-W*z)/2:clamp((L+R)/2-cx*z,ax,bx),ay>by?(T+B-H*z)/2:clamp((T+B)/2-cy*z,ay,by)]}
 // taktik panelleri açıkken saha aralarına sığar
 const tdView=()=>tdOn()&&!S.tdHide&&G.phase!=='replay';

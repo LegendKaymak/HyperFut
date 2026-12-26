@@ -54,10 +54,10 @@ function paintStand(A){
  const g=ctx.createRadialGradient(CX,CY,W*.3,CX,CY,W*.72);g.addColorStop(0,A.bg[0]);g.addColorStop(1,A.bg[1]);ctx.fillStyle=g;ctx.fillRect(x0,y0,w,h);
  if(!A.crowd){const m=ctx.createLinearGradient(x0,0,x0+w,0);m.addColorStop(0,A.bg[1]);m.addColorStop(.14,A.bg[1]+'00');m.addColorStop(.86,A.bg[1]+'00');m.addColorStop(1,A.bg[1]);ctx.fillStyle=m;ctx.fillRect(x0,y0,w,h);return}
  // basamaklar, dıştan içe
- for(let i=15;i>=0;i--){const d=18+i*9+(i>6?9:0);ringPath(ctx,d+9);ctx.fillStyle=day?(i%2?'#2c4657':'#335064'):(i%2?'#0b130f':'#0e1813');ctx.fill()}
- ringPath(ctx,18+7*9+9);ctx.strokeStyle=day?'rgba(255,255,255,.4)':'rgba(170,255,205,.3)';ctx.lineWidth=1.5;ctx.stroke();
+ for(let i=15;i>=0;i--){const d=6+BDH()+i*9+(i>6?9:0);ringPath(ctx,d+9);ctx.fillStyle=day?(i%2?'#2c4657':'#335064'):(i%2?'#0b130f':'#0e1813');ctx.fill()}
+ ringPath(ctx,6+BDH()+7*9+9);ctx.strokeStyle=day?'rgba(255,255,255,.4)':'rgba(170,255,205,.3)';ctx.lineWidth=1.5;ctx.stroke();
  let q=11;const R=()=>(q=(q*48271)%2147483647)/2147483647;
- for(let i=0;i<16;i++){const d=22+i*9+(i>6?9:0),r=22+d,L=W+2*(MARGIN+d),Hh=H+2*(MARGIN+d),a=L-2*r,b=Hh-2*r,arc=r*1.5708,P=2*(a+b)+4*arc,fade=(day?.95:.86)*(1-i*.042);
+ for(let i=0;i<16;i++){const d=10+BDH()+i*9+(i>6?9:0),r=22+d,L=W+2*(MARGIN+d),Hh=H+2*(MARGIN+d),a=L-2*r,b=Hh-2*r,arc=r*1.5708,P=2*(a+b)+4*arc,fade=(day?.95:.86)*(1-i*.042);
   for(let s=(i%2)*4;s<P;s+=8.2){if(R()<.13)continue;let u=s,x,y,al;
    // kenar boyunca ilerle: üst, sağ üst köşe, sağ, ...
    const seg=(n)=>{if(u<n)return true;u-=n;return false};const L0=-MARGIN-d,T0=-MARGIN-d,cor=(cx,cy,st)=>{const t=st+u/r;x=cx+Math.cos(t)*r;y=cy+Math.sin(t)*r;al=(u/r)%.3926<9/r};
@@ -68,17 +68,7 @@ function paintStand(A){
  if(!day){for(const[a,b]of[[-60,-60],[W+60,-60],[-60,H+60],[W+60,H+60]]){const z=ctx.createRadialGradient(a,b,0,a,b,300);z.addColorStop(0,'rgba(225,255,238,.3)');z.addColorStop(1,'rgba(225,255,238,0)');ctx.fillStyle=z;ctx.fillRect(a-300,b-300,600,600)}}
  // dışa doğru karanlığa karışır
  const e=edgeCol(A),m=(X0,Y0,X1,Y1)=>{const z=ctx.createLinearGradient(X0,Y0,X1,Y1);z.addColorStop(0,e);z.addColorStop(1,e+'00');ctx.fillStyle=z;ctx.fillRect(Math.min(X0,X1)||(X0===X1?x0:0),Math.min(Y0,Y1)||(Y0===Y1?y0:0),X0===X1?w:Math.abs(X1-X0),Y0===Y1?h:Math.abs(Y1-Y0))};for(const[a,b]of[[x0,1],[x0+w,-1]]){ctx.fillStyle=e;ctx.fillRect(b>0?a:a-36,y0,36,h);m(a+b*36,0,a+b*150,0)}m(0,y0,0,y0+90);m(0,y0+h,0,y0+h-90);
- ringPath(ctx,17);ctx.fillStyle='#050907';ctx.fill()}
-// reklam panoları: yazı şeridi bir kez çizilir, karede kaynağı kaydırılır
-const LED={k:'',c:null,w:0};
-function drawBoards(A){
- if(!A.crowd||VP.tz!==VP.z)return;const goal=G.phase==='goal'&&!G.demo,q=Math.min(3,VIEW.k*Math.max(.8,zQ())),k=[goal?G.streakTeam:-1,TEAM[0].ui,TEAM[1].ui,TEAM[0].name,TEAM[1].name,q.toFixed(2)].join('|');
- if(LED.k!==k){LED.k=k;const T=goal?[['GOL',TEAM[G.streakTeam].ui]]:[['HyperFut','#2fe07f'],[TEAM[0].name||'',TEAM[0].ui],['HyperStyle','#eef6f1'],[TEAM[1].name||'',TEAM[1].ui]].filter(t=>t[0]);
-  const m=mkCv(8,8).getContext('2d');m.font='800 9.5px "HFw","HF",sans-serif';const ws=T.map(t=>m.measureText(t[0]).width+26),P=ws.reduce((a,b)=>a+b,0),n=Math.ceil((W+2*MARGIN)/P)+2;LED.w=P;const c=LED.c=mkCv(P*n*q,12*q),x=c.getContext('2d');x.scale(q,q);x.fillStyle='#030604';x.fillRect(0,0,P*n,12);x.font=m.font;x.textBaseline='middle';let X=0;for(let i=0;i<n;i++)T.forEach((t,j)=>{x.fillStyle=t[1];x.fillText(t[0],X+13,6.6);X+=ws[j]});x.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<12;i+=1.5)x.fillRect(0,i,P*n,.5);LED.q=q}
- const off=(performance.now()*(goal?.12:.022))%LED.w,Q=LED.q,D=MARGIN+15,put=(x,y,r,L)=>{ctx.save();ctx.translate(x,y);if(r)ctx.rotate(r);ctx.drawImage(LED.c,off*Q,0,L*Q,12*Q,0,0,L,12);ctx.restore()};
- ctx.globalAlpha=goal&&G.frame%16<6?.5:.95;const a=W+2*MARGIN-44,s1=GY1-26+MARGIN-22;
- put(-MARGIN+22,-D,0,a);put(-MARGIN+22,H+MARGIN+3,0,a);
- put(-D,GY1-26,-1.5708,s1);put(-D,H+MARGIN-22,-1.5708,s1);put(W+D,-MARGIN+22,1.5708,s1);put(W+D,GY2+26,1.5708,s1);ctx.globalAlpha=1}
+ ringPath(ctx,5+BDH());ctx.fillStyle='#050907';ctx.fill()}
 const seen=(x,y)=>{if(FS<=2)return true;const a=sX(x),b=sY(y);return a>-70&&a<VW+70&&b>-70&&b<VH+70};
 // gece maçı: dört projektörden dört gölge
 function drawShadows(ps,bl=G.ball){const A=arena();if(!A.crowd||qName()==='dusuk'||S.lowFx)return;const q=Math.min(2,VIEW.k),im=sprite('golge'+q,64*q,32*q,g=>{g.scale(q,q);const z=g.createLinearGradient(0,0,64,0);z.addColorStop(0,'rgba(0,0,0,.34)');z.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=z;g.beginPath();g.moveTo(0,3);g.lineTo(64,0);g.lineTo(64,32);g.lineTo(0,29);g.fill()});
