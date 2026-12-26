@@ -75,7 +75,7 @@ function squadTick(){
 }
 function aiManager(t){
  const c=G.cfg,T=c.tac[t],m=G.t/60,df=G.score[t]-G.score[1-t];let w=2;if(m>30)w=df<0?3:2;if(m>65)w=df<0?4:df>1?1:df>0?1:3;if(TEAMS[c.teams[t]]&&TEAMS[c.teams[1-t]]&&TEAMS[c.teams[t]].ovr<TEAMS[c.teams[1-t]].ovr-5&&df>=0)w=Math.max(0,w-1);
- if(w!==T.ment){T.ment=w;say(`${TEAM[t].name}: anlayış ${TACS[0][2][w].toLocaleLowerCase('tr')}`,t)}T.press=w>2?2:w<2?0:1;
+ if(w!==T.ment){T.ment=w;if(!foeBot(t))say(`${TEAM[t].name}: anlayış ${TACS[0][2][w].toLocaleLowerCase('tr')}`,t)}T.press=w>2?2:w<2?0:1;
  if(m>55&&G.subs[t]<3){const p=G.players.filter(q=>q.team===t&&q.role==='field').sort((a,b)=>a.en-b.en)[0];if(p&&p.en<.66){const s=slotOf(p);let bi=-1,bv=-1e9;c.bench[t].forEach((ci,i)=>{if(CHARS[ci].g==='K')return;const v=CHARS[ci].ovr-slotFit(CHARS[ci],s);if(v>bv){bv=v;bi=i}});if(bi>=0&&bv>CHARS[p.ci].ovr-9)subIn(t,p,bi)}}
 }
 function setCh(p,ci){p.ci=ci;p.ch=chv(ci,G.cfg.cm);p.ps=p.role==='keeper'?{}:PASSIVES[p.ch.passive]||{};p.baseR=(p.role==='keeper'?KR:PR)*(p.ps.rad||1)*(1+(FK-1)*(p.role==="keeper"?.1:.4));p.baseM=2*(p.role==='keeper'?1.25:(p.ps.mass||1)*(p.ch.mass||1));p.cd=0;p.meter=0;squadSkill(p)}
@@ -86,7 +86,7 @@ const camMode=()=>S.cam||(TOUCH.on||FS>2?'takip':'genis');
 // dev sahada kamera topu ve oynayan insanları birlikte kadraja alır, açıldıkça uzaklaşır
 function bigCam(td){
  const b=G.ball,fr=G.phase==='replay'&&G.replay?recAt(G.replay.i):null,P=[fr?fr.b:[b.x,b.y]];if((!td||G.cfg.join)&&!fr)for(const p of G.players)if(p.ctrl!=='ai')P.push([p.x,p.y]);
- const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),L=td?216:0,R=td?VW-216:VW,T=td?116:132,B=td?VH-76:VH;
+ const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),L=td?216:0,R=td&&G.cfg.td[1]?VW-216:VW,T=td?116:132,B=td?VH-76:VH;
  const z=clamp(Math.min((R-L)/(x1-x0+520),(B-T)/(y1-y0+330)),(td?.75:1.04)/FS,td?.56:tdOn()&&!hlOn()&&!G.cfg.join?.62:.82),fx=P.length===2?P[0][0]*.62+P[1][0]*.38:(x0+x1)/2,fy=P.length===2?P[0][1]*.62+P[1][1]*.38:(y0+y1)/2,q=z<.6?.5:1;
  // uzaklaşınca ikisi de kadrajda kalsın diye tam ortaya bakılır
  const cx=q<1?(x0+x1)/2:fx,cy=q<1?(y0+y1)/2:fy,pad=70*z,ax=R-(W+(TOUCH.on&&!td?176:70))*z,bx=L+pad,ay=B-(H+56)*z,by=T+10;
@@ -111,8 +111,10 @@ function drawTag(p,x,y,r,T){
  ctx.restore();
 }
 function cardSub(p){if(G.cfg.cm==='hyper'&&p.ch.hl){const k=CHARS[p.ci].hs.slice(0,2).map(([a,l])=>HS[a].n+' '+'I'.repeat(l)).join(', ');return k||'HyperStyle yok'}return TEAMS[CHARS[p.ci].team].name}
+// teknik direktör modunda botun taktiği gizli kalır
+const foeBot=(t,c=G.cfg)=>!!c.td&&!c.td[t]&&c.ctrl[t]==='ai';
 function drawTeamHeads(){
  for(const t of[0,1]){const T=TEAM[t],r=t===1,x=r?800-12-246:12,c=G.cfg,X=v=>x+(r?246-v:v);rrect(ctx,x,8,246,44,8);ctx.fillStyle='#0d1310';ctx.fill();ctx.fillStyle=T.ui;ctx.fillRect(r?x+242:x,14,4,32);
-  ctx.textAlign=r?'right':'left';ctx.fillStyle='#f4f8f5';ctx.font=F(700,20);ctx.fillText(fitText(c.names[t],160),X(14),23);ctx.fillStyle='#bccbc2';ctx.font=F(600,12.5);ctx.fillText(`${c.tac[t].f}, ${TACS[0][2][c.tac[t].ment]}`,X(14),41);
+  ctx.textAlign=r?'right':'left';ctx.fillStyle='#f4f8f5';ctx.font=F(700,20);ctx.fillText(fitText(c.names[t],r?118:160),X(r?88:14),foeBot(t)?31:23);ctx.fillStyle='#bccbc2';ctx.font=F(600,12.5);if(!foeBot(t))ctx.fillText(`${c.tac[t].f}, ${TACS[0][2][c.tac[t].ment]}`,X(r?88:14),41);
   ctx.textAlign=r?'left':'right';ctx.fillStyle='#8da397';ctx.font=F(700,11);ctx.fillText(c.ctrl[t]==='ai'?'Bot':c.join?'TD + P1':c.td[1]?'TD '+(t+1):'TD',X(236),23);ctx.fillText('xG '+G.xg[t].toFixed(2),X(236),41)}
 }

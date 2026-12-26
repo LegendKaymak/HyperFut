@@ -75,5 +75,5 @@ function showVs(cfg,done){
 }
 function showVsTeams(cfg,done){
  setTeamLooks(null,null,cfg.teams);
- vsScreen([0,1].map(p=>{const t=cfg.teams[p],lu=cfg.lineups0[p];return{name:cfg.names[p],sub:`Kadro ${squadOvr(lu)}, diziliş ${cfg.tac0[p].f}`,team:t,art:t==null?pShirt(lu.slice().sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr)[0],250):shirt(t,{size:250}),lu,cards:cfg.kart||cfg.draft}}),done,2800);
+ vsScreen([0,1].map(p=>{const t=cfg.teams[p],lu=cfg.lineups0[p];return{name:cfg.names[p],sub:`Kadro ${squadOvr(lu)}${foeBot(p,cfg)?'':`, diziliş ${cfg.tac0[p].f}`}`,team:t,art:t==null?pShirt(lu.slice().sort((a,b)=>CHARS[b].ovr-CHARS[a].ovr)[0],250):shirt(t,{size:250}),lu,cards:cfg.kart||cfg.draft}}),done,2800);
 }
